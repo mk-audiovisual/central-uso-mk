@@ -85,7 +85,7 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
   <div class="tabs">
     <button class="tab active" onclick="showTab('uso',this)">USO</button>
     <button class="tab" onclick="showTab('sistemas',this)">SISTEMAS</button>
-    <button class="tab" onclick="showTab('logins',this)">LOGINS<span id="loginBadge"></span></button><button class="tab" onclick="showTab('backup',this)">BACKUP</button><button class="tab" onclick="showTab('acessos',this)">ACESSOS</button>
+    <button class="tab" onclick="showTab('logins',this)">LOGINS<span id="loginBadge"></span></button><button class="tab" onclick="showTab('backup',this)">BACKUP</button><button class="tab" onclick="showTab('acessos',this)">ACESSOS</button><button class="tab" onclick="showTab('exclusoes',this)">EXCLUSÕES</button>
   </div>
 
   <div id="viewUso">
@@ -164,6 +164,15 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
     </div>
   </div>
 
+  <div id="viewExclusoes" style="display:none">
+    <div class="card">
+      <h2>EXCLUSÕES — CONTROLE DE EXPERIÊNCIA</h2>
+      <div class="sub">Registro permanente de tudo que foi apagado no Controle de Período de Experiência: o que foi excluído, quando, e por qual nome e login. As entradas não podem ser apagadas por aqui — é a prova de quem excluiu o quê.</div>
+      <div class="bar"><button onclick="loadExclusoes()">ATUALIZAR AGORA</button><span class="status" id="excStatus">Carregando...</span></div>
+      <table><thead><tr><th>Quando</th><th>O quê</th><th>Tipo</th><th>Por quem</th><th>Sistema</th></tr></thead><tbody id="exclusoesBody"><tr><td colspan="5" class="empty">Carregando...</td></tr></tbody></table>
+    </div>
+  </div>
+
   <div id="viewLogins" style="display:none">
     <div class="card" id="adminGate">
       <h2 id="adminTitle">Senha de administrador</h2>
@@ -226,6 +235,7 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
         <tr><td>Sistemas</td><td><b id="cnt-sistemas">—</b></td></tr>
         <tr><td>Logins</td><td><b id="cnt-logins">—</b></td></tr>
         <tr><td>Solicitações de senha</td><td><b id="cnt-reset_solicitacoes">—</b></td></tr>
+        <tr><td>Exclusões (Controle de Experiência)</td><td><b id="cnt-exp_exclusoes">—</b></td></tr>
       </tbody></table>
       <button onclick="baixarBackup()">Baixar backup geral (JSON)</button>
       <div style="margin-top:12px">
@@ -264,13 +274,14 @@ function copiar(id){
   else { var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch(e){} ta.remove(); }
 }
 function showTab(which, btn){
-  ["uso", "sistemas", "logins", "backup", "acessos"].forEach(function(v){
+  ["uso", "sistemas", "logins", "backup", "acessos", "exclusoes"].forEach(function(v){
     var el = document.getElementById("view" + v.charAt(0).toUpperCase() + v.slice(1));
     if(el) el.style.display = which === v ? "" : "none";
   });
   document.querySelectorAll(".tab").forEach(function(t){ t.classList.remove("active"); });
   if(btn) btn.classList.add("active");
   if(which === "sistemas") loadSistemas();
+  if(which === "exclusoes") loadExclusoes();
   if(which === "logins"){ checkAdmin(); loadResets(); loadLoginsList(); }
   if(which === "backup"){
     var gate = document.getElementById("bkGate"), cont = document.getElementById("bkContent");
@@ -611,6 +622,24 @@ async function checkPendingPopup(){
     sessionStorage.setItem("mk-reset-visto", "1");
   }
 }
+async function loadExclusoes(){
+  var st = document.getElementById("excStatus");
+  var tb = document.getElementById("exclusoesBody");
+  if(st) st.textContent = "Atualizando...";
+  try {
+    var r = await fetch(SUPABASE_URL + "/rest/v1/exp_exclusoes?select=id,sistema,tipo,resumo,item_id,por_nome,por_login,criado_em&order=criado_em.desc&limit=500", { headers: sbH() });
+    if(!r.ok) throw new Error("http " + r.status);
+    var rows = await r.json();
+    if(st) st.textContent = "Atualizado em " + new Date().toLocaleTimeString("pt-BR") + " · " + (rows ? rows.length : 0) + " exclusão(ões)";
+    if(!rows || !rows.length){ tb.innerHTML = '<tr><td colspan="5" class="empty">Nenhuma exclusão registrada ainda.</td></tr>'; return; }
+    tb.innerHTML = rows.map(function(x){
+      return '<tr><td>' + fmtDateTime(x.criado_em) + '</td><td>' + (x.resumo || "—") + '</td><td>' + (x.tipo || "—") + '</td><td>' + (x.por_nome || "—") + ' (' + (x.por_login || "sem login") + ')</td><td>' + (x.sistema || "—") + '</td></tr>';
+    }).join("");
+  } catch(e){
+    if(st) st.textContent = "Sem conexão — tente de novo.";
+    if(tb) tb.innerHTML = '<tr><td colspan="5" class="empty">Não consegui carregar as exclusões. Verifique a conexão e tente de novo.</td></tr>';
+  }
+}
 async function tableCount(t){
   var r = await fetch(SUPABASE_URL + "/rest/v1/" + t + "?select=id&limit=1", { method: "HEAD", headers: Object.assign(sbH(), { "Prefer": "count=exact" }) });
   var cr = r.headers.get("content-range") || "";
@@ -618,7 +647,7 @@ async function tableCount(t){
   return m ? parseInt(m[1], 10) : "?";
 }
 async function loadBackupCounts(){
-  var tabs = ["uso_mk", "sistemas", "logins", "reset_solicitacoes"];
+  var tabs = ["uso_mk", "sistemas", "logins", "reset_solicitacoes", "exp_exclusoes"];
   for(var i = 0; i < tabs.length; i++){
     var el = document.getElementById("cnt-" + tabs[i]);
     if(el){ try { el.textContent = await tableCount(tabs[i]); } catch(e){ el.textContent = "?"; } }
@@ -626,7 +655,7 @@ async function loadBackupCounts(){
 }
 async function baixarBackup(){
   var out = { gerado_em: new Date().toISOString(), projeto: "central-uso-mk" };
-  var tabs = ["uso_mk", "sistemas", "logins", "reset_solicitacoes", "config"];
+  var tabs = ["uso_mk", "sistemas", "logins", "reset_solicitacoes", "exp_exclusoes", "config"];
   for(var i = 0; i < tabs.length; i++){
     var r = await fetch(SUPABASE_URL + "/rest/v1/" + tabs[i] + "?select=*&limit=10000&order=id", { headers: sbH() });
     out[tabs[i]] = await r.json();
@@ -639,7 +668,7 @@ async function baixarBackup(){
 }
 async function restaurarBackup(file){
   var data = JSON.parse(await file.text());
-  var conf = { "uso_mk": "id", "sistemas": "codigo", "logins": "login", "reset_solicitacoes": "id", "config": "chave" };
+  var conf = { "uso_mk": "id", "sistemas": "codigo", "logins": "login", "reset_solicitacoes": "id", "exp_exclusoes": "id", "config": "chave" };
   for(var t in conf){
     var rows = data[t] || [];
     for(var i = 0; i < rows.length; i++){
