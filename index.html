@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
-:root { --neon: #00f0ff; --neon2: #ff2ea6; --bg: #050810; --card: rgba(255,255,255,.05); --line: rgba(0,240,255,.25); }
+:root { color-scheme: dark; --neon: #00f0ff; --neon2: #ff2ea6; --bg: #050810; --card: rgba(255,255,255,.05); --line: rgba(0,240,255,.25); }
 body { font-family: Inter, Arial, sans-serif; background: radial-gradient(1200px 600px at 80% -10%, rgba(0,240,255,.15), transparent), radial-gradient(900px 500px at 0% 110%, rgba(255,46,166,.12), transparent), var(--bg); color: #e8f6ff; min-height: 100vh; }
 header { padding: 20px 16px 8px; max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px; }
 header h1 { font-family: Orbitron, sans-serif; font-size: 30px; letter-spacing: 2px; background: linear-gradient(90deg, var(--neon), var(--neon2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -68,8 +68,10 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
 .mono { word-break: break-all; font-size: 11px; color: #9db8c9; }
 
 .card input[type=text], .card input[type=password], .card select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.06); color: #e8f6ff; font-size: 14px; margin: 4px 0; }
+.card input::placeholder { color: #9db8c9; opacity: 1; }
+.bar select option, .card select option { background: #0a0f1e; color: #e8f6ff; }
 .card button { padding: 10px 16px; border-radius: 10px; border: none; background: var(--neon); color: #04121a; font-weight: bold; cursor: pointer; font-family: Orbitron, sans-serif; margin: 6px 4px 0 0; }
-.card button.danger { background: #ff2ea6; color: #fff; }
+.card button.danger { background: #ff2ea6; color: #04121a; }
 .chk { display: inline-block; margin: 4px 10px 4px 0; font-size: 13px; }
 </style>
 </head>
@@ -667,7 +669,9 @@ async function baixarBackup(){
   a.click();
 }
 async function restaurarBackup(file){
-  var data = JSON.parse(await file.text());
+  var data;
+  try { data = JSON.parse(await file.text()); }
+  catch(e){ alert("Esse arquivo não é um backup válido."); return; }
   var conf = { "uso_mk": "id", "sistemas": "codigo", "logins": "login", "reset_solicitacoes": "id", "exp_exclusoes": "id", "config": "chave" };
   for(var t in conf){
     var rows = data[t] || [];
