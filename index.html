@@ -188,9 +188,20 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
           <span class="chk"><input type="checkbox" class="lgSis" value="refeicoes"> Refeições</span>
           <span class="chk"><input type="checkbox" class="lgSis" value="certificados-nr33"> Certificados</span>
           <span class="chk"><input type="checkbox" class="lgSis" value="abastecimento"> Abastecimento</span>
-          <span class="chk"><input type="checkbox" class="lgSis" value="controle-de-experiencia"> Experiência</span>
+          <span class="chk"><input type="checkbox" class="lgSis" value="controle-de-experiencia" onchange="toggleAbasBox()"> Experiência</span>
+        </div>
+        <div id="lgAbasBox" style="display:none;margin:8px 0;padding:10px;border:1px solid #1e3a52;border-radius:10px">
+          <div style="font-size:13px;color:#9db8c9;margin-bottom:6px">Abas liberadas no Controle de Experiência — <b style="color:#e8f6ff">se nenhuma for marcada, a pessoa vê todas as abas.</b></div>
+          <div id="lgAbasList" style="margin:4px 0"></div>
         </div>
         <button onclick="criarLogin()">Criar login</button>
+      </div>
+      <div class="card" id="editAbasCard" style="display:none">
+        <h2>EDITAR ABAS — <span id="editAbasNome"></span></h2>
+        <div class="sub">Escolha quais abas do Controle de Experiência essa pessoa pode ver. Se nenhuma for marcada, ela vê todas as abas.</div>
+        <div id="editAbasList" style="margin:8px 0"></div>
+        <button onclick="salvarEditarAbas()">Salvar abas</button>
+        <button class="copy" onclick="document.getElementById('editAbasCard').style.display='none'">Cancelar</button>
       </div>
       <div class="card">
         <h2>LOGINS CRIADOS</h2>
@@ -470,6 +481,33 @@ async function bkEntrar(){
   document.getElementById("bkContent").style.display = "";
   loadBackupCounts();
 }
+var ABAS_EXP = [["painel", "Painel"], ["funcionarios", "Funcionários"], ["advertencias", "Advertências"], ["atestados", "Atestados"], ["notas", "Notas"], ["epi", "EPI"], ["seguranca", "Segurança do Trabalho"], ["pontos", "Pontos"], ["backup", "Backup e instalação"]];
+function montarAbasCheckboxes(elId, classe){
+  var el = document.getElementById(elId);
+  if(!el) return;
+  el.innerHTML = ABAS_EXP.map(function(a){ return '<span class="chk"><input type="checkbox" class="' + classe + '" value="' + a[0] + '"> ' + a[1] + '</span>'; }).join("");
+}
+function toggleAbasBox(){
+  var exp = document.querySelector('.lgSis[value="controle-de-experiencia"]');
+  document.getElementById("lgAbasBox").style.display = (exp && exp.checked) ? "" : "none";
+}
+function abasMarcadas(classe){
+  return Array.from(document.querySelectorAll("." + classe + ":checked")).map(function(c){ return c.value; });
+}
+function abasObjParaSalvar(classe){
+  var marcadas = abasMarcadas(classe);
+  if(!marcadas.length) return null;
+  return { "controle-de-experiencia": marcadas };
+}
+function abasResumo(abas){
+  if(!abas || typeof abas !== "object") return "Todas as abas";
+  var lista = abas["controle-de-experiencia"];
+  if(!lista || !lista.length) return "Todas as abas";
+  var nomes = {};
+  ABAS_EXP.forEach(function(a){ nomes[a[0]] = a[1]; });
+  return "Abas: " + lista.map(function(c){ return nomes[c] || c; }).join(", ");
+}
+var LOGINS_ROWS = [];
 async function criarLogin(){
   var nome = document.getElementById("lgNome").value.trim();
   var login = document.getElementById("lgLogin").value.trim().toLowerCase();
@@ -478,21 +516,55 @@ async function criarLogin(){
   if(!nome || !login || !senha){ alert("Preencha nome, login e senha."); return; }
   if(!sistemas){ alert("Marque ao menos um sistema."); return; }
   var hash = await sha256(login + "|" + senha);
-  var r = await fetch(SUPABASE_URL + "/rest/v1/logins", { method: "POST", headers: sbH(), body: JSON.stringify({ nome: nome, login: login, senha_hash: hash, sistemas: sistemas }) });
-  if(!r.ok){ alert("Não consegui criar. O login já existe?"); return; }
+  var abas = abasObjParaSalvar("lgAba");
+  var corpo = { nome: nome, login: login, senha_hash: hash, sistemas: sistemas };
+  if(abas) corpo.abas = abas;
+  var r = await fetch(SUPABASE_URL + "/rest/v1/logins", { method: "POST", headers: sbH(), body: JSON.stringify(corpo) });
+  if(!r.ok && abas){
+    var r2 = await fetch(SUPABASE_URL + "/rest/v1/logins", { method: "POST", headers: sbH(), body: JSON.stringify({ nome: nome, login: login, senha_hash: hash, sistemas: sistemas }) });
+    if(r2.ok){ alert("Login criado, mas as abas não foram salvas: a coluna de abas ainda não existe no banco. Rode a migração (schema-permissoes.sql) e edite as abas depois."); }
+    else { alert("Não consegui criar. O login já existe?"); return; }
+  } else if(!r.ok){ alert("Não consegui criar. O login já existe?"); return; }
   document.getElementById("lgNome").value = ""; document.getElementById("lgLogin").value = ""; document.getElementById("lgSenha").value = "";
   document.querySelectorAll(".lgSis").forEach(function(c){ c.checked = false; });
+  document.querySelectorAll(".lgAba").forEach(function(c){ c.checked = false; });
+  toggleAbasBox();
   loadLoginsList();
 }
 async function loadLoginsList(){
-  var r = await fetch(SUPABASE_URL + "/rest/v1/logins?select=id,nome,login,sistemas,ativo,criado_em&order=nome", { headers: sbH() });
+  var r = await fetch(SUPABASE_URL + "/rest/v1/logins?select=id,nome,login,sistemas,ativo,criado_em,abas&order=nome", { headers: sbH() });
   var rows = await r.json();
   var tb = document.getElementById("loginsBody");
+  LOGINS_ROWS = rows || [];
   if(!rows || !rows.length){ tb.innerHTML = '<tr><td colspan="4" class="empty">Nenhum login criado ainda.</td></tr>'; return; }
   tb.innerHTML = rows.map(function(l){
     var sis = (l.sistemas || "").split(",").filter(Boolean).map(function(c){ return APPS[c] ? APPS[c].nome : c; }).join(", ");
-    return '<tr><td>' + l.nome + ' (' + l.login + ')</td><td>' + sis + '</td><td>' + (l.ativo ? "Ativo" : "Desativado") + '</td><td><button class="copy" onclick="toggleLogin(' + l.id + ',' + (!l.ativo) + ')">' + (l.ativo ? "Desativar" : "Ativar") + '</button> <button class="copy" onclick="trocarSenhaLogin(' + l.id + ')">Nova senha</button> <button class="copy" onclick="excluirLogin(' + l.id + ')">Excluir</button></td></tr>';
+    var temExp = (l.sistemas || "").split(",").indexOf("controle-de-experiencia") !== -1;
+    var abasTxt = temExp ? '<br><span style="font-size:12px;color:#9db8c9">' + abasResumo(l.abas) + '</span>' : '';
+    var btnAbas = temExp ? ' <button class="copy" onclick="abrirEditarAbas(' + l.id + ')">Abas</button>' : '';
+    return '<tr><td>' + l.nome + ' (' + l.login + ')</td><td>' + sis + abasTxt + '</td><td>' + (l.ativo ? "Ativo" : "Desativado") + '</td><td><button class="copy" onclick="toggleLogin(' + l.id + ',' + (!l.ativo) + ')">' + (l.ativo ? "Desativar" : "Ativar") + '</button> <button class="copy" onclick="trocarSenhaLogin(' + l.id + ')">Nova senha</button>' + btnAbas + ' <button class="copy" onclick="excluirLogin(' + l.id + ')">Excluir</button></td></tr>';
   }).join("");
+}
+var EDIT_ABAS_ID = null;
+function abrirEditarAbas(id){
+  var row = null;
+  for(var i = 0; i < LOGINS_ROWS.length; i++){ if(LOGINS_ROWS[i].id === id){ row = LOGINS_ROWS[i]; break; } }
+  if(!row) return;
+  EDIT_ABAS_ID = id;
+  document.getElementById("editAbasNome").textContent = row.nome + " (" + row.login + ")";
+  var lista = (row.abas && row.abas["controle-de-experiencia"]) || [];
+  document.querySelectorAll(".editAba").forEach(function(c){ c.checked = lista.indexOf(c.value) !== -1; });
+  document.getElementById("editAbasCard").style.display = "";
+  document.getElementById("editAbasCard").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+async function salvarEditarAbas(){
+  if(!EDIT_ABAS_ID) return;
+  var abas = abasObjParaSalvar("editAba");
+  var r = await fetch(SUPABASE_URL + "/rest/v1/logins?id=eq." + EDIT_ABAS_ID, { method: "PATCH", headers: sbH(), body: JSON.stringify({ abas: abas }) });
+  if(!r.ok){ alert("Não consegui salvar as abas. Se a coluna de abas ainda não existe no banco, rode a migração (schema-permissoes.sql) e tente de novo."); return; }
+  document.getElementById("editAbasCard").style.display = "none";
+  EDIT_ABAS_ID = null;
+  loadLoginsList();
 }
 async function toggleLogin(id, ativo){ await fetch(SUPABASE_URL + "/rest/v1/logins?id=eq." + id, { method: "PATCH", headers: sbH(), body: JSON.stringify({ ativo: ativo }) }); loadLoginsList(); }
 async function excluirLogin(id){ if(!confirm("Excluir este login?")) return; await fetch(SUPABASE_URL + "/rest/v1/logins?id=eq." + id, { method: "DELETE", headers: sbH() }); loadLoginsList(); }
@@ -592,6 +664,8 @@ function tickClock(){
   if(el) el.textContent = new Date().toLocaleString("pt-BR");
 }
 tickClock(); setInterval(tickClock, 1000);
+montarAbasCheckboxes("lgAbasList", "lgAba");
+montarAbasCheckboxes("editAbasList", "editAba");
 loadStats();
 setInterval(loadStats, 60000);
 setTimeout(checkPendingPopup, 3000);
