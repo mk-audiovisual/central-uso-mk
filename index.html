@@ -66,6 +66,11 @@ td a { color: var(--neon); }
 a { color: var(--neon); }
 button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
 .mono { word-break: break-all; font-size: 11px; color: #9db8c9; }
+
+.card input[type=text], .card input[type=password], .card select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.06); color: #e8f6ff; font-size: 14px; margin: 4px 0; }
+.card button { padding: 10px 16px; border-radius: 10px; border: none; background: var(--neon); color: #04121a; font-weight: bold; cursor: pointer; font-family: Orbitron, sans-serif; margin: 6px 4px 0 0; }
+.card button.danger { background: #ff2ea6; color: #fff; }
+.chk { display: inline-block; margin: 4px 10px 4px 0; font-size: 13px; }
 </style>
 </head>
 <body>
@@ -80,7 +85,7 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
   <div class="tabs">
     <button class="tab active" onclick="showTab('uso',this)">USO</button>
     <button class="tab" onclick="showTab('sistemas',this)">SISTEMAS</button>
-    <button class="tab" onclick="showTab('acessos',this)">ACESSOS</button>
+    <button class="tab" onclick="showTab('logins',this)">LOGINS<span id="loginBadge"></span></button><button class="tab" onclick="showTab('backup',this)">BACKUP</button><button class="tab" onclick="showTab('acessos',this)">ACESSOS</button>
   </div>
 
   <div id="viewUso">
@@ -158,6 +163,66 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
       A senha é a da conta Google; só você sabe e é você quem digita na hora de entrar.</div>
     </div>
   </div>
+
+  <div id="viewLogins" style="display:none">
+    <div class="card" id="adminGate">
+      <h2 id="adminTitle">Senha de administrador</h2>
+      <div class="sub" id="adminHint">Carregando...</div>
+      <input type="password" id="adminSenha" placeholder="Senha de administrador">
+      <button onclick="adminEntrar()">Entrar</button>
+    </div>
+    <div id="adminBody" style="display:none">
+      <div class="card">
+        <h2>SOLICITAÇÕES DE TROCA DE SENHA</h2>
+        <div class="sub">Só troca se você aprovar aqui.</div>
+        <table><thead><tr><th>Login</th><th>Pedido em</th><th></th></tr></thead><tbody id="resetsBody"><tr><td colspan="3" class="empty">Carregando...</td></tr></tbody></table>
+      </div>
+      <div class="card">
+        <h2>CRIAR LOGIN</h2>
+        <input type="text" id="lgNome" placeholder="Nome da pessoa (ex: Mayara)">
+        <input type="text" id="lgLogin" placeholder="Login (ex: mayara)">
+        <input type="password" id="lgSenha" placeholder="Senha">
+        <div style="margin:8px 0">
+          <span class="chk"><input type="checkbox" class="lgSis" value="mk-contratos"> MK Contratos</span>
+          <span class="chk"><input type="checkbox" class="lgSis" value="mk-360"> MK 360</span>
+          <span class="chk"><input type="checkbox" class="lgSis" value="refeicoes"> Refeições</span>
+          <span class="chk"><input type="checkbox" class="lgSis" value="certificados-nr33"> Certificados</span>
+          <span class="chk"><input type="checkbox" class="lgSis" value="abastecimento"> Abastecimento</span>
+          <span class="chk"><input type="checkbox" class="lgSis" value="controle-de-experiencia"> Experiência</span>
+        </div>
+        <button onclick="criarLogin()">Criar login</button>
+      </div>
+      <div class="card">
+        <h2>LOGINS CRIADOS</h2>
+        <table><thead><tr><th>Pessoa</th><th>Sistemas</th><th>Estado</th><th></th></tr></thead><tbody id="loginsBody"><tr><td colspan="4" class="empty">Carregando...</td></tr></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <div id="viewBackup" style="display:none">
+    <div class="card">
+      <h2>BACKUP GERAL</h2>
+      <div class="sub">Baixe tudo que está no banco em um arquivo JSON. Guarde o arquivo para restaurar depois. O tamanho real em MB fica no painel do Supabase, na aba Acessos.</div>
+      <table><thead><tr><th>Tabela</th><th>Registros</th></tr></thead><tbody>
+        <tr><td>Usos registrados</td><td><b id="cnt-uso_mk">—</b></td></tr>
+        <tr><td>Sistemas</td><td><b id="cnt-sistemas">—</b></td></tr>
+        <tr><td>Logins</td><td><b id="cnt-logins">—</b></td></tr>
+        <tr><td>Solicitações de senha</td><td><b id="cnt-reset_solicitacoes">—</b></td></tr>
+      </tbody></table>
+      <button onclick="baixarBackup()">Baixar backup geral (JSON)</button>
+      <div style="margin-top:12px">
+        <input type="file" id="bkFile" accept=".json" style="width:100%">
+        <button onclick="if(document.getElementById('bkFile').files[0]){restaurarBackup(document.getElementById('bkFile').files[0])}else{alert('Escolha o arquivo de backup primeiro.')}">Restaurar backup</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>LIBERAR ESPAÇO</h2>
+      <div class="sub">Apaga registros de uso antigos para não encher o plano grátis. Faça o backup antes — apagar não pode ser desfeito.</div>
+      <select id="bkDias"><option value="30">mais de 30 dias</option><option value="90" selected>mais de 90 dias</option><option value="180">mais de 180 dias</option></select>
+      <button class="danger" onclick="apagarAntigos()">Apagar dados antigos</button>
+    </div>
+  </div>
+
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -180,12 +245,15 @@ function copiar(id){
   else { var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch(e){} ta.remove(); }
 }
 function showTab(which, btn){
-  document.getElementById("viewUso").style.display = which === "uso" ? "" : "none";
-  document.getElementById("viewSistemas").style.display = which === "sistemas" ? "" : "none";
-  document.getElementById("viewAcessos").style.display = which === "acessos" ? "" : "none";
+  ["uso", "sistemas", "logins", "backup", "acessos"].forEach(function(v){
+    var el = document.getElementById("view" + v.charAt(0).toUpperCase() + v.slice(1));
+    if(el) el.style.display = which === v ? "" : "none";
+  });
   document.querySelectorAll(".tab").forEach(function(t){ t.classList.remove("active"); });
   if(btn) btn.classList.add("active");
   if(which === "sistemas") loadSistemas();
+  if(which === "logins"){ checkAdmin(); loadResets(); loadLoginsList(); }
+  if(which === "backup") loadBackupCounts();
 }
 function fmtDateTime(iso){
   if(!iso) return "—";
@@ -328,6 +396,158 @@ function loadSistemas(){
     .then(function(rows){ renderSistemas(rows && rows.length ? rows : SISTEMAS_FIXOS); })
     .catch(function(){ renderSistemas(SISTEMAS_FIXOS); });
 }
+
+async function sha256(str){
+  var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2, "0"); }).join("");
+}
+function sbH(){ return { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json" }; }
+var ADMIN_OK = sessionStorage.getItem("mk-admin") === "1";
+async function getAdminHash(){
+  var r = await fetch(SUPABASE_URL + "/rest/v1/config?chave=eq.admin_hash&select=valor", { headers: sbH() });
+  var rows = await r.json();
+  return rows && rows[0] ? rows[0].valor : null;
+}
+async function checkAdmin(){
+  var gate = document.getElementById("adminGate");
+  var body = document.getElementById("adminBody");
+  if(ADMIN_OK){ gate.style.display = "none"; body.style.display = ""; return; }
+  var h = await getAdminHash();
+  document.getElementById("adminTitle").textContent = h ? "Digite sua senha de administrador" : "Crie sua senha de administrador";
+  document.getElementById("adminHint").textContent = h ? "Só você sabe essa senha. Ela protege a aba de logins." : "Primeira vez: crie uma senha só sua para proteger a aba de logins.";
+  gate.style.display = ""; body.style.display = "none";
+}
+async function adminEntrar(){
+  var senha = document.getElementById("adminSenha").value;
+  if(!senha){ alert("Digite a senha."); return; }
+  var hash = await sha256("admin|" + senha);
+  var h = await getAdminHash();
+  if(!h){
+    var r = await fetch(SUPABASE_URL + "/rest/v1/config?on_conflict=chave", { method: "POST", headers: Object.assign(sbH(), { "Prefer": "resolution=merge-duplicates" }), body: JSON.stringify({ chave: "admin_hash", valor: hash }) });
+    if(!r.ok){ alert("Não consegui salvar. Tente de novo."); return; }
+  } else if(h !== hash){ alert("Senha errada."); return; }
+  ADMIN_OK = true; sessionStorage.setItem("mk-admin", "1");
+  document.getElementById("adminGate").style.display = "none";
+  document.getElementById("adminBody").style.display = "";
+  loadResets(); loadLoginsList();
+}
+async function criarLogin(){
+  var nome = document.getElementById("lgNome").value.trim();
+  var login = document.getElementById("lgLogin").value.trim().toLowerCase();
+  var senha = document.getElementById("lgSenha").value;
+  var sistemas = Array.from(document.querySelectorAll(".lgSis:checked")).map(function(c){ return c.value; }).join(",");
+  if(!nome || !login || !senha){ alert("Preencha nome, login e senha."); return; }
+  if(!sistemas){ alert("Marque ao menos um sistema."); return; }
+  var hash = await sha256(login + "|" + senha);
+  var r = await fetch(SUPABASE_URL + "/rest/v1/logins", { method: "POST", headers: sbH(), body: JSON.stringify({ nome: nome, login: login, senha_hash: hash, sistemas: sistemas }) });
+  if(!r.ok){ alert("Não consegui criar. O login já existe?"); return; }
+  document.getElementById("lgNome").value = ""; document.getElementById("lgLogin").value = ""; document.getElementById("lgSenha").value = "";
+  document.querySelectorAll(".lgSis").forEach(function(c){ c.checked = false; });
+  loadLoginsList();
+}
+async function loadLoginsList(){
+  var r = await fetch(SUPABASE_URL + "/rest/v1/logins?select=id,nome,login,sistemas,ativo,criado_em&order=nome", { headers: sbH() });
+  var rows = await r.json();
+  var tb = document.getElementById("loginsBody");
+  if(!rows || !rows.length){ tb.innerHTML = '<tr><td colspan="4" class="empty">Nenhum login criado ainda.</td></tr>'; return; }
+  tb.innerHTML = rows.map(function(l){
+    var sis = (l.sistemas || "").split(",").filter(Boolean).map(function(c){ return APPS[c] ? APPS[c].nome : c; }).join(", ");
+    return '<tr><td>' + l.nome + ' (' + l.login + ')</td><td>' + sis + '</td><td>' + (l.ativo ? "Ativo" : "Desativado") + '</td><td><button class="copy" onclick="toggleLogin(' + l.id + ',' + (!l.ativo) + ')">' + (l.ativo ? "Desativar" : "Ativar") + '</button> <button class="copy" onclick="trocarSenhaLogin(' + l.id + ')">Nova senha</button> <button class="copy" onclick="excluirLogin(' + l.id + ')">Excluir</button></td></tr>';
+  }).join("");
+}
+async function toggleLogin(id, ativo){ await fetch(SUPABASE_URL + "/rest/v1/logins?id=eq." + id, { method: "PATCH", headers: sbH(), body: JSON.stringify({ ativo: ativo }) }); loadLoginsList(); }
+async function excluirLogin(id){ if(!confirm("Excluir este login?")) return; await fetch(SUPABASE_URL + "/rest/v1/logins?id=eq." + id, { method: "DELETE", headers: sbH() }); loadLoginsList(); }
+async function trocarSenhaLogin(id){
+  var s = prompt("Nova senha para este login:");
+  if(!s) return;
+  var row = await (await fetch(SUPABASE_URL + "/rest/v1/logins?id=eq." + id + "&select=login", { headers: sbH() })).json();
+  if(!row || !row[0]) return;
+  var hash = await sha256(row[0].login + "|" + s);
+  await fetch(SUPABASE_URL + "/rest/v1/logins?id=eq." + id, { method: "PATCH", headers: sbH(), body: JSON.stringify({ senha_hash: hash }) });
+  alert("Senha trocada.");
+}
+async function loadResets(){
+  var r = await fetch(SUPABASE_URL + "/rest/v1/reset_solicitacoes?status=eq.pendente&select=id,login,criado_em&order=criado_em.desc", { headers: sbH() });
+  var rows = await r.json();
+  var n = rows ? rows.length : 0;
+  var badge = document.getElementById("loginBadge");
+  if(badge) badge.textContent = n > 0 ? " (" + n + ")" : "";
+  var tb = document.getElementById("resetsBody");
+  if(tb){
+    if(!rows || !rows.length){ tb.innerHTML = '<tr><td colspan="3" class="empty">Nenhuma solicitação pendente.</td></tr>'; }
+    else {
+      tb.innerHTML = rows.map(function(x){
+        return '<tr><td>' + x.login + '</td><td>' + fmtDateTime(x.criado_em) + '</td><td><button class="copy" onclick="decidirReset(' + x.id + ',\'aprovado\')">Aprovar</button> <button class="copy" onclick="decidirReset(' + x.id + ',\'negado\')">Negar</button></td></tr>';
+      }).join("");
+    }
+  }
+  return n;
+}
+async function decidirReset(id, decisao){
+  var rows = await (await fetch(SUPABASE_URL + "/rest/v1/reset_solicitacoes?id=eq." + id + "&select=login,nova_senha_hash", { headers: sbH() })).json();
+  if(!rows || !rows.length) return;
+  if(decisao === "aprovado"){
+    await fetch(SUPABASE_URL + "/rest/v1/logins?login=eq." + encodeURIComponent(rows[0].login), { method: "PATCH", headers: sbH(), body: JSON.stringify({ senha_hash: rows[0].nova_senha_hash }) });
+  }
+  await fetch(SUPABASE_URL + "/rest/v1/reset_solicitacoes?id=eq." + id, { method: "PATCH", headers: sbH(), body: JSON.stringify({ status: decisao, decidido_em: new Date().toISOString() }) });
+  loadResets(); loadLoginsList();
+}
+async function checkPendingPopup(){
+  var n = await loadResets();
+  if(n > 0 && !sessionStorage.getItem("mk-reset-visto")){
+    document.getElementById("resetModalText").textContent = "Tem " + n + " solicitação(ões) de troca de senha esperando sua aprovação.";
+    document.getElementById("resetModal").style.display = "flex";
+    sessionStorage.setItem("mk-reset-visto", "1");
+  }
+}
+async function tableCount(t){
+  var r = await fetch(SUPABASE_URL + "/rest/v1/" + t + "?select=id&limit=1", { method: "HEAD", headers: Object.assign(sbH(), { "Prefer": "count=exact" }) });
+  var cr = r.headers.get("content-range") || "";
+  var m = cr.match(/\/(\d+)/);
+  return m ? parseInt(m[1], 10) : "?";
+}
+async function loadBackupCounts(){
+  var tabs = ["uso_mk", "sistemas", "logins", "reset_solicitacoes"];
+  for(var i = 0; i < tabs.length; i++){
+    var el = document.getElementById("cnt-" + tabs[i]);
+    if(el){ try { el.textContent = await tableCount(tabs[i]); } catch(e){ el.textContent = "?"; } }
+  }
+}
+async function baixarBackup(){
+  var out = { gerado_em: new Date().toISOString(), projeto: "central-uso-mk" };
+  var tabs = ["uso_mk", "sistemas", "logins", "reset_solicitacoes", "config"];
+  for(var i = 0; i < tabs.length; i++){
+    var r = await fetch(SUPABASE_URL + "/rest/v1/" + tabs[i] + "?select=*&limit=10000&order=id", { headers: sbH() });
+    out[tabs[i]] = await r.json();
+  }
+  var blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "central-mk-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+  a.click();
+}
+async function restaurarBackup(file){
+  var data = JSON.parse(await file.text());
+  var conf = { "uso_mk": "id", "sistemas": "codigo", "logins": "login", "reset_solicitacoes": "id", "config": "chave" };
+  for(var t in conf){
+    var rows = data[t] || [];
+    for(var i = 0; i < rows.length; i++){
+      await fetch(SUPABASE_URL + "/rest/v1/" + t + "?on_conflict=" + conf[t], { method: "POST", headers: Object.assign(sbH(), { "Prefer": "resolution=merge-duplicates" }), body: JSON.stringify(rows[i]) });
+    }
+  }
+  alert("Backup restaurado.");
+  loadBackupCounts();
+}
+async function apagarAntigos(){
+  var dias = parseInt(document.getElementById("bkDias").value, 10);
+  if(!confirm("Apagar os registros de uso com mais de " + dias + " dias? Isso não pode ser desfeito. Faça o backup antes.")) return;
+  var cutoff = new Date(Date.now() - dias * 86400000).toISOString();
+  var r = await fetch(SUPABASE_URL + "/rest/v1/uso_mk?created_at=lt." + encodeURIComponent(cutoff), { method: "DELETE", headers: sbH() });
+  if(!r.ok){ alert("Não consegui apagar."); return; }
+  alert("Dados antigos apagados.");
+  loadBackupCounts(); loadStats();
+}
+
 function tickClock(){
   var el = document.getElementById("clock");
   if(el) el.textContent = new Date().toLocaleString("pt-BR");
@@ -335,6 +555,8 @@ function tickClock(){
 tickClock(); setInterval(tickClock, 1000);
 loadStats();
 setInterval(loadStats, 60000);
+setTimeout(checkPendingPopup, 3000);
+setInterval(checkPendingPopup, 60000);
 if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(function(){}); }
 (function initMap(){
   if(typeof L === "undefined"){ var m = document.getElementById("map"); if(m) m.innerHTML = '<p class="empty">Mapa indisponível sem internet.</p>'; return; }
@@ -351,6 +573,25 @@ if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catc
   });
 })();
 </script>
+
+<script>
+/* Rastreador de uso — Central de Uso MK (Supabase) */
+(function(){
+  var SB_URL = "https://pxgseazqbdsiqinrosio.supabase.co";
+  var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB4Z3NlYXpxYmRzaXFpbnJvc2lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTMwNzksImV4cCI6MjExMjQ4OTA3OX0.D00byY4-gl_cq_DErYjOj2E335kQTkjDSz4e8VXgTPo";
+  var device = null;
+  try {
+    device = localStorage.getItem("mk-device-id");
+    if(!device){ device = "d" + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("mk-device-id", device); }
+  } catch(e){ device = "anon"; }
+  function log(event){
+    try { fetch(SB_URL + "/rest/v1/uso_mk", { method: "POST", headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json", "Prefer": "return=minimal" }, body: JSON.stringify({ app: "central-uso-mk", event: event, device: device }) }).catch(function(){}); } catch(e){}
+  }
+  if(document.readyState === "complete"){ log("abriu"); }
+  else { window.addEventListener("load", function(){ log("abriu"); }); }
+})();
+</script>
+
 <!-- Desenvolvido por Claudinho Macello | Crédito do desenvolvedor registrado no código -->
 <footer id="mk-dev-credit" style="text-align:center;padding:14px 10px 22px;font-size:12px;opacity:.75;color:#9db8c9">Desenvolvido por <b style="color:#e8f6ff">Claudinho Macello</b></footer>
 <script>
@@ -375,5 +616,15 @@ if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catc
   setInterval(ensureCredit, 5000);
 })();
 </script>
+
+<div id="resetModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:99;align-items:center;justify-content:center">
+  <div style="background:#0a1424;border:1px solid var(--neon);border-radius:16px;padding:22px;max-width:340px;text-align:center;margin:16px">
+    <h2 style="font-family:Orbitron,sans-serif;color:var(--neon);font-size:16px">TROCA DE SENHA</h2>
+    <p id="resetModalText" style="margin:12px 0;color:#e8f6ff"></p>
+    <button onclick="document.getElementById('resetModal').style.display='none';showTab('logins',document.querySelectorAll('.tab')[2])" style="padding:10px 16px;border-radius:10px;border:none;background:var(--neon);color:#04121a;font-weight:bold;cursor:pointer">Ver solicitações</button>
+    <button onclick="document.getElementById('resetModal').style.display='none'" style="padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:#e8f6ff;cursor:pointer;margin-left:6px">Depois</button>
+  </div>
+</div>
+
 </body>
 </html>
