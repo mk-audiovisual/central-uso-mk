@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Central MK — Painel Futurista</title>
+<meta name="theme-color" content="#050810">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --neon: #00f0ff; --neon2: #ff2ea6; --bg: #050810; --card: rgba(255,255,255,.05); --line: rgba(0,240,255,.25); }
+body { font-family: Inter, Arial, sans-serif; background: radial-gradient(1200px 600px at 80% -10%, rgba(0,240,255,.15), transparent), radial-gradient(900px 500px at 0% 110%, rgba(255,46,166,.12), transparent), var(--bg); color: #e8f6ff; min-height: 100vh; }
+header { padding: 20px 16px 8px; max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px; }
+header h1 { font-family: Orbitron, sans-serif; font-size: 30px; letter-spacing: 2px; background: linear-gradient(90deg, var(--neon), var(--neon2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+header p { font-size: 12px; color: #9db8c9; margin-top: 4px; }
+.live { font-size: 12px; color: #7dffb0; display: flex; align-items: center; gap: 6px; }
+.live i { width: 9px; height: 9px; border-radius: 50%; background: #2bff88; box-shadow: 0 0 10px #2bff88; animation: pulse 1.6s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+main { padding: 8px 16px 30px; max-width: 1100px; margin: 0 auto; }
+.tabs { display: flex; gap: 8px; margin: 12px 0 16px; flex-wrap: wrap; }
+.tab { padding: 10px 18px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--neon); font-size: 14px; font-weight: bold; cursor: pointer; font-family: Orbitron, sans-serif; letter-spacing: 1px; }
+.tab.active { background: var(--neon); color: #04121a; box-shadow: 0 0 18px rgba(0,240,255,.5); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.kpi { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; backdrop-filter: blur(6px); }
+.kpi b { display: block; font-family: Orbitron, sans-serif; font-size: 34px; color: var(--neon); }
+.kpi span { font-size: 12px; color: #9db8c9; }
+.kpi.pink b { color: var(--neon2); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; backdrop-filter: blur(6px); }
+.card h2 { font-family: Orbitron, sans-serif; font-size: 15px; letter-spacing: 1px; color: var(--neon); margin-bottom: 4px; }
+.card h3 { font-size: 15px; margin-bottom: 8px; }
+.card .sub { font-size: 12px; color: #9db8c9; margin-bottom: 10px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.appcard { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; position: relative; overflow: hidden; }
+.appcard::before { content: ""; position: absolute; inset: 0 auto auto 0; width: 4px; height: 100%; background: var(--neon); box-shadow: 0 0 12px var(--neon); }
+.appcard.idle::before { background: #ffb020; box-shadow: 0 0 12px #ffb020; }
+.appcard h2 { font-family: Orbitron, sans-serif; font-size: 15px; color: #fff; }
+.appcard .url { font-size: 11px; color: #7fa3b5; margin: 2px 0 10px; word-break: break-all; }
+.nums { display: flex; gap: 8px; flex-wrap: wrap; }
+.num { flex: 1; min-width: 60px; background: rgba(0,240,255,.08); border-radius: 10px; padding: 8px; text-align: center; }
+.num b { display: block; font-size: 20px; color: var(--neon); font-family: Orbitron, sans-serif; }
+.num span { font-size: 11px; color: #9db8c9; }
+.meta { font-size: 12px; color: #b9d4e2; margin-top: 10px; line-height: 1.6; }
+.ok { color: #2bff88; font-weight: bold; }
+.idle { color: #ffb020; font-weight: bold; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+.bar select, .bar button { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); font-size: 14px; background: rgba(255,255,255,.06); color: #e8f6ff; }
+.bar button { background: var(--neon); color: #04121a; border: none; font-weight: bold; cursor: pointer; font-family: Orbitron, sans-serif; }
+.status { font-size: 12px; color: #9db8c9; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid rgba(255,255,255,.08); }
+th { color: var(--neon); font-family: Orbitron, sans-serif; font-size: 11px; letter-spacing: 1px; }
+td a { color: var(--neon); }
+.empty { text-align: center; color: #7fa3b5; padding: 20px; font-size: 14px; }
+#map { height: 320px; border-radius: 14px; border: 1px solid var(--line); }
+#map .leaflet-container { background: #0a0f1e; }
+.constel { width: 100%; height: auto; display: block; }
+.node { cursor: pointer; }
+.node circle.core { fill: #0d8282; stroke: var(--neon); stroke-width: 2; filter: drop-shadow(0 0 8px var(--neon)); }
+.node circle.dot { fill: #2bff88; stroke: #04121a; stroke-width: 1.5; }
+.node.idle circle.dot { fill: #ffb020; }
+.node text { fill: #e8f6ff; font-size: 11px; font-family: Inter, sans-serif; }
+.node .hub { fill: #fff; font-size: 12px; font-family: Orbitron, sans-serif; }
+a { color: var(--neon); }
+button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+.mono { word-break: break-all; font-size: 11px; color: #9db8c9; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>CENTRAL MK</h1>
+    <p>Controle geral de todos os sistemas — uso, links e acessos em tempo real</p>
+  </div>
+  <div class="live"><i></i><span id="clock">—</span> · ao vivo</div>
+</header>
+<main>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('uso',this)">USO</button>
+    <button class="tab" onclick="showTab('sistemas',this)">SISTEMAS</button>
+    <button class="tab" onclick="showTab('acessos',this)">ACESSOS</button>
+  </div>
+
+  <div id="viewUso">
+    <div class="kpis">
+      <div class="kpi"><b id="kHoje">0</b><span>usos hoje</span></div>
+      <div class="kpi"><b id="k7">0</b><span>últimos 7 dias</span></div>
+      <div class="kpi pink"><b id="kTotal">0</b><span>usos no total</span></div>
+      <div class="kpi"><b id="kDev">0</b><span>aparelhos diferentes</span></div>
+    </div>
+
+    <div class="card">
+      <h2>MAPA DOS SISTEMAS</h2>
+      <div class="sub">Cada ponto é um sistema ligado à central. Verde = usado hoje · Âmbar = sem uso hoje. Toque num ponto para abrir o sistema.</div>
+      <svg class="constel" viewBox="0 0 600 260" id="constel"></svg>
+    </div>
+
+    <div class="card">
+      <h2>USOS — ÚLTIMOS 7 DIAS</h2>
+      <canvas id="chart" width="600" height="180" style="width:100%;height:180px"></canvas>
+    </div>
+
+    <div class="bar">
+      <select id="periodo" onchange="render()">
+        <option value="hoje">Hoje</option>
+        <option value="d7" selected>Últimos 7 dias</option>
+        <option value="d30">Últimos 30 dias</option>
+        <option value="total">Desde o começo</option>
+      </select>
+      <button onclick="loadStats()">ATUALIZAR AGORA</button>
+      <span class="status" id="status">Carregando...</span>
+    </div>
+    <div class="grid" id="grid"></div>
+
+    <div class="card">
+      <h2>MAPA — ONDE A MK ATUA</h2>
+      <div class="sub">Região de atendimento da MK Audiovisual. A localização exata de cada celular não é registrada — só a cidade de atendimento.</div>
+      <div id="map"></div>
+    </div>
+
+    <div class="card">
+      <h3>Últimos usos</h3>
+      <table>
+        <thead><tr><th>Aplicativo</th><th>O quê</th><th>Quando</th></tr></thead>
+        <tbody id="recent"><tr><td colspan="3" class="empty">Carregando...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="viewSistemas" style="display:none">
+    <div class="card">
+      <h2>TODOS OS SISTEMAS</h2>
+      <div class="sub">Quando um sistema novo é criado, ele aparece aqui sozinho.</div>
+      <table><thead><tr><th>Sistema</th><th>Link</th><th>Usos</th><th></th></tr></thead><tbody id="sistemasBody"><tr><td colspan="4" class="empty">Carregando...</td></tr></tbody></table>
+    </div>
+  </div>
+
+  <div id="viewAcessos" style="display:none">
+    <div class="card">
+      <h2>Supabase — banco de dados</h2>
+      <div class="meta">Painel do projeto: <a href="https://supabase.com/dashboard/project/pxgseazqbdsiqinrosio" target="_blank" rel="noopener">supabase.com/dashboard/project/pxgseazqbdsiqinrosio</a><br>
+      Entrada: botão "Continue with GitHub", conta <b>mk-audiovisual</b>. <b>Não existe senha do Supabase</b> — o acesso é pela conta do GitHub.<br>
+      Endereço do banco (URL do projeto): <span class="mono" id="sbUrl">https://pxgseazqbdsiqinrosio.supabase.co</span> <button class="copy" onclick="copiar('sbUrl')">Copiar</button><br>
+      Chave pública do aplicativo (anon): <span class="mono" id="sbKey">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB4Z3NlYXpxYmRzaXFpbnJvc2lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTMwNzksImV4cCI6MjExMjQ4OTA3OX0.D00byY4-gl_cq_DErYjOj2E335kQTkjDSz4e8VXgTPo</span> <button class="copy" onclick="copiar('sbKey')">Copiar</button><br>
+      <span style="font-size:11px;color:#7fa3b5">Essa chave é pública por desenho: ela vai dentro dos aplicativos. Não é senha e não dá acesso ao painel.</span></div>
+    </div>
+    <div class="card">
+      <h2>GitHub — onde os aplicativos são publicados</h2>
+      <div class="meta">Painel: <a href="https://github.com/mk-audiovisual" target="_blank" rel="noopener">github.com/mk-audiovisual</a><br>
+      Conta: <b>mk-audiovisual</b> — e-mail audiovisualmk3@gmail.com.<br>
+      A senha é a que você criou; só você sabe e é você quem digita na hora de entrar.</div>
+    </div>
+    <div class="card">
+      <h2>Google Drive da MK</h2>
+      <div class="meta">Conta: <b>audiovisualmk3@gmail.com</b> — é a conta dos backups e da agenda.<br>
+      A senha é a da conta Google; só você sabe e é você quem digita na hora de entrar.</div>
+    </div>
+  </div>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+var SUPABASE_URL = "https://pxgseazqbdsiqinrosio.supabase.co";
+var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB4Z3NlYXpxYmRzaXFpbnJvc2lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTMwNzksImV4cCI6MjExMjQ4OTA3OX0.D00byY4-gl_cq_DErYjOj2E335kQTkjDSz4e8VXgTPo";
+var APPS = {
+  "mk-contratos": { nome: "MK Contratos", url: "https://mk-audiovisual.github.io/" },
+  "mk-360": { nome: "MK 360", url: "https://mk-audiovisual.github.io/mk-captura-360/" },
+  "refeicoes": { nome: "Controle de Refeições", url: "https://mk-audiovisual.github.io/controle-de-refeicoes/" },
+  "certificados-nr33": { nome: "Certificados NR-33", url: "https://mk-audiovisual.github.io/certificados-nr33/" },
+  "abastecimento": { nome: "Abastecimento — REP", url: "https://mk-audiovisual.github.io/abastecimento/" },
+  "controle-de-experiencia": { nome: "Controle de Experiência", url: "https://mk-audiovisual.github.io/controle-de-experiencia/" },
+  "central-uso-mk": { nome: "Central de Uso", url: "https://mk-audiovisual.github.io/central-uso-mk/" }
+};
+var DATA = null;
+var ROWS = [];
+function copiar(id){
+  var t = document.getElementById(id).textContent;
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t); }
+  else { var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch(e){} ta.remove(); }
+}
+function showTab(which, btn){
+  document.getElementById("viewUso").style.display = which === "uso" ? "" : "none";
+  document.getElementById("viewSistemas").style.display = which === "sistemas" ? "" : "none";
+  document.getElementById("viewAcessos").style.display = which === "acessos" ? "" : "none";
+  document.querySelectorAll(".tab").forEach(function(t){ t.classList.remove("active"); });
+  if(btn) btn.classList.add("active");
+  if(which === "sistemas") loadSistemas();
+}
+function fmtDateTime(iso){
+  if(!iso) return "—";
+  var d = new Date(iso);
+  return d.toLocaleDateString("pt-BR") + " " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+}
+function ago(iso){
+  if(!iso) return "nunca usado";
+  var s = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+  if(s < 60) return "agora mesmo";
+  if(s < 3600) return "há " + Math.floor(s / 60) + " min";
+  if(s < 86400) return "há " + Math.floor(s / 3600) + " h";
+  return "há " + Math.floor(s / 86400) + " dia(s)";
+}
+function loadStats(){
+  document.getElementById("status").textContent = "Atualizando...";
+  fetch(SUPABASE_URL + "/rest/v1/uso_mk?select=app,event,device,created_at&order=created_at.desc&limit=500", { headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY } })
+    .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); })
+    .then(function(rows){
+      ROWS = rows || [];
+      var now = Date.now();
+      var hoje0 = new Date(); hoje0.setHours(0, 0, 0, 0);
+      var apps = {};
+      Object.keys(APPS).forEach(function(k){ apps[k] = { total: 0, hoje: 0, d7: 0, d30: 0, aparelhos: 0, last: null }; });
+      var devs = {}, devsAll = {};
+      rows.forEach(function(ev){
+        var s = apps[ev.app]; if(!s) return;
+        var t = new Date(ev.created_at).getTime();
+        s.total++;
+        if(t >= hoje0.getTime()) s.hoje++;
+        if(now - t < 7 * 86400000) s.d7++;
+        if(now - t < 30 * 86400000) s.d30++;
+        if(!s.last || t > new Date(s.last).getTime()) s.last = ev.created_at;
+        (devs[ev.app] = devs[ev.app] || {})[ev.device || "?"] = true;
+        devsAll[ev.device || "?"] = true;
+      });
+      Object.keys(apps).forEach(function(k){ apps[k].aparelhos = Object.keys(devs[k] || {}).length; });
+      DATA = { apps: apps, recent: rows.slice(0, 50).map(function(ev){ return { app: ev.app, event: ev.event, at: ev.created_at }; }), hojeTotal: Object.keys(apps).reduce(function(a,k){ return a + apps[k].hoje; }, 0), d7Total: Object.keys(apps).reduce(function(a,k){ return a + apps[k].d7; }, 0), total: Object.keys(apps).reduce(function(a,k){ return a + apps[k].total; }, 0), aparelhos: Object.keys(devsAll).length };
+      document.getElementById("status").textContent = "Atualizado em " + new Date().toLocaleTimeString("pt-BR");
+      render();
+    })
+    .catch(function(){ document.getElementById("status").textContent = "Sem conexão — tente de novo."; });
+}
+function render(){
+  if(!DATA) return;
+  document.getElementById("kHoje").textContent = DATA.hojeTotal;
+  document.getElementById("k7").textContent = DATA.d7Total;
+  document.getElementById("kTotal").textContent = DATA.total;
+  document.getElementById("kDev").textContent = DATA.aparelhos;
+  var per = document.getElementById("periodo").value;
+  var grid = document.getElementById("grid");
+  grid.innerHTML = Object.keys(APPS).map(function(key){
+    var info = APPS[key];
+    var s = DATA.apps[key] || { total: 0, hoje: 0, d7: 0, d30: 0, aparelhos: 0, last: null };
+    var n = per === "hoje" ? s.hoje : per === "d7" ? s.d7 : per === "d30" ? s.d30 : s.total;
+    var label = per === "hoje" ? "hoje" : per === "d7" ? "últimos 7 dias" : per === "d30" ? "últimos 30 dias" : "desde o começo";
+    var usando = s.hoje > 0;
+    return '<div class="appcard' + (usando ? '' : ' idle') + '"><h2>' + info.nome + '</h2><div class="url">' + info.url + '</div>' +
+      '<div class="nums"><div class="num"><b>' + n + '</b><span>usos ' + label + '</span></div>' +
+      '<div class="num"><b>' + s.total + '</b><span>total</span></div>' +
+      '<div class="num"><b>' + s.aparelhos + '</b><span>aparelhos</span></div></div>' +
+      '<div class="meta">Último uso: ' + fmtDateTime(s.last) + ' (' + ago(s.last) + ')<br>' +
+      (usando ? '<span class="ok">● Usado hoje</span>' : '<span class="idle">● Sem uso hoje</span>') + ' · <a href="' + info.url + '" target="_blank" rel="noopener">Abrir</a></div></div>';
+  }).join("");
+  var tb = document.getElementById("recent");
+  if(!DATA.recent || !DATA.recent.length){ tb.innerHTML = '<tr><td colspan="3" class="empty">Nenhum uso registrado ainda. Assim que alguém abrir um aplicativo, aparece aqui.</td></tr>'; }
+  else {
+    tb.innerHTML = DATA.recent.map(function(ev){
+      return '<tr><td>' + (APPS[ev.app] ? APPS[ev.app].nome : ev.app) + '</td><td>' + ev.event + '</td><td>' + fmtDateTime(ev.at) + '</td></tr>';
+    }).join("");
+  }
+  drawConstellation();
+  drawChart();
+}
+function drawConstellation(){
+  var svg = document.getElementById("constel");
+  var keys = Object.keys(APPS);
+  var cx = 300, cy = 130, R = 105;
+  var html = '<circle cx="' + cx + '" cy="' + cy + '" r="46" fill="rgba(0,240,255,.08)" stroke="rgba(0,240,255,.4)"/>';
+  keys.forEach(function(k, i){
+    var a = (i / keys.length) * Math.PI * 2 - Math.PI / 2;
+    var x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R * 0.85;
+    var s = DATA.apps[k] || { hoje: 0 };
+    html += '<line x1="' + cx + '" y1="' + cy + '" x2="' + x + '" y2="' + y + '" stroke="rgba(0,240,255,.25)" stroke-width="1"/>';
+  });
+  keys.forEach(function(k, i){
+    var a = (i / keys.length) * Math.PI * 2 - Math.PI / 2;
+    var x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R * 0.85;
+    var s = DATA.apps[k] || { hoje: 0 };
+    var nome = APPS[k].nome;
+    var anchor = x < cx - 40 ? "end" : x > cx + 40 ? "start" : "middle";
+    var ty = y + (y < cy ? -14 : 22);
+    html += '<g class="node' + (s.hoje > 0 ? '' : ' idle') + '" onclick="window.open(\'' + APPS[k].url + '\',\'_blank\')"><circle class="dot" cx="' + x + '" cy="' + y + '" r="9"><animate attributeName="r" values="8;11;8" dur="2s" repeatCount="indefinite"/></circle><text x="' + x + '" y="' + ty + '" text-anchor="' + anchor + '">' + nome + '</text></g>';
+  });
+  html += '<text class="hub" x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle">SUPABASE</text>';
+  svg.innerHTML = html;
+}
+function drawChart(){
+  var c = document.getElementById("chart");
+  if(!c || !c.getContext) return;
+  var ctx = c.getContext("2d");
+  var W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  var days = [];
+  for(var i = 6; i >= 0; i--){
+    var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i);
+    days.push({ label: d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }), start: d.getTime(), end: d.getTime() + 86400000, n: 0 });
+  }
+  ROWS.forEach(function(ev){
+    var t = new Date(ev.created_at).getTime();
+    days.forEach(function(d){ if(t >= d.start && t < d.end) d.n++; });
+  });
+  var max = Math.max.apply(null, days.map(function(d){ return d.n; }).concat([1]));
+  var bw = W / 7;
+  days.forEach(function(d, i){
+    var bh = (d.n / max) * (H - 40);
+    var x = i * bw + bw * 0.2, y = H - 25 - bh;
+    var grad = ctx.createLinearGradient(0, y, 0, H - 25);
+    grad.addColorStop(0, "#00f0ff"); grad.addColorStop(1, "#ff2ea6");
+    ctx.fillStyle = grad;
+    ctx.fillRect(x, y, bw * 0.6, bh);
+    ctx.fillStyle = "#e8f6ff"; ctx.font = "bold 13px Inter, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(d.n, x + bw * 0.3, y - 6);
+    ctx.fillStyle = "#9db8c9"; ctx.font = "11px Inter, sans-serif";
+    ctx.fillText(d.label, x + bw * 0.3, H - 8);
+  });
+}
+var SISTEMAS_FIXOS = Object.keys(APPS).map(function(k){ return { codigo: k, nome: APPS[k].nome, link: APPS[k].url }; });
+function renderSistemas(list){
+  var tb = document.getElementById("sistemasBody");
+  if(!list || !list.length){ tb.innerHTML = '<tr><td colspan="4" class="empty">Nenhum sistema cadastrado ainda.</td></tr>'; return; }
+  tb.innerHTML = list.map(function(s){
+    var usos = (DATA && DATA.apps && DATA.apps[s.codigo]) ? DATA.apps[s.codigo].total : "—";
+    return '<tr><td>' + s.nome + '</td><td><a href="' + s.link + '" target="_blank" rel="noopener">' + s.link + '</a></td><td>' + usos + '</td><td><a href="' + s.link + '" target="_blank" rel="noopener">Abrir</a></td></tr>';
+  }).join("");
+}
+function loadSistemas(){
+  fetch(SUPABASE_URL + "/rest/v1/sistemas?select=codigo,nome,link&order=nome", { headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY } })
+    .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); })
+    .then(function(rows){ renderSistemas(rows && rows.length ? rows : SISTEMAS_FIXOS); })
+    .catch(function(){ renderSistemas(SISTEMAS_FIXOS); });
+}
+function tickClock(){
+  var el = document.getElementById("clock");
+  if(el) el.textContent = new Date().toLocaleString("pt-BR");
+}
+tickClock(); setInterval(tickClock, 1000);
+loadStats();
+setInterval(loadStats, 60000);
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(function(){}); }
+(function initMap(){
+  if(typeof L === "undefined"){ var m = document.getElementById("map"); if(m) m.innerHTML = '<p class="empty">Mapa indisponível sem internet.</p>'; return; }
+  var map = L.map("map").setView([-23.25, -46.9], 9);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { attribution: "© OpenStreetMap · © CARTO", maxZoom: 18 }).addTo(map);
+  var pts = [
+    { c: [-23.1855, -46.8978], t: "Base MK Audiovisual — Jundiaí/SP" },
+    { c: [-23.2611, -46.7533], t: "Campo Limpo Paulista/SP" },
+    { c: [-22.9756, -45.7097], t: "Caçapava/SP" },
+    { c: [-23.2237, -45.9009], t: "São José dos Campos/SP" }
+  ];
+  pts.forEach(function(p, i){
+    L.circleMarker(p.c, { radius: i === 0 ? 10 : 7, color: i === 0 ? "#00f0ff" : "#ff2ea6", weight: 2, fillColor: i === 0 ? "#00f0ff" : "#ff2ea6", fillOpacity: 0.7 }).addTo(map).bindPopup(p.t);
+  });
+})();
+</script>
+<!-- Desenvolvido por Claudinho Macello | Crédito do desenvolvedor registrado no código -->
+<footer id="mk-dev-credit" style="text-align:center;padding:14px 10px 22px;font-size:12px;opacity:.75;color:#9db8c9">Desenvolvido por <b style="color:#e8f6ff">Claudinho Macello</b></footer>
+<script>
+(function(){
+  var NAME = "Claudinho Macello";
+  function ensureCredit(){
+    var el = document.getElementById("mk-dev-credit");
+    if(!el || el.textContent.indexOf(NAME) === -1){
+      if(el) el.remove();
+      var f = document.createElement("footer");
+      f.id = "mk-dev-credit";
+      f.style.cssText = "text-align:center;padding:14px 10px 22px;font-size:12px;opacity:.75;color:#9db8c9";
+      f.innerHTML = "Desenvolvido por <b style=\"color:#e8f6ff\">" + NAME + "</b>";
+      document.body.appendChild(f);
+    }
+  }
+  if(document.body){ ensureCredit(); }
+  else { document.addEventListener("DOMContentLoaded", ensureCredit); }
+  if(window.MutationObserver && document.body){
+    new MutationObserver(function(){ ensureCredit(); }).observe(document.body, {childList:true, subtree:true, characterData:true});
+  }
+  setInterval(ensureCredit, 5000);
+})();
+</script>
+</body>
+</html>

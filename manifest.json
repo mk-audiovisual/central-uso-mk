@@ -1,0 +1,16 @@
+{
+  "name": "Central de Uso — MK Audiovisual",
+  "short_name": "Central de Uso",
+  "id": "central-uso-mk",
+  "description": "Quanto o pessoal está usando cada aplicativo da MK.",
+  "start_url": "/central-uso-mk/",
+  "scope": "/central-uso-mk/",
+  "display": "standalone",
+  "background_color": "#0d8282",
+  "theme_color": "#0d8282",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
