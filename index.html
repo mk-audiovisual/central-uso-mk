@@ -138,7 +138,7 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
     <div class="card">
       <h2>TODOS OS SISTEMAS</h2>
       <div class="sub">Quando um sistema novo é criado, ele aparece aqui sozinho.</div>
-      <table><thead><tr><th>Sistema</th><th>Link</th><th>Usos</th><th></th></tr></thead><tbody id="sistemasBody"><tr><td colspan="4" class="empty">Carregando...</td></tr></tbody></table>
+      <table><thead><tr><th>Sistema</th><th>Link</th><th>Usos</th><th>Estado</th><th></th></tr></thead><tbody id="sistemasBody"><tr><td colspan="4" class="empty">Carregando...</td></tr></tbody></table>
     </div>
   </div>
 
@@ -200,6 +200,13 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
   </div>
 
   <div id="viewBackup" style="display:none">
+    <div class="card" id="bkGate">
+      <h2>ÁREA DO ADMINISTRADOR</h2>
+      <div class="sub">O backup só abre com a sua senha de administrador. Se ainda não criou, crie primeiro na aba LOGINS.</div>
+      <input type="password" id="bkSenha" placeholder="Senha de administrador" style="width:100%;padding:10px;border-radius:8px;border:1px solid #333;background:#0a0f1e;color:#fff">
+      <div style="margin-top:10px"><button onclick="bkEntrar()">Entrar no backup</button></div>
+    </div>
+    <div id="bkContent" style="display:none">
     <div class="card">
       <h2>BACKUP GERAL</h2>
       <div class="sub">Baixe tudo que está no banco em um arquivo JSON. Guarde o arquivo para restaurar depois. O tamanho real em MB fica no painel do Supabase, na aba Acessos.</div>
@@ -220,6 +227,7 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
       <div class="sub">Apaga registros de uso antigos para não encher o plano grátis. Faça o backup antes — apagar não pode ser desfeito.</div>
       <select id="bkDias"><option value="30">mais de 30 dias</option><option value="90" selected>mais de 90 dias</option><option value="180">mais de 180 dias</option></select>
       <button class="danger" onclick="apagarAntigos()">Apagar dados antigos</button>
+    </div>
     </div>
   </div>
 
@@ -253,7 +261,11 @@ function showTab(which, btn){
   if(btn) btn.classList.add("active");
   if(which === "sistemas") loadSistemas();
   if(which === "logins"){ checkAdmin(); loadResets(); loadLoginsList(); }
-  if(which === "backup") loadBackupCounts();
+  if(which === "backup"){
+    var gate = document.getElementById("bkGate"), cont = document.getElementById("bkContent");
+    if(ADMIN_OK){ gate.style.display = "none"; cont.style.display = ""; loadBackupCounts(); }
+    else { gate.style.display = ""; cont.style.display = "none"; }
+  }
 }
 function fmtDateTime(iso){
   if(!iso) return "—";
@@ -384,14 +396,29 @@ function drawChart(){
 var SISTEMAS_FIXOS = Object.keys(APPS).map(function(k){ return { codigo: k, nome: APPS[k].nome, link: APPS[k].url }; });
 function renderSistemas(list){
   var tb = document.getElementById("sistemasBody");
-  if(!list || !list.length){ tb.innerHTML = '<tr><td colspan="4" class="empty">Nenhum sistema cadastrado ainda.</td></tr>'; return; }
+  if(!list || !list.length){ tb.innerHTML = '<tr><td colspan="5" class="empty">Nenhum sistema cadastrado ainda.</td></tr>'; return; }
   tb.innerHTML = list.map(function(s){
     var usos = (DATA && DATA.apps && DATA.apps[s.codigo]) ? DATA.apps[s.codigo].total : "—";
-    return '<tr><td>' + s.nome + '</td><td><a href="' + s.link + '" target="_blank" rel="noopener">' + s.link + '</a></td><td>' + usos + '</td><td><a href="' + s.link + '" target="_blank" rel="noopener">Abrir</a></td></tr>';
+    var travado = !!s.travado;
+    return '<tr><td>' + s.nome + '</td><td><a href="' + s.link + '" target="_blank" rel="noopener">' + s.link + '</a></td><td>' + usos + '</td><td>' + (travado ? '<span class="idle">● Travado</span>' : '<span class="ok">● Ativo</span>') + '</td><td><a href="' + s.link + '" target="_blank" rel="noopener">Abrir</a> <button class="copy" onclick="toggleTrava(\'' + s.codigo + '\',' + (!travado) + ')">' + (travado ? "Destravar" : "Travar") + '</button></td></tr>';
   }).join("");
 }
+async function toggleTrava(codigo, travar){
+  if(!ADMIN_OK){
+    var senha = prompt("Digite sua senha de administrador para " + (travar ? "travar" : "destravar") + " o sistema:");
+    if(!senha) return;
+    var hash = await sha256("admin|" + senha);
+    var h = await getAdminHash();
+    if(h !== hash){ alert("Senha errada."); return; }
+    ADMIN_OK = true; sessionStorage.setItem("mk-admin", "1");
+  }
+  if(travar && !confirm("Travar este sistema? Ninguém vai conseguir abrir ele até você destravar.")) return;
+  var r = await fetch(SUPABASE_URL + "/rest/v1/sistemas?codigo=eq." + encodeURIComponent(codigo), { method: "PATCH", headers: sbH(), body: JSON.stringify({ travado: travar }) });
+  if(!r.ok){ alert("Não consegui. Tente de novo."); return; }
+  loadSistemas();
+}
 function loadSistemas(){
-  fetch(SUPABASE_URL + "/rest/v1/sistemas?select=codigo,nome,link&order=nome", { headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY } })
+  fetch(SUPABASE_URL + "/rest/v1/sistemas?select=codigo,nome,link,travado&order=nome", { headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY } })
     .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); })
     .then(function(rows){ renderSistemas(rows && rows.length ? rows : SISTEMAS_FIXOS); })
     .catch(function(){ renderSistemas(SISTEMAS_FIXOS); });
@@ -430,6 +457,18 @@ async function adminEntrar(){
   document.getElementById("adminGate").style.display = "none";
   document.getElementById("adminBody").style.display = "";
   loadResets(); loadLoginsList();
+}
+async function bkEntrar(){
+  var senha = document.getElementById("bkSenha").value;
+  if(!senha){ alert("Digite a senha."); return; }
+  var hash = await sha256("admin|" + senha);
+  var h = await getAdminHash();
+  if(!h){ alert("Crie primeiro sua senha de administrador na aba LOGINS."); return; }
+  if(h !== hash){ alert("Senha errada."); return; }
+  ADMIN_OK = true; sessionStorage.setItem("mk-admin", "1");
+  document.getElementById("bkGate").style.display = "none";
+  document.getElementById("bkContent").style.display = "";
+  loadBackupCounts();
 }
 async function criarLogin(){
   var nome = document.getElementById("lgNome").value.trim();
