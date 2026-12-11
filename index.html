@@ -193,24 +193,35 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
         <input type="text" id="lgNome" placeholder="Nome da pessoa (ex: Mayara)">
         <input type="text" id="lgLogin" placeholder="Login (ex: mayara)">
         <input type="password" id="lgSenha" placeholder="Senha">
-        <div style="margin:8px 0">
+        <div id="lgSisBox" style="margin:8px 0">
           <span class="chk"><input type="checkbox" class="lgSis" value="mk-contratos"> MK Contratos</span>
           <span class="chk"><input type="checkbox" class="lgSis" value="mk-360"> MK 360</span>
           <span class="chk"><input type="checkbox" class="lgSis" value="refeicoes"> Refeições</span>
           <span class="chk"><input type="checkbox" class="lgSis" value="certificados-nr33"> Certificados</span>
           <span class="chk"><input type="checkbox" class="lgSis" value="abastecimento"> Abastecimento</span>
-          <span class="chk"><input type="checkbox" class="lgSis" value="controle-de-experiencia" onchange="toggleAbasBox()"> Experiência</span>
+          <span class="chk"><input type="checkbox" class="lgSis" value="controle-de-experiencia"> Experiência</span>
         </div>
         <div id="lgAbasBox" style="display:none;margin:8px 0;padding:10px;border:1px solid #1e3a52;border-radius:10px">
           <div style="font-size:13px;color:#9db8c9;margin-bottom:6px">Abas liberadas no Controle de Experiência — <b style="color:#e8f6ff">se nenhuma for marcada, a pessoa vê todas as abas.</b></div>
           <div id="lgAbasList" style="margin:4px 0"></div>
         </div>
+        <div id="lgAbasAlmoxBox" style="display:none;margin:8px 0;padding:10px;border:1px solid #1e3a52;border-radius:10px">
+          <div style="font-size:13px;color:#9db8c9;margin-bottom:6px">Abas liberadas no Almoxarifado — <b style="color:#e8f6ff">se nenhuma for marcada, a pessoa vê todas as abas.</b></div>
+          <div id="lgAbasAlmoxList" style="margin:4px 0"></div>
+        </div>
         <button onclick="criarLogin()">Criar login</button>
       </div>
       <div class="card" id="editAbasCard" style="display:none">
         <h2>EDITAR ABAS — <span id="editAbasNome"></span></h2>
-        <div class="sub">Escolha quais abas do Controle de Experiência essa pessoa pode ver. Se nenhuma for marcada, ela vê todas as abas.</div>
-        <div id="editAbasList" style="margin:8px 0"></div>
+        <div class="sub">Escolha quais abas do Controle de Experiência e do Almoxarifado essa pessoa pode ver. Se nenhuma for marcada, ela vê todas as abas.</div>
+        <div id="editAbasExpSec" style="margin:8px 0">
+          <div style="font-size:13px;color:#9db8c9;margin-bottom:6px">Controle de Experiência</div>
+          <div id="editAbasList" style="margin:4px 0"></div>
+        </div>
+        <div id="editAbasAlmoxSec" style="margin:8px 0">
+          <div style="font-size:13px;color:#9db8c9;margin-bottom:6px">Almoxarifado</div>
+          <div id="editAbasAlmoxList" style="margin:4px 0"></div>
+        </div>
         <button onclick="salvarEditarAbas()">Salvar abas</button>
         <button class="copy" onclick="document.getElementById('editAbasCard').style.display='none'">Cancelar</button>
       </div>
@@ -266,6 +277,7 @@ var APPS = {
   "certificados-nr33": { nome: "Certificados NR-33", url: "https://mk-audiovisual.github.io/certificados-nr33/" },
   "abastecimento": { nome: "Abastecimento — REP", url: "https://mk-audiovisual.github.io/abastecimento/" },
   "controle-de-experiencia": { nome: "Controle de Experiência", url: "https://mk-audiovisual.github.io/controle-de-experiencia/" },
+  "almoxarifado": { nome: "Almoxarifado — SaneGestão Pro", url: "https://mk-audiovisual.github.io/almoxarifado/" },
   "central-uso-mk": { nome: "Central de Uso", url: "https://mk-audiovisual.github.io/central-uso-mk/" }
 };
 var DATA = null;
@@ -284,7 +296,7 @@ function showTab(which, btn){
   if(btn) btn.classList.add("active");
   if(which === "sistemas") loadSistemas();
   if(which === "exclusoes") loadExclusoes();
-  if(which === "logins"){ checkAdmin(); loadResets(); loadLoginsList(); }
+  if(which === "logins"){ checkAdmin(); montarSistemasCheckboxes(); loadResets(); loadLoginsList(); }
   if(which === "backup"){
     var gate = document.getElementById("bkGate"), cont = document.getElementById("bkContent");
     if(ADMIN_OK){ gate.style.display = "none"; cont.style.display = ""; loadBackupCounts(); }
@@ -495,30 +507,69 @@ async function bkEntrar(){
   loadBackupCounts();
 }
 var ABAS_EXP = [["painel", "Painel"], ["funcionarios", "Funcionários"], ["advertencias", "Advertências"], ["atestados", "Atestados"], ["notas", "Notas"], ["epi", "EPI"], ["seguranca", "Segurança do Trabalho"], ["pontos", "Pontos"], ["backup", "Backup e instalação"]];
-function montarAbasCheckboxes(elId, classe){
+var ABAS_ALMOX = [["dash", "Painel"], ["stock", "Meu Estoque"], ["global", "Busca Geral"], ["requests", "Pedidos"], ["api-control", "Controle de EPI"], ["reports", "Relatórios"], ["admin-wh", "Armazéns"], ["admin-users", "Usuários"], ["admin-suppliers", "Fornecedores"], ["admin-config", "Configurações"]];
+function montarAbasCheckboxes(elId, classe, lista){
   var el = document.getElementById(elId);
   if(!el) return;
-  el.innerHTML = ABAS_EXP.map(function(a){ return '<span class="chk"><input type="checkbox" class="' + classe + '" value="' + a[0] + '"> ' + a[1] + '</span>'; }).join("");
+  var L = lista || ABAS_EXP;
+  el.innerHTML = L.map(function(a){ return '<span class="chk"><input type="checkbox" class="' + classe + '" value="' + a[0] + '"> ' + a[1] + '</span>'; }).join("");
+}
+/* Sistemas do formulário CRIAR LOGIN — montados da tabela `sistemas` (inclui o Almoxarifado). Fallback offline: lista fixa de 6 sistemas. */
+var SISTEMAS_LOGIN_FIXOS = [["mk-contratos", "MK Contratos"], ["mk-360", "MK 360"], ["refeicoes", "Refeições"], ["certificados-nr33", "Certificados"], ["abastecimento", "Abastecimento"], ["controle-de-experiencia", "Experiência"]];
+function montarSistemasCheckboxes(){
+  var box = document.getElementById("lgSisBox");
+  if(!box) return;
+  function render(list){
+    var marcados = {};
+    box.querySelectorAll(".lgSis:checked").forEach(function(c){ marcados[c.value] = true; });
+    box.innerHTML = list.map(function(s){ return '<span class="chk"><input type="checkbox" class="lgSis" value="' + s[0] + '"> ' + s[1] + '</span>'; }).join("");
+    box.querySelectorAll(".lgSis").forEach(function(c){ if(marcados[c.value]) c.checked = true; });
+    toggleAbasBox();
+  }
+  fetch(SUPABASE_URL + "/rest/v1/sistemas?select=codigo,nome&order=nome", { headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY } })
+    .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); })
+    .then(function(rows){
+      if(!rows || !rows.length) throw new Error("vazio");
+      render(rows.map(function(s){ return [s.codigo, s.nome]; }));
+    })
+    .catch(function(){ render(SISTEMAS_LOGIN_FIXOS); });
 }
 function toggleAbasBox(){
   var exp = document.querySelector('.lgSis[value="controle-de-experiencia"]');
-  document.getElementById("lgAbasBox").style.display = (exp && exp.checked) ? "" : "none";
+  var almox = document.querySelector('.lgSis[value="almoxarifado"]');
+  var b1 = document.getElementById("lgAbasBox");
+  var b2 = document.getElementById("lgAbasAlmoxBox");
+  if(b1) b1.style.display = (exp && exp.checked) ? "" : "none";
+  if(b2) b2.style.display = (almox && almox.checked) ? "" : "none";
 }
 function abasMarcadas(classe){
   return Array.from(document.querySelectorAll("." + classe + ":checked")).map(function(c){ return c.value; });
 }
-function abasObjParaSalvar(classe){
-  var marcadas = abasMarcadas(classe);
-  if(!marcadas.length) return null;
-  return { "controle-de-experiencia": marcadas };
+function abasObjParaSalvar(classeExp, classeAlmox){
+  var out = {};
+  if(classeExp){
+    var e = abasMarcadas(classeExp);
+    if(e.length) out["controle-de-experiencia"] = e;
+  }
+  if(classeAlmox){
+    var a = abasMarcadas(classeAlmox);
+    if(a.length) out["almoxarifado"] = a;
+  }
+  return Object.keys(out).length ? out : null;
 }
 function abasResumo(abas){
   if(!abas || typeof abas !== "object") return "Todas as abas";
-  var lista = abas["controle-de-experiencia"];
-  if(!lista || !lista.length) return "Todas as abas";
-  var nomes = {};
-  ABAS_EXP.forEach(function(a){ nomes[a[0]] = a[1]; });
-  return "Abas: " + lista.map(function(c){ return nomes[c] || c; }).join(", ");
+  var partes = [];
+  var nomesExp = {};
+  ABAS_EXP.forEach(function(a){ nomesExp[a[0]] = a[1]; });
+  var nomesAlmox = {};
+  ABAS_ALMOX.forEach(function(a){ nomesAlmox[a[0]] = a[1]; });
+  var listaExp = abas["controle-de-experiencia"];
+  if(listaExp && listaExp.length) partes.push("Abas: " + listaExp.map(function(c){ return nomesExp[c] || c; }).join(", "));
+  var listaAlmox = abas["almoxarifado"];
+  if(listaAlmox && listaAlmox.length) partes.push("Almoxarifado: " + listaAlmox.map(function(c){ return nomesAlmox[c] || c; }).join(", "));
+  if(!partes.length) return "Todas as abas";
+  return partes.join("<br>");
 }
 var LOGINS_ROWS = [];
 async function criarLogin(){
@@ -529,7 +580,7 @@ async function criarLogin(){
   if(!nome || !login || !senha){ alert("Preencha nome, login e senha."); return; }
   if(!sistemas){ alert("Marque ao menos um sistema."); return; }
   var hash = await sha256(login + "|" + senha);
-  var abas = abasObjParaSalvar("lgAba");
+  var abas = abasObjParaSalvar("lgAba", "lgAbaAlmox");
   var corpo = { nome: nome, login: login, senha_hash: hash, sistemas: sistemas };
   if(abas) corpo.abas = abas;
   var r = await fetch(SUPABASE_URL + "/rest/v1/logins", { method: "POST", headers: sbH(), body: JSON.stringify(corpo) });
@@ -541,6 +592,7 @@ async function criarLogin(){
   document.getElementById("lgNome").value = ""; document.getElementById("lgLogin").value = ""; document.getElementById("lgSenha").value = "";
   document.querySelectorAll(".lgSis").forEach(function(c){ c.checked = false; });
   document.querySelectorAll(".lgAba").forEach(function(c){ c.checked = false; });
+  document.querySelectorAll(".lgAbaAlmox").forEach(function(c){ c.checked = false; });
   toggleAbasBox();
   loadLoginsList();
 }
@@ -553,8 +605,9 @@ async function loadLoginsList(){
   tb.innerHTML = rows.map(function(l){
     var sis = (l.sistemas || "").split(",").filter(Boolean).map(function(c){ return APPS[c] ? APPS[c].nome : c; }).join(", ");
     var temExp = (l.sistemas || "").split(",").indexOf("controle-de-experiencia") !== -1;
-    var abasTxt = temExp ? '<br><span style="font-size:12px;color:#9db8c9">' + abasResumo(l.abas) + '</span>' : '';
-    var btnAbas = temExp ? ' <button class="copy" onclick="abrirEditarAbas(' + l.id + ')">Abas</button>' : '';
+    var temAlmox = (l.sistemas || "").split(",").indexOf("almoxarifado") !== -1;
+    var abasTxt = (temExp || temAlmox) ? '<br><span style="font-size:12px;color:#9db8c9">' + abasResumo(l.abas) + '</span>' : '';
+    var btnAbas = (temExp || temAlmox) ? ' <button class="copy" onclick="abrirEditarAbas(' + l.id + ')">Abas</button>' : '';
     return '<tr><td>' + l.nome + ' (' + l.login + ')</td><td>' + sis + abasTxt + '</td><td>' + (l.ativo ? "Ativo" : "Desativado") + '</td><td><button class="copy" onclick="toggleLogin(' + l.id + ',' + (!l.ativo) + ')">' + (l.ativo ? "Desativar" : "Ativar") + '</button> <button class="copy" onclick="trocarSenhaLogin(' + l.id + ')">Nova senha</button>' + btnAbas + ' <button class="copy" onclick="excluirLogin(' + l.id + ')">Excluir</button></td></tr>';
   }).join("");
 }
@@ -565,14 +618,19 @@ function abrirEditarAbas(id){
   if(!row) return;
   EDIT_ABAS_ID = id;
   document.getElementById("editAbasNome").textContent = row.nome + " (" + row.login + ")";
-  var lista = (row.abas && row.abas["controle-de-experiencia"]) || [];
-  document.querySelectorAll(".editAba").forEach(function(c){ c.checked = lista.indexOf(c.value) !== -1; });
+  var listaExp = (row.abas && row.abas["controle-de-experiencia"]) || [];
+  document.querySelectorAll(".editAba").forEach(function(c){ c.checked = listaExp.indexOf(c.value) !== -1; });
+  var listaAlmox = (row.abas && row.abas["almoxarifado"]) || [];
+  document.querySelectorAll(".editAbaAlmox").forEach(function(c){ c.checked = listaAlmox.indexOf(c.value) !== -1; });
+  var sis = (row.sistemas || "").split(",");
+  document.getElementById("editAbasExpSec").style.display = sis.indexOf("controle-de-experiencia") !== -1 ? "" : "none";
+  document.getElementById("editAbasAlmoxSec").style.display = sis.indexOf("almoxarifado") !== -1 ? "" : "none";
   document.getElementById("editAbasCard").style.display = "";
   document.getElementById("editAbasCard").scrollIntoView({ behavior: "smooth", block: "center" });
 }
 async function salvarEditarAbas(){
   if(!EDIT_ABAS_ID) return;
-  var abas = abasObjParaSalvar("editAba");
+  var abas = abasObjParaSalvar("editAba", "editAbaAlmox");
   var r = await fetch(SUPABASE_URL + "/rest/v1/logins?id=eq." + EDIT_ABAS_ID, { method: "PATCH", headers: sbH(), body: JSON.stringify({ abas: abas }) });
   if(!r.ok){ alert("Não consegui salvar as abas. Se a coluna de abas ainda não existe no banco, rode a migração (schema-permissoes.sql) e tente de novo."); return; }
   document.getElementById("editAbasCard").style.display = "none";
@@ -702,8 +760,13 @@ function tickClock(){
   if(el) el.textContent = new Date().toLocaleString("pt-BR");
 }
 tickClock(); setInterval(tickClock, 1000);
-montarAbasCheckboxes("lgAbasList", "lgAba");
-montarAbasCheckboxes("editAbasList", "editAba");
+montarAbasCheckboxes("lgAbasList", "lgAba", ABAS_EXP);
+montarAbasCheckboxes("lgAbasAlmoxList", "lgAbaAlmox", ABAS_ALMOX);
+montarAbasCheckboxes("editAbasList", "editAba", ABAS_EXP);
+montarAbasCheckboxes("editAbasAlmoxList", "editAbaAlmox", ABAS_ALMOX);
+montarSistemasCheckboxes();
+var lgSisBoxEl = document.getElementById("lgSisBox");
+if(lgSisBoxEl) lgSisBoxEl.addEventListener("change", toggleAbasBox);
 loadStats();
 setInterval(loadStats, 60000);
 setTimeout(checkPendingPopup, 3000);
