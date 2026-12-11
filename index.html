@@ -78,6 +78,18 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
 .alg-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.08); font-size: 13px; }
 .alg-row select, .alg-row input[type=date], .alg-row input[type=number] { width: auto; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: rgba(255,255,255,.06); color: #e8f6ff; font-size: 13px; margin: 0; }
 .alg-row input[type=number] { width: 150px; }
+.selo-erros { display: inline-block; min-width: 20px; padding: 1px 7px; margin-left: 6px; border-radius: 999px; background: #ff2ea6; color: #fff; font-size: 11px; font-weight: bold; vertical-align: middle; }
+.erro-item { border: 1px solid rgba(255,255,255,.10); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: rgba(255,255,255,.03); }
+.erro-item.nao-lido { border-color: #ff2ea6; background: rgba(255,46,166,.08); box-shadow: 0 0 12px rgba(255,46,166,.25); }
+.erro-topo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: #9db8c9; }
+.erro-topo b { color: #fff; font-size: 14px; }
+.selo-nao-lido { padding: 2px 9px; border-radius: 999px; background: #ff2ea6; color: #fff; font-size: 10px; font-weight: bold; letter-spacing: .5px; }
+.selo-corrigido { padding: 2px 9px; border-radius: 999px; background: #1faa59; color: #fff; font-size: 10px; font-weight: bold; letter-spacing: .5px; }
+.erro-acoes button:disabled { opacity: .65; cursor: default; }
+.erro-msg { margin: 8px 0 4px; font-size: 14px; color: #e8f6ff; word-break: break-word; }
+.erro-detalhe { display: none; margin-top: 8px; padding: 10px; border-radius: 10px; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.10); font-family: monospace; font-size: 11px; color: #b9d4e2; white-space: pre-wrap; word-break: break-all; max-height: 260px; overflow: auto; }
+.erro-acoes { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+.erro-acoes button { margin: 0; }
 </style>
 </head>
 <body>
@@ -92,7 +104,7 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
   <div class="tabs">
     <button class="tab active" onclick="showTab('uso',this)">USO</button>
     <button class="tab" onclick="showTab('sistemas',this)">SISTEMAS</button>
-    <button class="tab" onclick="showTab('logins',this)">LOGINS<span id="loginBadge"></span></button><button class="tab" onclick="showTab('alugueis',this)">ALUGUÉIS</button><button class="tab" onclick="showTab('backup',this)">BACKUP</button><button class="tab" onclick="showTab('acessos',this)">ACESSOS</button><button class="tab" onclick="showTab('exclusoes',this)">EXCLUSÕES</button>
+    <button class="tab" onclick="showTab('logins',this)">LOGINS<span id="loginBadge"></span></button><button class="tab" onclick="showTab('alugueis',this)">ALUGUÉIS</button><button class="tab" onclick="showTab('backup',this)">BACKUP</button><button class="tab" onclick="showTab('acessos',this)">ACESSOS</button><button class="tab" onclick="showTab('exclusoes',this)">EXCLUSÕES</button><button class="tab" onclick="showTab('erros',this)">ERROS<span id="errosBadge"></span></button>
   </div>
 
   <div id="viewUso">
@@ -303,6 +315,28 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
     </div>
   </div>
 
+  <div id="viewErros" style="display:none">
+    <div class="card" id="errGate">
+      <h2>ÁREA DO ADMINISTRADOR</h2>
+      <div class="sub">Os erros dos sistemas só abrem com a sua senha de administrador. Se ainda não criou, crie primeiro na aba LOGINS.</div>
+      <input type="password" id="errSenha" placeholder="Senha de administrador" style="width:100%;padding:10px;border-radius:8px;border:1px solid #333;background:#0a0f1e;color:#fff">
+      <div style="margin-top:10px"><button onclick="errEntrar()">Entrar nos erros</button></div>
+    </div>
+    <div id="errContent" style="display:none">
+      <div class="card">
+        <h2>ERROS DOS SISTEMAS</h2>
+        <div class="sub">Últimos 100 erros registrados automaticamente pelos sistemas da MK: qual sistema, quando aconteceu, quem estava usando e qual foi o erro. Toque em "Ver detalhe" para abrir o detalhe técnico. Erro com selo rosa ainda não foi lido.</div>
+        <div class="bar">
+          <select id="errFiltro" onchange="renderErros()"><option value="">Todos os sistemas</option></select>
+          <button onclick="loadErros()">ATUALIZAR AGORA</button>
+          <button onclick="marcarTodosErrosLidos()">Marcar todos como lidos</button>
+          <span class="status" id="errStatus">Carregando...</span>
+        </div>
+        <div id="errList"><div class="empty">Carregando...</div></div>
+      </div>
+    </div>
+  </div>
+
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -327,7 +361,7 @@ function copiar(id){
   else { var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch(e){} ta.remove(); }
 }
 function showTab(which, btn){
-  ["uso", "sistemas", "logins", "alugueis", "backup", "acessos", "exclusoes"].forEach(function(v){
+  ["uso", "sistemas", "logins", "alugueis", "backup", "acessos", "exclusoes", "erros"].forEach(function(v){
     var el = document.getElementById("view" + v.charAt(0).toUpperCase() + v.slice(1));
     if(el) el.style.display = which === v ? "" : "none";
   });
@@ -345,6 +379,11 @@ function showTab(which, btn){
     var gate = document.getElementById("algGate"), cont = document.getElementById("algContent");
     if(ADMIN_OK){ gate.style.display = "none"; cont.style.display = ""; loadAlugueis(); }
     else { gate.style.display = ""; cont.style.display = "none"; }
+  }
+  if(which === "erros"){
+    var gate = document.getElementById("errGate"), cont = document.getElementById("errContent");
+    if(ADMIN_OK){ gate.style.display = "none"; cont.style.display = ""; loadErros(); }
+    else { gate.style.display = ""; cont.style.display = "none"; atualizarContadorErros(); }
   }
 }
 function fmtDateTime(iso){
@@ -1009,6 +1048,153 @@ async function apagarAntigos(){
   loadBackupCounts(); loadStats();
 }
 
+/* ============ ABA ERROS (bugs registrados pelos sistemas) ============ */
+var ERROS_ROWS = [];
+function nomeSistemaErro(s){
+  var extras = { "central-uso-mk": "Central de Uso", "certificados": "Certificados NR-33", "experiencia": "Controle de Experiência", "frota": "Controle de Frota", "almoxarifado": "Almoxarifado — SaneGestão Pro" };
+  if(APPS[s]) return APPS[s].nome;
+  return extras[s] || (s || "Sistema desconhecido");
+}
+function atualizarSeloErros(n){
+  var badge = document.getElementById("errosBadge");
+  if(!badge) return;
+  if(typeof n !== "number") n = ERROS_ROWS.filter(function(x){ return !x.lido; }).length;
+  badge.textContent = n > 0 ? String(n) : "";
+  badge.className = n > 0 ? "selo-erros" : "";
+}
+/* Contador de nao lidos ao abrir a Central (sem precisar abrir a aba).
+   Se a tabela ainda nao existir ou cair a rede, o selo some e nada quebra. */
+async function atualizarContadorErros(){
+  try {
+    var r = await fetch(SUPABASE_URL + "/rest/v1/erros_mk?select=id&lido=eq.false&limit=1", { method: "HEAD", headers: Object.assign(sbH(), { "Prefer": "count=exact" }) });
+    if(!r.ok) throw new Error("http " + r.status);
+    var cr = r.headers.get("content-range") || "";
+    var m = cr.match(/\/(\d+)/);
+    atualizarSeloErros(m ? parseInt(m[1], 10) : 0);
+  } catch(e){ atualizarSeloErros(0); }
+}
+async function loadErros(){
+  var lista = document.getElementById("errList");
+  var st = document.getElementById("errStatus");
+  if(st) st.textContent = "Carregando...";
+  try {
+    /* Leitura tolerante: tenta com as colunas de correcao; se ainda nao
+       existirem no banco, repete sem elas (mesmo padrao da coluna admin). */
+    var r = await fetch(SUPABASE_URL + "/rest/v1/erros_mk?select=id,sistema,login,mensagem,detalhe,pagina,criado_em,lido,correcao_pedida,correcao_status&order=criado_em.desc&limit=100", { headers: sbH() });
+    if(!r.ok) r = await fetch(SUPABASE_URL + "/rest/v1/erros_mk?select=id,sistema,login,mensagem,detalhe,pagina,criado_em,lido&order=criado_em.desc&limit=100", { headers: sbH() });
+    if(!r.ok) throw new Error("http " + r.status);
+    var rows = await r.json();
+    ERROS_ROWS = rows || [];
+    renderErros();
+    atualizarSeloErros();
+    var naoLidos = ERROS_ROWS.filter(function(x){ return !x.lido; }).length;
+    if(st) st.textContent = "Atualizado em " + new Date().toLocaleTimeString("pt-BR") + " · " + ERROS_ROWS.length + " erro(s), " + naoLidos + " não lido(s)";
+  } catch(e){
+    ERROS_ROWS = [];
+    atualizarSeloErros(0);
+    if(st) st.textContent = "Não consegui carregar os erros.";
+    if(lista) lista.innerHTML = '<div class="empty">Não consegui carregar os erros. Se a tabela de erros ainda não foi criada no banco, ela precisa ser criada primeiro. Verifique a conexão e toque em "ATUALIZAR AGORA" para tentar de novo — a Central continua funcionando normalmente.</div>';
+  }
+}
+function renderErros(){
+  var lista = document.getElementById("errList");
+  var filtro = document.getElementById("errFiltro");
+  if(!lista) return;
+  var escolhido = filtro ? filtro.value : "";
+  if(filtro){
+    var sistemas = [];
+    ERROS_ROWS.forEach(function(x){ if(x.sistema && sistemas.indexOf(x.sistema) === -1) sistemas.push(x.sistema); });
+    sistemas.sort(function(a, b){ return nomeSistemaErro(a).localeCompare(nomeSistemaErro(b), "pt-BR"); });
+    if(escolhido && sistemas.indexOf(escolhido) === -1) escolhido = "";
+    filtro.innerHTML = '<option value="">Todos os sistemas</option>' + sistemas.map(function(s){
+      return '<option value="' + escHtml(s) + '"' + (s === escolhido ? " selected" : "") + '>' + escHtml(nomeSistemaErro(s)) + '</option>';
+    }).join("");
+    filtro.value = escolhido;
+  }
+  var rows = escolhido ? ERROS_ROWS.filter(function(x){ return x.sistema === escolhido; }) : ERROS_ROWS;
+  if(!rows.length){
+    lista.innerHTML = '<div class="empty">' + (ERROS_ROWS.length ? "Nenhum erro desse sistema." : "Nenhum erro registrado. Quando um sistema der erro, ele aparece aqui sozinho.") + '</div>';
+    return;
+  }
+  lista.innerHTML = rows.map(function(x){
+    var id = Number(x.id);
+    var detalhe = x.detalhe ? String(x.detalhe) : "";
+    var pagina = x.pagina ? String(x.pagina) : "";
+    var temDetalhe = !!(detalhe || pagina);
+    return '<div class="erro-item' + (x.lido ? "" : " nao-lido") + '">' +
+      '<div class="erro-topo"><b>' + escHtml(nomeSistemaErro(x.sistema)) + '</b>' +
+      (x.lido ? "" : '<span class="selo-nao-lido">NÃO LIDO</span>') +
+      (x.correcao_status === "corrigida" ? '<span class="selo-corrigido">Corrigido ✓</span>' : "") +
+      '<span>' + fmtDateTime(x.criado_em) + '</span>' +
+      '<span>quem: ' + escHtml(x.login || "sem login") + '</span></div>' +
+      '<div class="erro-msg">' + escHtml(x.mensagem || "Erro sem mensagem") + '</div>' +
+      (temDetalhe ? '<div class="erro-detalhe" id="erroDetalhe-' + id + '">' + escHtml(detalhe) + (pagina ? (detalhe ? "\n\n" : "") + "Página: " + escHtml(pagina) : "") + '</div>' : "") +
+      '<div class="erro-acoes">' +
+      (temDetalhe ? '<button class="copy" onclick="toggleDetalheErro(' + id + ',this)">Ver detalhe</button>' : "") +
+      (x.lido ? "" : '<button class="copy" onclick="marcarErroLido(' + id + ')">Marcar como lido</button>') +
+      (x.correcao_status === "corrigida" ? "" :
+        (x.correcao_status === "pedida" || x.correcao_pedida)
+          ? '<button class="copy" disabled>Correção pedida ✓</button>'
+          : '<button class="copy" onclick="pedirCorrecaoErro(' + id + ')">Pedir correção pra Muse</button>') +
+      '<button class="copy" onclick="apagarErro(' + id + ')">Apagar</button>' +
+      '</div></div>';
+  }).join("");
+}
+function toggleDetalheErro(id, btn){
+  var el = document.getElementById("erroDetalhe-" + id);
+  if(!el) return;
+  var aberto = el.style.display === "block";
+  el.style.display = aberto ? "none" : "block";
+  if(btn) btn.textContent = aberto ? "Ver detalhe" : "Esconder detalhe";
+}
+async function marcarErroLido(id){
+  try {
+    var r = await fetch(SUPABASE_URL + "/rest/v1/erros_mk?id=eq." + encodeURIComponent(id), { method: "PATCH", headers: sbH(), body: JSON.stringify({ lido: true }) });
+    if(!r.ok) throw new Error("http " + r.status);
+    ERROS_ROWS.forEach(function(x){ if(Number(x.id) === Number(id)) x.lido = true; });
+    renderErros(); atualizarSeloErros();
+  } catch(e){ alert("Não consegui marcar como lido. Verifique a conexão e tente de novo."); }
+}
+async function pedirCorrecaoErro(id){
+  try {
+    var r = await fetch(SUPABASE_URL + "/rest/v1/erros_mk?id=eq." + encodeURIComponent(id), { method: "PATCH", headers: sbH(), body: JSON.stringify({ correcao_pedida: true, correcao_status: "pedida", lido: true }) });
+    if(!r.ok) throw new Error("http " + r.status);
+    ERROS_ROWS.forEach(function(x){ if(Number(x.id) === Number(id)){ x.correcao_pedida = true; x.correcao_status = "pedida"; x.lido = true; } });
+    renderErros(); atualizarSeloErros();
+  } catch(e){ alert("Não consegui pedir a correção. Verifique a conexão e tente de novo."); }
+}
+async function marcarTodosErrosLidos(){
+  if(!ERROS_ROWS.some(function(x){ return !x.lido; })){ alert("Não tem erro não lido para marcar."); return; }
+  if(!confirm("Marcar todos os erros como lidos?")) return;
+  try {
+    var r = await fetch(SUPABASE_URL + "/rest/v1/erros_mk?lido=eq.false", { method: "PATCH", headers: sbH(), body: JSON.stringify({ lido: true }) });
+    if(!r.ok) throw new Error("http " + r.status);
+    ERROS_ROWS.forEach(function(x){ x.lido = true; });
+    renderErros(); atualizarSeloErros();
+  } catch(e){ alert("Não consegui marcar todos como lidos. Verifique a conexão e tente de novo."); }
+}
+async function apagarErro(id){
+  if(!confirm("Apagar este erro da lista?")) return;
+  try {
+    var r = await fetch(SUPABASE_URL + "/rest/v1/erros_mk?id=eq." + encodeURIComponent(id), { method: "DELETE", headers: sbH() });
+    if(!r.ok) throw new Error("http " + r.status);
+    ERROS_ROWS = ERROS_ROWS.filter(function(x){ return Number(x.id) !== Number(id); });
+    renderErros(); atualizarSeloErros();
+  } catch(e){ alert("Não consegui apagar. Verifique a conexão e tente de novo."); }
+}
+async function errEntrar(){
+  var senha = document.getElementById("errSenha").value;
+  if(!senha){ alert("Digite a senha."); return; }
+  var hash = await sha256("admin|" + senha);
+  var h = await getAdminHash();
+  if(!h){ alert("Crie primeiro sua senha de administrador na aba LOGINS."); return; }
+  if(h !== hash){ alert("Senha errada."); return; }
+  ADMIN_OK = true; sessionStorage.setItem("mk-admin", "1");
+  document.getElementById("errGate").style.display = "none";
+  document.getElementById("errContent").style.display = "";
+  loadErros();
+}
+
 function tickClock(){
   var el = document.getElementById("clock");
   if(el) el.textContent = new Date().toLocaleString("pt-BR");
@@ -1024,6 +1210,7 @@ montarSistemasCheckboxes();
 var lgSisBoxEl = document.getElementById("lgSisBox");
 if(lgSisBoxEl) lgSisBoxEl.addEventListener("change", toggleAbasBox);
 loadStats();
+atualizarContadorErros();
 setInterval(loadStats, 60000);
 setTimeout(checkPendingPopup, 3000);
 setInterval(checkPendingPopup, 60000);
@@ -1059,6 +1246,69 @@ if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catc
   }
   if(document.readyState === "complete"){ log("abriu"); }
   else { window.addEventListener("load", function(){ log("abriu"); }); }
+})();
+</script>
+
+<script>
+/* Reporter de erros — Central de Uso MK: registra na tabela erros_mk qualquer
+   erro da propria Central, para aparecer na aba ERROS. Nunca quebra a pagina. */
+(function(){
+  var SB_URL = "https://pxgseazqbdsiqinrosio.supabase.co";
+  var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB4Z3NlYXpxYmRzaXFpbnJvc2lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTMwNzksImV4cCI6MjExMjQ4OTA3OX0.D00byY4-gl_cq_DErYjOj2E335kQTkjDSz4e8VXgTPo";
+  var SISTEMA = "central-uso-mk";
+  var enviados = 0;
+  var ultimas = {};
+  function loginDaSessao(){
+    try {
+      var bruto = null;
+      try { bruto = localStorage.getItem("mk-sessao-" + SISTEMA) || sessionStorage.getItem("mk-sessao-" + SISTEMA); } catch(e){}
+      if(!bruto) return null;
+      try {
+        var obj = JSON.parse(bruto);
+        if(obj && (obj.login || obj.usuario)) return String(obj.login || obj.usuario).slice(0, 100);
+        return null;
+      } catch(e){ return String(bruto).slice(0, 100); }
+    } catch(e){ return null; }
+  }
+  function reportar(mensagem, detalhe){
+    try {
+      if(enviados >= 20) return;
+      var msg = String(mensagem || "Erro sem mensagem").slice(0, 500);
+      if(msg.indexOf("erros_mk") !== -1) return;
+      var agora = Date.now();
+      if(ultimas[msg] && agora - ultimas[msg] < 60000) return;
+      ultimas[msg] = agora;
+      enviados++;
+      fetch(SB_URL + "/rest/v1/erros_mk", {
+        method: "POST",
+        keepalive: true,
+        headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json", "Prefer": "return=minimal" },
+        body: JSON.stringify({
+          sistema: SISTEMA,
+          login: loginDaSessao(),
+          mensagem: msg,
+          detalhe: detalhe ? String(detalhe).slice(0, 2000) : null,
+          pagina: location.href
+        })
+      }).catch(function(){});
+    } catch(e){}
+  }
+  window.addEventListener("error", function(e){
+    try {
+      if(e && e.target && e.target !== window) return;
+      var msg = (e && e.message) || (e && e.error && e.error.message) || "Erro";
+      var det = (e && e.error && e.error.stack) || ((e && e.filename ? e.filename : "") + ":" + (e && e.lineno ? e.lineno : "") + ":" + (e && e.colno ? e.colno : ""));
+      reportar(msg, det);
+    } catch(err){}
+  });
+  window.addEventListener("unhandledrejection", function(e){
+    try {
+      var motivo = e ? e.reason : null;
+      var msg = motivo && motivo.message ? motivo.message : String(motivo || "Promessa rejeitada sem motivo");
+      reportar(msg, motivo && motivo.stack ? motivo.stack : null);
+    } catch(err){}
+  });
+  window.mkReportarErro = reportar;
 })();
 </script>
 
