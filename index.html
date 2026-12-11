@@ -74,6 +74,7 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
 .card button.danger { background: #ff2ea6; color: #04121a; }
 .chk { display: inline-block; margin: 4px 10px 4px 0; font-size: 13px; }
 .vermelho { color: #ff5c5c; font-weight: bold; }
+.selo-admin { display: inline-block; padding: 2px 9px; border-radius: 999px; background: rgba(255,176,32,.16); border: 1px solid #ffb020; color: #ffb020; font-size: 11px; font-weight: bold; letter-spacing: .4px; vertical-align: middle; }
 .alg-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.08); font-size: 13px; }
 .alg-row select, .alg-row input[type=date], .alg-row input[type=number] { width: auto; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: rgba(255,255,255,.06); color: #e8f6ff; font-size: 13px; margin: 0; }
 .alg-row input[type=number] { width: 150px; }
@@ -220,6 +221,10 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
         <div id="lgAbasFrotaBox" style="display:none;margin:8px 0;padding:10px;border:1px solid #1e3a52;border-radius:10px">
           <div style="font-size:13px;color:#9db8c9;margin-bottom:6px">Abas liberadas no Controle de Frota — <b style="color:#e8f6ff">se nenhuma for marcada, a pessoa vê todas as abas.</b></div>
           <div id="lgAbasFrotaList" style="margin:4px 0"></div>
+        </div>
+        <div id="lgAdminBox" style="margin:8px 0;padding:10px;border:1px solid #ffb020;border-radius:10px">
+          <label class="chk" style="font-weight:bold"><input type="checkbox" id="lgAdmin"> Administrador (acesso a todos os sistemas)</label>
+          <div style="font-size:13px;color:#9db8c9;margin-top:4px">Quem for administrador entra em todos os sistemas com o mesmo login e senha, inclusive nos sistemas novos que chegarem, sem precisar ser adicionado em cada um. Os sistemas e as abas marcados acima continuam podendo ser escolhidos normalmente.</div>
         </div>
         <button onclick="criarLogin()">Criar login</button>
       </div>
@@ -714,26 +719,59 @@ async function criarLogin(){
   if(!sistemas){ alert("Marque ao menos um sistema."); return; }
   var hash = await sha256(login + "|" + senha);
   var abas = abasObjParaSalvar("lgAba", "lgAbaAlmox", "lgAbaFrota");
-  var corpo = { nome: nome, login: login, senha_hash: hash, sistemas: sistemas };
-  if(abas) corpo.abas = abas;
-  var r = await fetch(SUPABASE_URL + "/rest/v1/logins", { method: "POST", headers: sbH(), body: JSON.stringify(corpo) });
-  if(!r.ok && abas){
-    var r2 = await fetch(SUPABASE_URL + "/rest/v1/logins", { method: "POST", headers: sbH(), body: JSON.stringify({ nome: nome, login: login, senha_hash: hash, sistemas: sistemas }) });
-    if(r2.ok){ alert("Login criado, mas as abas não foram salvas: a coluna de abas ainda não existe no banco. Rode a migração (schema-permissoes.sql) e edite as abas depois."); }
-    else { alert("Não consegui criar. O login já existe?"); return; }
-  } else if(!r.ok){ alert("Não consegui criar. O login já existe?"); return; }
+  var adminEl = document.getElementById("lgAdmin");
+  var ehAdmin = !!(adminEl && adminEl.checked);
+  var base = { nome: nome, login: login, senha_hash: hash, sistemas: sistemas };
+  /* Administrador marcado grava admin:true. Não marcado, o campo é omitido
+     (o banco usa o padrão false) — assim criar login comum nunca depende da
+     coluna admin já existir. */
+  function montarCorpo(comAbas, comAdmin){
+    var c = { nome: base.nome, login: base.login, senha_hash: base.senha_hash, sistemas: base.sistemas };
+    if(comAbas && abas) c.abas = abas;
+    if(comAdmin && ehAdmin) c.admin = true;
+    return c;
+  }
+  /* Tentativas em ordem, preservando o máximo possível: completo; sem admin
+     (coluna admin ainda não criada); sem abas (coluna abas ainda não criada);
+     só o básico. O login é criado em todos os cenários. */
+  var tentativas = [montarCorpo(true, true)];
+  if(ehAdmin && abas) tentativas.push(montarCorpo(true, false));
+  if(ehAdmin && abas) tentativas.push(montarCorpo(false, true));
+  if(ehAdmin || abas) tentativas.push(montarCorpo(false, false));
+  var corpoSalvo = null;
+  for(var ti = 0; ti < tentativas.length; ti++){
+    var r = await fetch(SUPABASE_URL + "/rest/v1/logins", { method: "POST", headers: sbH(), body: JSON.stringify(tentativas[ti]) });
+    if(r.ok){ corpoSalvo = tentativas[ti]; break; }
+  }
+  if(!corpoSalvo){ alert("Não consegui criar. O login já existe?"); return; }
+  if(ehAdmin && !("admin" in corpoSalvo)){ alert("Login criado, mas ele ainda NÃO ficou como administrador: a coluna de administrador ainda não foi criada no banco. Rode a migração (schema-admin-mestre.sql) e marque o administrador na lista de logins."); }
+  if(abas && !corpoSalvo.abas){ alert("Login criado, mas as abas não foram salvas: a coluna de abas ainda não existe no banco. Rode a migração (schema-permissoes.sql) e edite as abas depois."); }
   await criarAlugueisDoLogin(login);
   document.getElementById("lgNome").value = ""; document.getElementById("lgLogin").value = ""; document.getElementById("lgSenha").value = "";
   document.querySelectorAll(".lgSis").forEach(function(c){ c.checked = false; });
   document.querySelectorAll(".lgAba").forEach(function(c){ c.checked = false; });
   document.querySelectorAll(".lgAbaAlmox").forEach(function(c){ c.checked = false; });
   document.querySelectorAll(".lgAbaFrota").forEach(function(c){ c.checked = false; });
+  if(adminEl) adminEl.checked = false;
   toggleAbasBox();
   loadLoginsList();
 }
 async function loadLoginsList(){
-  var r = await fetch(SUPABASE_URL + "/rest/v1/logins?select=id,nome,login,sistemas,ativo,criado_em,abas&order=nome", { headers: sbH() });
-  var rows = await r.json();
+  /* Leitura tolerante: tenta com a coluna admin; se ela ainda não existir no
+     banco, cai para o select sem ela (e sem abas, se preciso) sem quebrar a
+     lista — nesse caso nenhum selo de administrador aparece. */
+  var selects = [
+    "id,nome,login,sistemas,ativo,criado_em,abas,admin",
+    "id,nome,login,sistemas,ativo,criado_em,abas",
+    "id,nome,login,sistemas,ativo,criado_em,admin",
+    "id,nome,login,sistemas,ativo,criado_em"
+  ];
+  var rows = null;
+  for(var si = 0; si < selects.length; si++){
+    var r = await fetch(SUPABASE_URL + "/rest/v1/logins?select=" + selects[si] + "&order=nome", { headers: sbH() });
+    if(r.ok){ rows = await r.json(); break; }
+  }
+  if(!rows) rows = [];
   var tb = document.getElementById("loginsBody");
   LOGINS_ROWS = rows || [];
   if(!rows || !rows.length){ tb.innerHTML = '<tr><td colspan="4" class="empty">Nenhum login criado ainda.</td></tr>'; return; }
@@ -744,7 +782,9 @@ async function loadLoginsList(){
     var temFrota = (l.sistemas || "").split(",").indexOf("controle-de-frota") !== -1;
     var abasTxt = (temExp || temAlmox || temFrota) ? '<br><span style="font-size:12px;color:#9db8c9">' + abasResumo(l.abas) + '</span>' : '';
     var btnAbas = (temExp || temAlmox || temFrota) ? ' <button class="copy" onclick="abrirEditarAbas(' + l.id + ')">Abas</button>' : '';
-    return '<tr><td>' + l.nome + ' (' + l.login + ')</td><td>' + sis + abasTxt + '</td><td>' + (l.ativo ? "Ativo" : "Desativado") + '</td><td><button class="copy" onclick="toggleLogin(' + l.id + ',' + (!l.ativo) + ')">' + (l.ativo ? "Desativar" : "Ativar") + '</button> <button class="copy" onclick="trocarSenhaLogin(' + l.id + ')">Nova senha</button>' + btnAbas + ' <button class="copy" onclick="excluirLogin(' + l.id + ')">Excluir</button></td></tr>';
+    var seloAdmin = l.admin ? ' <span class="selo-admin">Administrador</span>' : '';
+    var btnAdmin = ' <button class="copy" onclick="toggleAdmin(' + l.id + ',' + (!l.admin) + ')">' + (l.admin ? "Tirar administrador" : "Tornar administrador") + '</button>';
+    return '<tr><td>' + l.nome + ' (' + l.login + ')' + seloAdmin + '</td><td>' + sis + abasTxt + '</td><td>' + (l.ativo ? "Ativo" : "Desativado") + '</td><td><button class="copy" onclick="toggleLogin(' + l.id + ',' + (!l.ativo) + ')">' + (l.ativo ? "Desativar" : "Ativar") + '</button> <button class="copy" onclick="trocarSenhaLogin(' + l.id + ')">Nova senha</button>' + btnAbas + btnAdmin + ' <button class="copy" onclick="excluirLogin(' + l.id + ')">Excluir</button></td></tr>';
   }).join("");
 }
 /* ============ ABA ALUGUÉIS ============ */
@@ -846,6 +886,12 @@ async function salvarEditarAbas(){
   loadLoginsList();
 }
 async function toggleLogin(id, ativo){ await fetch(SUPABASE_URL + "/rest/v1/logins?id=eq." + id, { method: "PATCH", headers: sbH(), body: JSON.stringify({ ativo: ativo }) }); loadLoginsList(); }
+async function toggleAdmin(id, tornarAdmin){
+  if(!confirm(tornarAdmin ? "Tornar este login administrador? Ele vai entrar em todos os sistemas com o mesmo login e senha, inclusive nos sistemas novos que chegarem." : "Tirar o administrador deste login? Ele volta a entrar só nos sistemas marcados para ele.")) return;
+  var r = await fetch(SUPABASE_URL + "/rest/v1/logins?id=eq." + id, { method: "PATCH", headers: sbH(), body: JSON.stringify({ admin: tornarAdmin }) });
+  if(!r.ok){ alert("Não consegui mudar o administrador. Se a coluna de administrador ainda não foi criada no banco, rode a migração (schema-admin-mestre.sql) e tente de novo."); return; }
+  loadLoginsList();
+}
 async function excluirLogin(id){ if(!confirm("Excluir este login?")) return; await fetch(SUPABASE_URL + "/rest/v1/logins?id=eq." + id, { method: "DELETE", headers: sbH() }); loadLoginsList(); }
 async function trocarSenhaLogin(id){
   var s = prompt("Nova senha para este login:");
