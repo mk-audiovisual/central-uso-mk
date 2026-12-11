@@ -217,11 +217,15 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
           <div style="font-size:13px;color:#9db8c9;margin-bottom:6px">Abas liberadas no Almoxarifado — <b style="color:#e8f6ff">se nenhuma for marcada, a pessoa vê todas as abas.</b></div>
           <div id="lgAbasAlmoxList" style="margin:4px 0"></div>
         </div>
+        <div id="lgAbasFrotaBox" style="display:none;margin:8px 0;padding:10px;border:1px solid #1e3a52;border-radius:10px">
+          <div style="font-size:13px;color:#9db8c9;margin-bottom:6px">Abas liberadas no Controle de Frota — <b style="color:#e8f6ff">se nenhuma for marcada, a pessoa vê todas as abas.</b></div>
+          <div id="lgAbasFrotaList" style="margin:4px 0"></div>
+        </div>
         <button onclick="criarLogin()">Criar login</button>
       </div>
       <div class="card" id="editAbasCard" style="display:none">
         <h2>EDITAR ABAS — <span id="editAbasNome"></span></h2>
-        <div class="sub">Escolha quais abas do Controle de Experiência e do Almoxarifado essa pessoa pode ver. Se nenhuma for marcada, ela vê todas as abas.</div>
+        <div class="sub">Escolha quais abas do Controle de Experiência, do Almoxarifado e do Controle de Frota essa pessoa pode ver. Se nenhuma for marcada, ela vê todas as abas.</div>
         <div id="editAbasExpSec" style="margin:8px 0">
           <div style="font-size:13px;color:#9db8c9;margin-bottom:6px">Controle de Experiência</div>
           <div id="editAbasList" style="margin:4px 0"></div>
@@ -229,6 +233,10 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
         <div id="editAbasAlmoxSec" style="margin:8px 0">
           <div style="font-size:13px;color:#9db8c9;margin-bottom:6px">Almoxarifado</div>
           <div id="editAbasAlmoxList" style="margin:4px 0"></div>
+        </div>
+        <div id="editAbasFrotaSec" style="margin:8px 0">
+          <div style="font-size:13px;color:#9db8c9;margin-bottom:6px">Controle de Frota</div>
+          <div id="editAbasFrotaList" style="margin:4px 0"></div>
         </div>
         <button onclick="salvarEditarAbas()">Salvar abas</button>
         <button class="copy" onclick="document.getElementById('editAbasCard').style.display='none'">Cancelar</button>
@@ -303,6 +311,7 @@ var APPS = {
   "abastecimento": { nome: "Abastecimento — REP", url: "https://mk-audiovisual.github.io/abastecimento/" },
   "controle-de-experiencia": { nome: "Controle de Experiência", url: "https://mk-audiovisual.github.io/controle-de-experiencia/" },
   "almoxarifado": { nome: "Almoxarifado — SaneGestão Pro", url: "https://mk-audiovisual.github.io/almoxarifado/" },
+  "controle-de-frota": { nome: "Controle de Frota", url: "https://mk-audiovisual.github.io/controle-de-frota/" },
   "central-uso-mk": { nome: "Central de Uso", url: "https://mk-audiovisual.github.io/central-uso-mk/" }
 };
 var DATA = null;
@@ -538,6 +547,7 @@ async function bkEntrar(){
 }
 var ABAS_EXP = [["painel", "Painel"], ["funcionarios", "Funcionários"], ["advertencias", "Advertências"], ["atestados", "Atestados"], ["notas", "Notas"], ["epi", "EPI"], ["seguranca", "Segurança do Trabalho"], ["pontos", "Pontos"], ["backup", "Backup e instalação"]];
 var ABAS_ALMOX = [["dash", "Painel"], ["stock", "Meu Estoque"], ["global", "Busca Geral"], ["requests", "Pedidos"], ["api-control", "Controle de EPI"], ["reports", "Relatórios"], ["admin-wh", "Armazéns"], ["admin-users", "Usuários"], ["admin-suppliers", "Fornecedores"], ["admin-config", "Configurações"]];
+var ABAS_FROTA = [["veiculos", "Veículos"], ["historico", "Histórico"], ["multas", "Multas"], ["ocorrencias", "Ocorrências"], ["manutencao", "Manutenção"], ["relatorios", "Relatórios"], ["avisos", "Avisos"], ["perfil", "Meu perfil"], ["config", "Ajustes"]];
 function montarAbasCheckboxes(elId, classe, lista){
   var el = document.getElementById(elId);
   if(!el) return;
@@ -567,16 +577,19 @@ function montarSistemasCheckboxes(){
 function toggleAbasBox(){
   var exp = document.querySelector('.lgSis[value="controle-de-experiencia"]');
   var almox = document.querySelector('.lgSis[value="almoxarifado"]');
+  var frota = document.querySelector('.lgSis[value="controle-de-frota"]');
   var b1 = document.getElementById("lgAbasBox");
   var b2 = document.getElementById("lgAbasAlmoxBox");
+  var b3 = document.getElementById("lgAbasFrotaBox");
   if(b1) b1.style.display = (exp && exp.checked) ? "" : "none";
   if(b2) b2.style.display = (almox && almox.checked) ? "" : "none";
+  if(b3) b3.style.display = (frota && frota.checked) ? "" : "none";
   renderAluguelBox();
 }
 function abasMarcadas(classe){
   return Array.from(document.querySelectorAll("." + classe + ":checked")).map(function(c){ return c.value; });
 }
-function abasObjParaSalvar(classeExp, classeAlmox){
+function abasObjParaSalvar(classeExp, classeAlmox, classeFrota){
   var out = {};
   if(classeExp){
     var e = abasMarcadas(classeExp);
@@ -585,6 +598,10 @@ function abasObjParaSalvar(classeExp, classeAlmox){
   if(classeAlmox){
     var a = abasMarcadas(classeAlmox);
     if(a.length) out["almoxarifado"] = a;
+  }
+  if(classeFrota){
+    var f = abasMarcadas(classeFrota);
+    if(f.length) out["controle-de-frota"] = f;
   }
   return Object.keys(out).length ? out : null;
 }
@@ -595,10 +612,14 @@ function abasResumo(abas){
   ABAS_EXP.forEach(function(a){ nomesExp[a[0]] = a[1]; });
   var nomesAlmox = {};
   ABAS_ALMOX.forEach(function(a){ nomesAlmox[a[0]] = a[1]; });
+  var nomesFrota = {};
+  ABAS_FROTA.forEach(function(a){ nomesFrota[a[0]] = a[1]; });
   var listaExp = abas["controle-de-experiencia"];
   if(listaExp && listaExp.length) partes.push("Abas: " + listaExp.map(function(c){ return nomesExp[c] || c; }).join(", "));
   var listaAlmox = abas["almoxarifado"];
   if(listaAlmox && listaAlmox.length) partes.push("Almoxarifado: " + listaAlmox.map(function(c){ return nomesAlmox[c] || c; }).join(", "));
+  var listaFrota = abas["controle-de-frota"];
+  if(listaFrota && listaFrota.length) partes.push("Frota: " + listaFrota.map(function(c){ return nomesFrota[c] || c; }).join(", "));
   if(!partes.length) return "Todas as abas";
   return partes.join("<br>");
 }
@@ -692,7 +713,7 @@ async function criarLogin(){
   if(!nome || !login || !senha){ alert("Preencha nome, login e senha."); return; }
   if(!sistemas){ alert("Marque ao menos um sistema."); return; }
   var hash = await sha256(login + "|" + senha);
-  var abas = abasObjParaSalvar("lgAba", "lgAbaAlmox");
+  var abas = abasObjParaSalvar("lgAba", "lgAbaAlmox", "lgAbaFrota");
   var corpo = { nome: nome, login: login, senha_hash: hash, sistemas: sistemas };
   if(abas) corpo.abas = abas;
   var r = await fetch(SUPABASE_URL + "/rest/v1/logins", { method: "POST", headers: sbH(), body: JSON.stringify(corpo) });
@@ -706,6 +727,7 @@ async function criarLogin(){
   document.querySelectorAll(".lgSis").forEach(function(c){ c.checked = false; });
   document.querySelectorAll(".lgAba").forEach(function(c){ c.checked = false; });
   document.querySelectorAll(".lgAbaAlmox").forEach(function(c){ c.checked = false; });
+  document.querySelectorAll(".lgAbaFrota").forEach(function(c){ c.checked = false; });
   toggleAbasBox();
   loadLoginsList();
 }
@@ -719,8 +741,9 @@ async function loadLoginsList(){
     var sis = (l.sistemas || "").split(",").filter(Boolean).map(function(c){ return APPS[c] ? APPS[c].nome : c; }).join(", ");
     var temExp = (l.sistemas || "").split(",").indexOf("controle-de-experiencia") !== -1;
     var temAlmox = (l.sistemas || "").split(",").indexOf("almoxarifado") !== -1;
-    var abasTxt = (temExp || temAlmox) ? '<br><span style="font-size:12px;color:#9db8c9">' + abasResumo(l.abas) + '</span>' : '';
-    var btnAbas = (temExp || temAlmox) ? ' <button class="copy" onclick="abrirEditarAbas(' + l.id + ')">Abas</button>' : '';
+    var temFrota = (l.sistemas || "").split(",").indexOf("controle-de-frota") !== -1;
+    var abasTxt = (temExp || temAlmox || temFrota) ? '<br><span style="font-size:12px;color:#9db8c9">' + abasResumo(l.abas) + '</span>' : '';
+    var btnAbas = (temExp || temAlmox || temFrota) ? ' <button class="copy" onclick="abrirEditarAbas(' + l.id + ')">Abas</button>' : '';
     return '<tr><td>' + l.nome + ' (' + l.login + ')</td><td>' + sis + abasTxt + '</td><td>' + (l.ativo ? "Ativo" : "Desativado") + '</td><td><button class="copy" onclick="toggleLogin(' + l.id + ',' + (!l.ativo) + ')">' + (l.ativo ? "Desativar" : "Ativar") + '</button> <button class="copy" onclick="trocarSenhaLogin(' + l.id + ')">Nova senha</button>' + btnAbas + ' <button class="copy" onclick="excluirLogin(' + l.id + ')">Excluir</button></td></tr>';
   }).join("");
 }
@@ -804,15 +827,18 @@ function abrirEditarAbas(id){
   document.querySelectorAll(".editAba").forEach(function(c){ c.checked = listaExp.indexOf(c.value) !== -1; });
   var listaAlmox = (row.abas && row.abas["almoxarifado"]) || [];
   document.querySelectorAll(".editAbaAlmox").forEach(function(c){ c.checked = listaAlmox.indexOf(c.value) !== -1; });
+  var listaFrota = (row.abas && row.abas["controle-de-frota"]) || [];
+  document.querySelectorAll(".editAbaFrota").forEach(function(c){ c.checked = listaFrota.indexOf(c.value) !== -1; });
   var sis = (row.sistemas || "").split(",");
   document.getElementById("editAbasExpSec").style.display = sis.indexOf("controle-de-experiencia") !== -1 ? "" : "none";
   document.getElementById("editAbasAlmoxSec").style.display = sis.indexOf("almoxarifado") !== -1 ? "" : "none";
+  document.getElementById("editAbasFrotaSec").style.display = sis.indexOf("controle-de-frota") !== -1 ? "" : "none";
   document.getElementById("editAbasCard").style.display = "";
   document.getElementById("editAbasCard").scrollIntoView({ behavior: "smooth", block: "center" });
 }
 async function salvarEditarAbas(){
   if(!EDIT_ABAS_ID) return;
-  var abas = abasObjParaSalvar("editAba", "editAbaAlmox");
+  var abas = abasObjParaSalvar("editAba", "editAbaAlmox", "editAbaFrota");
   var r = await fetch(SUPABASE_URL + "/rest/v1/logins?id=eq." + EDIT_ABAS_ID, { method: "PATCH", headers: sbH(), body: JSON.stringify({ abas: abas }) });
   if(!r.ok){ alert("Não consegui salvar as abas. Se a coluna de abas ainda não existe no banco, rode a migração (schema-permissoes.sql) e tente de novo."); return; }
   document.getElementById("editAbasCard").style.display = "none";
@@ -944,8 +970,10 @@ function tickClock(){
 tickClock(); setInterval(tickClock, 1000);
 montarAbasCheckboxes("lgAbasList", "lgAba", ABAS_EXP);
 montarAbasCheckboxes("lgAbasAlmoxList", "lgAbaAlmox", ABAS_ALMOX);
+montarAbasCheckboxes("lgAbasFrotaList", "lgAbaFrota", ABAS_FROTA);
 montarAbasCheckboxes("editAbasList", "editAba", ABAS_EXP);
 montarAbasCheckboxes("editAbasAlmoxList", "editAbaAlmox", ABAS_ALMOX);
+montarAbasCheckboxes("editAbasFrotaList", "editAbaFrota", ABAS_FROTA);
 montarSistemasCheckboxes();
 var lgSisBoxEl = document.getElementById("lgSisBox");
 if(lgSisBoxEl) lgSisBoxEl.addEventListener("change", toggleAbasBox);
