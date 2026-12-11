@@ -104,7 +104,7 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
   <div class="tabs">
     <button class="tab active" onclick="showTab('uso',this)">USO</button>
     <button class="tab" onclick="showTab('sistemas',this)">SISTEMAS</button>
-    <button class="tab" onclick="showTab('logins',this)">LOGINS<span id="loginBadge"></span></button><button class="tab" onclick="showTab('alugueis',this)">ALUGUÉIS</button><button class="tab" onclick="showTab('backup',this)">BACKUP</button><button class="tab" onclick="showTab('acessos',this)">ACESSOS</button><button class="tab" onclick="showTab('exclusoes',this)">EXCLUSÕES</button><button class="tab" onclick="showTab('erros',this)">ERROS<span id="errosBadge"></span></button>
+    <button class="tab" onclick="showTab('logins',this)">LOGINS<span id="loginBadge"></span></button><button class="tab" onclick="showTab('alugueis',this)">ALUGUÉIS</button><button class="tab" onclick="showTab('backup',this)">BACKUP</button><button class="tab" onclick="showTab('acessos',this)">ACESSOS</button><button class="tab" onclick="showTab('exclusoes',this)">EXCLUSÕES</button><button class="tab" onclick="showTab('erros',this)">ERROS<span id="errosBadge"></span></button><button class="tab" onclick="showTab('dispositivos',this)">DISPOSITIVOS</button>
   </div>
 
   <div id="viewUso">
@@ -337,6 +337,30 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
     </div>
   </div>
 
+  <div id="viewDispositivos" style="display:none">
+    <div class="card" id="dispGate">
+      <h2>ÁREA DO ADMINISTRADOR</h2>
+      <div class="sub">Os dispositivos só abrem com a sua senha de administrador. Se ainda não criou, crie primeiro na aba LOGINS.</div>
+      <input type="password" id="dispSenha" placeholder="Senha de administrador" style="width:100%;padding:10px;border-radius:8px;border:1px solid #333;background:#0a0f1e;color:#fff">
+      <div style="margin-top:10px"><button onclick="dispEntrar()">Entrar nos dispositivos</button></div>
+    </div>
+    <div id="dispContent" style="display:none">
+      <div class="card">
+        <h2>DISPOSITIVOS — QUEM ESTÁ USANDO</h2>
+        <div class="sub">Cada linha é um aparelho que abriu um sistema: pessoa logada (ou "sem login"), tipo/modelo do aparelho, se está instalado como aplicativo, IP e última vez visto. Assim dá para saber se a Mayara e a Mikaelly já abriram/instalaram e de qual aparelho.</div>
+        <div class="bar">
+          <input type="text" id="dispBusca" placeholder="Buscar pessoa, aparelho, IP..." oninput="renderDispositivos()" style="flex:1;min-width:160px;padding:9px;border-radius:8px;border:1px solid #333;background:#0a0f1e;color:#fff">
+          <button onclick="loadDispositivos()">ATUALIZAR AGORA</button>
+          <span class="status" id="dispStatus">Carregando...</span>
+        </div>
+        <div style="overflow-x:auto"><table>
+          <thead><tr><th>Pessoa</th><th>Aparelho</th><th>Sistema</th><th>Instalado?</th><th>IP</th><th>Último acesso</th></tr></thead>
+          <tbody id="dispBody"><tr><td colspan="6" class="empty">Carregando...</td></tr></tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -361,7 +385,7 @@ function copiar(id){
   else { var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch(e){} ta.remove(); }
 }
 function showTab(which, btn){
-  ["uso", "sistemas", "logins", "alugueis", "backup", "acessos", "exclusoes", "erros"].forEach(function(v){
+  ["uso", "sistemas", "logins", "alugueis", "backup", "acessos", "exclusoes", "erros", "dispositivos"].forEach(function(v){
     var el = document.getElementById("view" + v.charAt(0).toUpperCase() + v.slice(1));
     if(el) el.style.display = which === v ? "" : "none";
   });
@@ -378,6 +402,11 @@ function showTab(which, btn){
   if(which === "alugueis"){
     var gate = document.getElementById("algGate"), cont = document.getElementById("algContent");
     if(ADMIN_OK){ gate.style.display = "none"; cont.style.display = ""; loadAlugueis(); }
+    else { gate.style.display = ""; cont.style.display = "none"; }
+  }
+  if(which === "dispositivos"){
+    var gate = document.getElementById("dispGate"), cont = document.getElementById("dispContent");
+    if(ADMIN_OK){ gate.style.display = "none"; cont.style.display = ""; loadDispositivos(); }
     else { gate.style.display = ""; cont.style.display = "none"; }
   }
   if(which === "erros"){
@@ -1359,5 +1388,79 @@ if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catc
   </div>
 </div>
 
+
+<script>
+/* ============ ABA DISPOSITIVOS ============ */
+var DISP_ROWS = [];
+function dispEsc(t){ return String(t == null ? "" : t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+async function dispEntrar(){
+  var senha = document.getElementById("dispSenha").value;
+  if(!senha){ alert("Digite a senha."); return; }
+  var hash = await sha256("admin|" + senha);
+  var h = await getAdminHash();
+  if(!h){ alert("Crie primeiro sua senha de administrador na aba LOGINS."); return; }
+  if(h !== hash){ alert("Senha errada."); return; }
+  ADMIN_OK = true; sessionStorage.setItem("mk-admin", "1");
+  document.getElementById("dispGate").style.display = "none";
+  document.getElementById("dispContent").style.display = "";
+  loadDispositivos();
+}
+async function loadDispositivos(){
+  var st = document.getElementById("dispStatus");
+  if(st) st.textContent = "Atualizando...";
+  var rows = [];
+  try {
+    var r = await fetch(SUPABASE_URL + "/rest/v1/dispositivos_mk?select=*&order=ultimo_visto.desc&limit=500", { headers: sbH() });
+    if(r.ok) rows = await r.json();
+  } catch(e){}
+  if(!rows || !rows.length){
+    /* Tabela ainda nao criada: le os registros de reserva em uso_mk. */
+    try {
+      var r2 = await fetch(SUPABASE_URL + "/rest/v1/uso_mk?select=app,event,device,usuario,created_at&event=like.dispositivo:*&order=created_at.desc&limit=1000", { headers: sbH() });
+      var usos = r2.ok ? await r2.json() : [];
+      var vistos = {};
+      (usos || []).forEach(function(u){
+        var chave = (u.device || "?") + "|" + (u.app || "?");
+        if(vistos[chave]) return;
+        vistos[chave] = true;
+        var d = {};
+        try { d = JSON.parse(String(u.event || "").slice("dispositivo:".length)); } catch(e){}
+        rows.push({ device: u.device, app: u.app, login: d.login || null,
+          nome: d.nome || u.usuario || null, tipo: d.tipo, sistema_op: d.sistema_op,
+          navegador: d.navegador, modelo: d.modelo, instalado: !!d.instalado, ip: d.ip || null,
+          primeiro_visto: d.primeiro_visto || null, ultimo_visto: d.ultimo_visto || u.created_at });
+      });
+    } catch(e){}
+  }
+  DISP_ROWS = rows || [];
+  if(st) st.textContent = "Atualizado em " + new Date().toLocaleTimeString("pt-BR") + " · " + DISP_ROWS.length + " aparelho(s)";
+  renderDispositivos();
+}
+function renderDispositivos(){
+  var tb = document.getElementById("dispBody");
+  if(!tb) return;
+  var q = (document.getElementById("dispBusca").value || "").toLowerCase();
+  var rows = DISP_ROWS.filter(function(d){
+    if(!q) return true;
+    return [d.nome, d.login, d.modelo, d.tipo, d.sistema_op, d.navegador, d.ip, d.app, d.device]
+      .join(" ").toLowerCase().indexOf(q) !== -1;
+  });
+  if(!rows.length){
+    tb.innerHTML = '<tr><td colspan="6" class="empty">Nenhum aparelho registrado ainda. Assim que alguém abrir um sistema atualizado, o aparelho aparece aqui com nome, modelo e IP.</td></tr>';
+    return;
+  }
+  tb.innerHTML = rows.map(function(d){
+    var pessoa = d.nome ? dispEsc(d.nome) + (d.login ? ' <span style="color:#9db8c9">(' + dispEsc(d.login) + ')</span>' : '')
+      : '<span style="color:#ffb3c7">sem login</span>';
+    var aparelho = [d.tipo, d.modelo, d.sistema_op, d.navegador].filter(Boolean).map(dispEsc).join(" · ") || "—";
+    var sistema = (APPS[d.app] ? APPS[d.app].nome : dispEsc(d.app || "—"));
+    return '<tr><td>' + pessoa + '</td><td>' + aparelho + '<br><span style="font-size:11px;color:#9db8c9">' + dispEsc(d.device || "") + '</span></td>' +
+      '<td>' + sistema + '</td><td>' + (d.instalado ? '<span class="ok">● Instalado (app)</span>' : 'Navegador') + '</td>' +
+      '<td>' + dispEsc(d.ip || "—") + '</td>' +
+      '<td>' + fmtDateTime(d.ultimo_visto) + ' (' + ago(d.ultimo_visto) + ')' +
+      (d.primeiro_visto ? '<br><span style="font-size:11px;color:#9db8c9">desde ' + fmtDateTime(d.primeiro_visto) + '</span>' : '') + '</td></tr>';
+  }).join("");
+}
+</script>
 </body>
 </html>
