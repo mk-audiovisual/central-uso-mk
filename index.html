@@ -115,6 +115,18 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
       <div class="kpi"><b id="kDev">0</b><span>aparelhos diferentes</span></div>
     </div>
 
+    <div class="card" id="cardArmazenamento">
+      <h2>ARMAZENAMENTO DOS VÍDEOS</h2>
+      <div class="sub">Espaço onde os vídeos do 360 ficam guardados na sua conta (plano grátis: 1 GB). Vídeo se apaga sozinho após 5 dias, então o espaço se libera sozinho.</div>
+      <div id="armCorpo" style="font-size:14px;line-height:1.6">Conferindo o espaço...</div>
+      <div style="height:16px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--line);overflow:hidden;margin:10px 0 6px">
+        <div id="armBarra" style="height:100%;width:0%;border-radius:999px;background:var(--neon);transition:width .6s"></div>
+      </div>
+      <div id="armAviso" style="font-size:13px;font-weight:bold"></div>
+      <button onclick="loadArmazenamento()">ATUALIZAR</button>
+      <span class="status" id="armStatus" style="font-size:12px;color:#9db8c9"></span>
+    </div>
+
     <div class="card">
       <h2>MAPA DOS SISTEMAS</h2>
       <div class="sub">Cada ponto é um sistema ligado à central. Verde = usado hoje · Âmbar = sem uso hoje. Toque num ponto para abrir o sistema.</div>
@@ -1461,6 +1473,90 @@ function renderDispositivos(){
       (d.primeiro_visto ? '<br><span style="font-size:11px;color:#9db8c9">desde ' + fmtDateTime(d.primeiro_visto) + '</span>' : '') + '</td></tr>';
   }).join("");
 }
+</script>
+
+<script>
+/* ===== Armazenamento dos vídeos (bucket videos-360) ===== */
+var ARM_LIMITE_BYTES = 1024 * 1024 * 1024; /* plano grátis do Supabase: 1 GB de arquivos. Trocar aqui se mudar de plano. */
+var ARM_VIDEO_MEDIO_BYTES = 7 * 1024 * 1024; /* vídeo típico de ~7 MB, só para estimar quantos ainda cabem */
+var armCarregando = false;
+function armFmt(bytes){
+  if(bytes >= 1024*1024*1024) return (bytes/(1024*1024*1024)).toFixed(2).replace(".", ",") + " GB";
+  if(bytes >= 1024*1024) return (bytes/(1024*1024)).toFixed(1).replace(".", ",") + " MB";
+  if(bytes >= 1024) return Math.round(bytes/1024) + " KB";
+  return bytes + " B";
+}
+async function armListar(prefixo, acc){
+  var offset = 0;
+  while(true){
+    var r = await fetch(SUPABASE_URL + "/storage/v1/object/list/videos-360", {
+      method: "POST",
+      headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ prefix: prefixo, limit: 1000, offset: offset, sortBy: { column: "name", order: "asc" } })
+    });
+    if(!r.ok) throw new Error("listagem falhou");
+    var itens = await r.json();
+    if(!Array.isArray(itens)) throw new Error("resposta estranha");
+    for(var i = 0; i < itens.length; i++){
+      var it = itens[i];
+      if(!it || !it.name || it.name === ".emptyFolderPlaceholder") continue;
+      if(it.metadata && typeof it.metadata.size === "number"){
+        acc.arquivos++;
+        acc.bytes += it.metadata.size;
+        if(/^video\//.test(it.metadata.mimetype || "") || /\.(mp4|webm|mov)$/i.test(it.name)) acc.videos++;
+      } else {
+        acc.pastas.push(prefixo ? prefixo + "/" + it.name : it.name);
+      }
+    }
+    if(itens.length < 1000) break;
+    offset += 1000;
+    if(offset > 20000) break;
+  }
+}
+async function loadArmazenamento(){
+  if(armCarregando) return;
+  armCarregando = true;
+  var corpo = document.getElementById("armCorpo");
+  var barra = document.getElementById("armBarra");
+  var aviso = document.getElementById("armAviso");
+  var status = document.getElementById("armStatus");
+  if(status) status.textContent = "Conferindo...";
+  try{
+    var acc = { arquivos: 0, videos: 0, bytes: 0, pastas: [""] };
+    var vistos = {};
+    while(acc.pastas.length){
+      var p = acc.pastas.shift();
+      if(vistos[p]) continue;
+      vistos[p] = true;
+      await armListar(p, acc);
+      if(Object.keys(vistos).length > 500) break;
+    }
+    var usado = acc.bytes;
+    var livre = Math.max(0, ARM_LIMITE_BYTES - usado);
+    var pct = Math.min(100, usado / ARM_LIMITE_BYTES * 100);
+    var cabem = Math.floor(livre / ARM_VIDEO_MEDIO_BYTES);
+    if(corpo) corpo.innerHTML =
+      "<b style=\"font-size:20px;color:var(--neon)\">" + armFmt(usado) + "</b> usados de <b>1 GB</b> (" + pct.toFixed(1).replace(".", ",") + "%)<br>" +
+      acc.videos + " vídeo(s) guardado(s)" + (acc.arquivos > acc.videos ? " · " + acc.arquivos + " arquivo(s) no total" : "") + "<br>" +
+      "Faltam <b>" + armFmt(livre) + "</b> livres — cabem mais uns <b>" + cabem + " vídeos</b> de ~7 MB, aproximadamente.";
+    if(barra){
+      barra.style.width = pct.toFixed(1) + "%";
+      barra.style.background = pct >= 95 ? "#ff3355" : (pct >= 80 ? "#ffb020" : "var(--neon)");
+    }
+    if(aviso){
+      if(pct >= 95){ aviso.style.color = "#ff8098"; aviso.textContent = "⚠️ Espaço quase cheio! Os vídeos novos podem não subir. Apague vídeos antigos na galeria do 360 ou espere a limpeza de 5 dias."; }
+      else if(pct >= 80){ aviso.style.color = "#ffcf7a"; aviso.textContent = "⚠️ Espaço passando de 80%. Fique de olho: vídeo se apaga sozinho após 5 dias e libera espaço."; }
+      else { aviso.style.color = "#8fe3b0"; aviso.textContent = "Espaço tranquilo por enquanto."; }
+    }
+    if(status) status.textContent = "Atualizado às " + new Date().toLocaleTimeString("pt-BR");
+  }catch(e){
+    if(corpo) corpo.textContent = "Não consegui conferir o espaço agora (sem internet ou o serviço não respondeu). Toque em ATUALIZAR para tentar de novo — o resto da Central continua normal.";
+    if(aviso) aviso.textContent = "";
+    if(status) status.textContent = "";
+  }
+  armCarregando = false;
+}
+setTimeout(loadArmazenamento, 600);
 </script>
 </body>
 </html>
