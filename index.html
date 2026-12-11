@@ -168,8 +168,8 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
 
   <div id="viewExclusoes" style="display:none">
     <div class="card">
-      <h2>EXCLUSÕES — CONTROLE DE EXPERIÊNCIA</h2>
-      <div class="sub">Registro permanente de tudo que foi apagado no Controle de Período de Experiência: o que foi excluído, quando, e por qual nome e login. As entradas não podem ser apagadas por aqui — é a prova de quem excluiu o quê.</div>
+      <h2>EXCLUSÕES</h2>
+      <div class="sub">Registro permanente de tudo que foi apagado nos sistemas da MK (Controle de Experiência, MK 360 e outros): o que foi excluído, quando, e por qual nome e login. As entradas não podem ser apagadas por aqui — é a prova de quem excluiu o quê.</div>
       <div class="bar"><button onclick="loadExclusoes()">ATUALIZAR AGORA</button><span class="status" id="excStatus">Carregando...</span></div>
       <table><thead><tr><th>Quando</th><th>O quê</th><th>Tipo</th><th>Por quem</th><th>Sistema</th></tr></thead><tbody id="exclusoesBody"><tr><td colspan="5" class="empty">Carregando...</td></tr></tbody></table>
     </div>
@@ -237,7 +237,7 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
         <tr><td>Sistemas</td><td><b id="cnt-sistemas">—</b></td></tr>
         <tr><td>Logins</td><td><b id="cnt-logins">—</b></td></tr>
         <tr><td>Solicitações de senha</td><td><b id="cnt-reset_solicitacoes">—</b></td></tr>
-        <tr><td>Exclusões (Controle de Experiência)</td><td><b id="cnt-exp_exclusoes">—</b></td></tr>
+        <tr><td>Exclusões (todos os sistemas)</td><td><b id="cnt-exp_exclusoes">—</b></td></tr>
       </tbody></table>
       <button onclick="baixarBackup()">Baixar backup geral (JSON)</button>
       <div style="margin-top:12px">
@@ -624,6 +624,11 @@ async function checkPendingPopup(){
     sessionStorage.setItem("mk-reset-visto", "1");
   }
 }
+/* Nome bonito do sistema na aba EXCLUSÕES (o banco guarda o código). */
+function nomeSistemaExc(s){
+  var nomes = { "mk-360": "MK 360", "controle-de-experiencia": "Experiência", "mk-contratos": "MK Contratos", "refeicoes": "Refeições", "abastecimento": "Abastecimento", "central-uso-mk": "Central de Uso" };
+  return nomes[s] || (s || "—");
+}
 async function loadExclusoes(){
   var st = document.getElementById("excStatus");
   var tb = document.getElementById("exclusoesBody");
@@ -635,7 +640,7 @@ async function loadExclusoes(){
     if(st) st.textContent = "Atualizado em " + new Date().toLocaleTimeString("pt-BR") + " · " + (rows ? rows.length : 0) + " exclusão(ões)";
     if(!rows || !rows.length){ tb.innerHTML = '<tr><td colspan="5" class="empty">Nenhuma exclusão registrada ainda.</td></tr>'; return; }
     tb.innerHTML = rows.map(function(x){
-      return '<tr><td>' + fmtDateTime(x.criado_em) + '</td><td>' + (x.resumo || "—") + '</td><td>' + (x.tipo || "—") + '</td><td>' + (x.por_nome || "—") + ' (' + (x.por_login || "sem login") + ')</td><td>' + (x.sistema || "—") + '</td></tr>';
+      return '<tr><td>' + fmtDateTime(x.criado_em) + '</td><td>' + (x.resumo || "—") + '</td><td>' + (x.tipo || "—") + '</td><td>' + (x.por_nome || "—") + ' (' + (x.por_login || "sem login") + ')</td><td>' + nomeSistemaExc(x.sistema) + '</td></tr>';
     }).join("");
   } catch(e){
     if(st) st.textContent = "Sem conexão — tente de novo.";
