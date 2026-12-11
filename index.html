@@ -73,6 +73,10 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
 .card button { padding: 10px 16px; border-radius: 10px; border: none; background: var(--neon); color: #04121a; font-weight: bold; cursor: pointer; font-family: Orbitron, sans-serif; margin: 6px 4px 0 0; }
 .card button.danger { background: #ff2ea6; color: #04121a; }
 .chk { display: inline-block; margin: 4px 10px 4px 0; font-size: 13px; }
+.vermelho { color: #ff5c5c; font-weight: bold; }
+.alg-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.08); font-size: 13px; }
+.alg-row select, .alg-row input[type=date], .alg-row input[type=number] { width: auto; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: rgba(255,255,255,.06); color: #e8f6ff; font-size: 13px; margin: 0; }
+.alg-row input[type=number] { width: 150px; }
 </style>
 </head>
 <body>
@@ -87,7 +91,7 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
   <div class="tabs">
     <button class="tab active" onclick="showTab('uso',this)">USO</button>
     <button class="tab" onclick="showTab('sistemas',this)">SISTEMAS</button>
-    <button class="tab" onclick="showTab('logins',this)">LOGINS<span id="loginBadge"></span></button><button class="tab" onclick="showTab('backup',this)">BACKUP</button><button class="tab" onclick="showTab('acessos',this)">ACESSOS</button><button class="tab" onclick="showTab('exclusoes',this)">EXCLUSÕES</button>
+    <button class="tab" onclick="showTab('logins',this)">LOGINS<span id="loginBadge"></span></button><button class="tab" onclick="showTab('alugueis',this)">ALUGUÉIS</button><button class="tab" onclick="showTab('backup',this)">BACKUP</button><button class="tab" onclick="showTab('acessos',this)">ACESSOS</button><button class="tab" onclick="showTab('exclusoes',this)">EXCLUSÕES</button>
   </div>
 
   <div id="viewUso">
@@ -201,6 +205,10 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
           <span class="chk"><input type="checkbox" class="lgSis" value="abastecimento"> Abastecimento</span>
           <span class="chk"><input type="checkbox" class="lgSis" value="controle-de-experiencia"> Experiência</span>
         </div>
+        <div id="lgAluguelBox" style="display:none;margin:8px 0;padding:10px;border:1px solid #1e3a52;border-radius:10px">
+          <div style="font-size:13px;color:#9db8c9;margin-bottom:6px">Sistema pago (aluguel) — marque os sistemas que a pessoa vai <b style="color:#e8f6ff">pagar para usar</b>. Sem marcar, o acesso é livre como hoje.</div>
+          <div id="lgAluguelList"></div>
+        </div>
         <div id="lgAbasBox" style="display:none;margin:8px 0;padding:10px;border:1px solid #1e3a52;border-radius:10px">
           <div style="font-size:13px;color:#9db8c9;margin-bottom:6px">Abas liberadas no Controle de Experiência — <b style="color:#e8f6ff">se nenhuma for marcada, a pessoa vê todas as abas.</b></div>
           <div id="lgAbasList" style="margin:4px 0"></div>
@@ -228,6 +236,23 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
       <div class="card">
         <h2>LOGINS CRIADOS</h2>
         <table><thead><tr><th>Pessoa</th><th>Sistemas</th><th>Estado</th><th></th></tr></thead><tbody id="loginsBody"><tr><td colspan="4" class="empty">Carregando...</td></tr></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <div id="viewAlugueis" style="display:none">
+    <div class="card" id="algGate">
+      <h2>ÁREA DO ADMINISTRADOR</h2>
+      <div class="sub">Os aluguéis só abrem com a sua senha de administrador. Se ainda não criou, crie primeiro na aba LOGINS.</div>
+      <input type="password" id="algSenha" placeholder="Senha de administrador" style="width:100%;padding:10px;border-radius:8px;border:1px solid #333;background:#0a0f1e;color:#fff">
+      <div style="margin-top:10px"><button onclick="algEntrar()">Entrar nos aluguéis</button></div>
+    </div>
+    <div id="algContent" style="display:none">
+      <div class="card">
+        <h2>ALUGUÉIS</h2>
+        <div class="sub">Quem paga para usar cada sistema, por quanto tempo e quando vence. "Confirmar pagamento" renova o prazo a partir de hoje. "Encerrar" bloqueia o acesso até novo pagamento.</div>
+        <div class="bar"><button onclick="loadAlugueis()">ATUALIZAR AGORA</button><span class="status" id="algStatus">Carregando...</span></div>
+        <table><thead><tr><th>Pessoa</th><th>Sistema</th><th>Plano</th><th>Início</th><th>Vencimento</th><th>Valor</th><th>Status</th><th></th></tr></thead><tbody id="alugueisBody"><tr><td colspan="8" class="empty">Carregando...</td></tr></tbody></table>
       </div>
     </div>
   </div>
@@ -288,7 +313,7 @@ function copiar(id){
   else { var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch(e){} ta.remove(); }
 }
 function showTab(which, btn){
-  ["uso", "sistemas", "logins", "backup", "acessos", "exclusoes"].forEach(function(v){
+  ["uso", "sistemas", "logins", "alugueis", "backup", "acessos", "exclusoes"].forEach(function(v){
     var el = document.getElementById("view" + v.charAt(0).toUpperCase() + v.slice(1));
     if(el) el.style.display = which === v ? "" : "none";
   });
@@ -300,6 +325,11 @@ function showTab(which, btn){
   if(which === "backup"){
     var gate = document.getElementById("bkGate"), cont = document.getElementById("bkContent");
     if(ADMIN_OK){ gate.style.display = "none"; cont.style.display = ""; loadBackupCounts(); }
+    else { gate.style.display = ""; cont.style.display = "none"; }
+  }
+  if(which === "alugueis"){
+    var gate = document.getElementById("algGate"), cont = document.getElementById("algContent");
+    if(ADMIN_OK){ gate.style.display = "none"; cont.style.display = ""; loadAlugueis(); }
     else { gate.style.display = ""; cont.style.display = "none"; }
   }
 }
@@ -541,6 +571,7 @@ function toggleAbasBox(){
   var b2 = document.getElementById("lgAbasAlmoxBox");
   if(b1) b1.style.display = (exp && exp.checked) ? "" : "none";
   if(b2) b2.style.display = (almox && almox.checked) ? "" : "none";
+  renderAluguelBox();
 }
 function abasMarcadas(classe){
   return Array.from(document.querySelectorAll("." + classe + ":checked")).map(function(c){ return c.value; });
@@ -571,6 +602,87 @@ function abasResumo(abas){
   if(!partes.length) return "Todas as abas";
   return partes.join("<br>");
 }
+/* ============ ALUGUÉIS (sistema pago) ============ */
+/* Datas sempre em formato local AAAA-MM-DD, montadas dos componentes locais
+   (nunca toISOString, que desloca o dia pelo fuso). */
+function hojeLocal(){
+  var d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function somarDias(dataISO, dias){
+  var p = String(dataISO || "").split("-");
+  var d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+  d.setDate(d.getDate() + dias);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function diasEntre(aISO, bISO){
+  var pa = String(aISO || "").split("-"), pb = String(bISO || "").split("-");
+  var da = new Date(parseInt(pa[0], 10), parseInt(pa[1], 10) - 1, parseInt(pa[2], 10));
+  var db = new Date(parseInt(pb[0], 10), parseInt(pb[1], 10) - 1, parseInt(pb[2], 10));
+  return Math.round((db.getTime() - da.getTime()) / 86400000);
+}
+function fmtDataBR(iso){
+  if(!iso) return "—";
+  var p = String(iso).split("-");
+  return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : iso;
+}
+function escHtml(s){
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function diasDoPlano(plano){ return plano === "anual" ? 365 : 30; }
+/* Caixa "Sistema pago (aluguel)" do CRIAR LOGIN — uma linha por sistema
+   marcado. Re-renderiza preservando o que já foi digitado. */
+function renderAluguelBox(){
+  var box = document.getElementById("lgAluguelBox");
+  var list = document.getElementById("lgAluguelList");
+  if(!box || !list) return;
+  var atual = {};
+  list.querySelectorAll(".lgPago").forEach(function(c){
+    var s = c.getAttribute("data-sistema");
+    var planoEl = list.querySelector('.lgPlano[data-sistema="' + s + '"]');
+    var inicioEl = list.querySelector('.lgInicio[data-sistema="' + s + '"]');
+    var valorEl = list.querySelector('.lgValor[data-sistema="' + s + '"]');
+    atual[s] = { pago: c.checked, plano: planoEl ? planoEl.value : "30d", inicio: inicioEl ? inicioEl.value : "", valor: valorEl ? valorEl.value : "" };
+  });
+  var marcados = Array.from(document.querySelectorAll(".lgSis:checked")).map(function(c){
+    var nome = c.parentElement ? c.parentElement.textContent.trim() : c.value;
+    return { codigo: c.value, nome: nome };
+  });
+  if(!marcados.length){ box.style.display = "none"; list.innerHTML = ""; return; }
+  var hoje = hojeLocal();
+  box.style.display = "";
+  list.innerHTML = marcados.map(function(s){
+    var a = atual[s.codigo] || {};
+    return '<div class="alg-row"><span style="min-width:140px;font-weight:bold">' + escHtml(s.nome) + '</span>' +
+      '<label class="chk"><input type="checkbox" class="lgPago" data-sistema="' + s.codigo + '"' + (a.pago ? " checked" : "") + '> Pago (aluguel)</label>' +
+      '<select class="lgPlano" data-sistema="' + s.codigo + '"><option value="30d"' + (a.plano === "anual" ? "" : " selected") + '>30 dias</option><option value="anual"' + (a.plano === "anual" ? " selected" : "") + '>Anual</option></select>' +
+      '<input type="date" class="lgInicio" data-sistema="' + s.codigo + '" value="' + escHtml(a.inicio || hoje) + '">' +
+      '<input type="number" class="lgValor" data-sistema="' + s.codigo + '" placeholder="Valor em R$ (opcional)" min="0" step="0.01" value="' + escHtml(a.valor || "") + '">' +
+      '</div>';
+  }).join("");
+}
+/* Depois do login criado, salva um aluguel por sistema marcado como pago.
+   Se um POST falhar, avisa mas NÃO desfaz o login. */
+async function criarAlugueisDoLogin(login){
+  var pagos = document.querySelectorAll(".lgPago:checked");
+  for(var i = 0; i < pagos.length; i++){
+    var sis = pagos[i].getAttribute("data-sistema");
+    var planoEl = document.querySelector('.lgPlano[data-sistema="' + sis + '"]');
+    var inicioEl = document.querySelector('.lgInicio[data-sistema="' + sis + '"]');
+    var valorEl = document.querySelector('.lgValor[data-sistema="' + sis + '"]');
+    var plano = planoEl ? planoEl.value : "30d";
+    var inicio = inicioEl && inicioEl.value ? inicioEl.value : hojeLocal();
+    var venc = somarDias(inicio, diasDoPlano(plano));
+    var valor = null;
+    if(valorEl && String(valorEl.value).trim() !== ""){
+      var v = parseFloat(String(valorEl.value).replace(",", "."));
+      if(!isNaN(v)) valor = v;
+    }
+    var id = "alg-" + login + "-" + hojeLocal().replace(/-/g, "") + "-" + Math.random().toString(36).slice(2, 8);
+    var r = await fetch(SUPABASE_URL + "/rest/v1/alugueis", { method: "POST", headers: sbH(), body: JSON.stringify({ id: id, login: login, sistema: sis, plano: plano, inicio: inicio, vencimento: venc, valor: valor, pago: false, ativo: true }) });
+    if(!r.ok){ alert("Login criado, mas o aluguel do sistema " + (APPS[sis] ? APPS[sis].nome : sis) + " não foi salvo. Verifique a conexão e crie o aluguel de novo."); }
+  }
+}
 var LOGINS_ROWS = [];
 async function criarLogin(){
   var nome = document.getElementById("lgNome").value.trim();
@@ -589,6 +701,7 @@ async function criarLogin(){
     if(r2.ok){ alert("Login criado, mas as abas não foram salvas: a coluna de abas ainda não existe no banco. Rode a migração (schema-permissoes.sql) e edite as abas depois."); }
     else { alert("Não consegui criar. O login já existe?"); return; }
   } else if(!r.ok){ alert("Não consegui criar. O login já existe?"); return; }
+  await criarAlugueisDoLogin(login);
   document.getElementById("lgNome").value = ""; document.getElementById("lgLogin").value = ""; document.getElementById("lgSenha").value = "";
   document.querySelectorAll(".lgSis").forEach(function(c){ c.checked = false; });
   document.querySelectorAll(".lgAba").forEach(function(c){ c.checked = false; });
@@ -610,6 +723,75 @@ async function loadLoginsList(){
     var btnAbas = (temExp || temAlmox) ? ' <button class="copy" onclick="abrirEditarAbas(' + l.id + ')">Abas</button>' : '';
     return '<tr><td>' + l.nome + ' (' + l.login + ')</td><td>' + sis + abasTxt + '</td><td>' + (l.ativo ? "Ativo" : "Desativado") + '</td><td><button class="copy" onclick="toggleLogin(' + l.id + ',' + (!l.ativo) + ')">' + (l.ativo ? "Desativar" : "Ativar") + '</button> <button class="copy" onclick="trocarSenhaLogin(' + l.id + ')">Nova senha</button>' + btnAbas + ' <button class="copy" onclick="excluirLogin(' + l.id + ')">Excluir</button></td></tr>';
   }).join("");
+}
+/* ============ ABA ALUGUÉIS ============ */
+var ALUGUEIS_ROWS = [];
+function nomeLogin(login){
+  for(var i = 0; i < LOGINS_ROWS.length; i++){ if(LOGINS_ROWS[i].login === login) return LOGINS_ROWS[i].nome; }
+  return login;
+}
+/* Ordem do status: Encerrado > Vencido > Vence em X dias (<=3) > Pago > Ativo. */
+function aluguelStatus(a, hoje){
+  hoje = hoje || hojeLocal();
+  if(a.ativo === false) return { texto: "Encerrado", classe: "" };
+  var faltam = diasEntre(hoje, a.vencimento);
+  if(faltam < 0) return { texto: "Vencido sem pagamento", classe: "vermelho" };
+  if(faltam <= 3) return { texto: faltam === 0 ? "Vence hoje" : "Vence em " + faltam + (faltam === 1 ? " dia" : " dias"), classe: "vermelho" };
+  if(a.pago) return { texto: "Pago", classe: "ok" };
+  return { texto: "Ativo · faltam " + faltam + " dias", classe: "ok" };
+}
+async function loadAlugueis(){
+  var tb = document.getElementById("alugueisBody");
+  var st = document.getElementById("algStatus");
+  if(st) st.textContent = "Carregando...";
+  try {
+    if(!LOGINS_ROWS.length){
+      var rl = await fetch(SUPABASE_URL + "/rest/v1/logins?select=id,nome,login,sistemas,ativo,criado_em,abas&order=nome", { headers: sbH() });
+      if(rl.ok) LOGINS_ROWS = await rl.json() || [];
+    }
+    var r = await fetch(SUPABASE_URL + "/rest/v1/alugueis?select=*&order=criado_em.desc", { headers: sbH() });
+    if(!r.ok) throw new Error("http " + r.status);
+    var rows = await r.json();
+    ALUGUEIS_ROWS = rows || [];
+    if(st) st.textContent = "Atualizado em " + new Date().toLocaleTimeString("pt-BR") + " · " + ALUGUEIS_ROWS.length + " aluguel(is)";
+    if(!ALUGUEIS_ROWS.length){ tb.innerHTML = '<tr><td colspan="8" class="empty">Nenhum aluguel cadastrado ainda. Marque "Pago (aluguel)" ao criar um login.</td></tr>'; return; }
+    var hoje = hojeLocal();
+    tb.innerHTML = ALUGUEIS_ROWS.map(function(a){
+      var stt = aluguelStatus(a, hoje);
+      var valorTxt = (a.valor === null || a.valor === undefined || a.valor === "") ? "—" : "R$ " + Number(a.valor).toFixed(2).replace(".", ",");
+      var idEsc = String(a.id).replace(/'/g, "\\'");
+      return '<tr><td>' + escHtml(nomeLogin(a.login)) + ' (' + escHtml(a.login) + ')</td><td>' + escHtml(APPS[a.sistema] ? APPS[a.sistema].nome : a.sistema) + '</td><td>' + (a.plano === "anual" ? "Anual" : "30 dias") + '</td><td>' + fmtDataBR(a.inicio) + '</td><td>' + fmtDataBR(a.vencimento) + '</td><td>' + valorTxt + '</td><td><span class="' + stt.classe + '">' + stt.texto + '</span></td><td><button class="copy" onclick="confirmarPagamentoAlg(\'' + idEsc + '\',\'' + a.plano + '\')">Confirmar pagamento</button> <button class="copy" onclick="encerrarAluguel(\'' + idEsc + '\')">Encerrar</button></td></tr>';
+    }).join("");
+  } catch(e){
+    if(st) st.textContent = "Sem conexão — tente de novo.";
+    if(tb) tb.innerHTML = '<tr><td colspan="8" class="empty">Não consegui carregar os aluguéis. Se a tabela ainda não existe no banco, rode a migração (schema-aluguel.sql) e tente de novo.</td></tr>';
+  }
+}
+async function confirmarPagamentoAlg(id, plano){
+  if(!confirm("Confirmar o pagamento deste aluguel? O vencimento passa a ser hoje + " + (plano === "anual" ? "365 dias" : "30 dias") + " e o acesso continua liberado.")) return;
+  var hoje = hojeLocal();
+  var novoVenc = somarDias(hoje, diasDoPlano(plano));
+  var r = await fetch(SUPABASE_URL + "/rest/v1/alugueis?id=eq." + encodeURIComponent(id), { method: "PATCH", headers: sbH(), body: JSON.stringify({ pago: true, pago_em: new Date().toISOString(), vencimento: novoVenc, ativo: true }) });
+  if(!r.ok){ alert("Não consegui confirmar o pagamento. Tente de novo."); return; }
+  loadAlugueis();
+}
+async function encerrarAluguel(id){
+  if(!confirm("Encerrar — o acesso ao sistema fica bloqueado até novo pagamento. Continuar?")) return;
+  var r = await fetch(SUPABASE_URL + "/rest/v1/alugueis?id=eq." + encodeURIComponent(id), { method: "PATCH", headers: sbH(), body: JSON.stringify({ ativo: false }) });
+  if(!r.ok){ alert("Não consegui encerrar. Tente de novo."); return; }
+  loadAlugueis();
+}
+async function algEntrar(){
+  var senha = document.getElementById("algSenha").value;
+  if(!senha){ alert("Digite a senha."); return; }
+  var hash = await sha256("admin|" + senha);
+  var h = await getAdminHash();
+  if(!h){ alert("Crie primeiro sua senha de administrador na aba LOGINS."); return; }
+  if(h !== hash){ alert("Senha errada."); return; }
+  ADMIN_OK = true; sessionStorage.setItem("mk-admin", "1");
+  document.getElementById("algGate").style.display = "none";
+  document.getElementById("algContent").style.display = "";
+  loadAlugueis();
 }
 var EDIT_ABAS_ID = null;
 function abrirEditarAbas(id){
