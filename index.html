@@ -942,8 +942,21 @@ async function trocarSenhaLogin(id){
   alert("Senha trocada.");
 }
 async function loadResets(){
-  var r = await fetch(SUPABASE_URL + "/rest/v1/reset_solicitacoes?status=eq.pendente&select=id,login,criado_em&order=criado_em.desc", { headers: sbH() });
-  var rows = await r.json();
+  /* Correcao 2026-12-11 (erro id 1, "Failed to fetch"): esta funcao roda
+     sozinha de minuto em minuto (checkPendingPopup). Se a rede cair na
+     hora, nao pode virar erro registrado na aba ERROS — so retorna 0 e
+     tenta de novo no proximo ciclo. Mesmo padrao de loadExclusoes. */
+  var rows;
+  try {
+    var r = await fetch(SUPABASE_URL + "/rest/v1/reset_solicitacoes?status=eq.pendente&select=id,login,criado_em&order=criado_em.desc", { headers: sbH() });
+    if(!r.ok) throw new Error("http " + r.status);
+    rows = await r.json();
+    if(!Array.isArray(rows)) rows = [];
+  } catch(e){
+    var tbOff = document.getElementById("resetsBody");
+    if(tbOff) tbOff.innerHTML = '<tr><td colspan="3" class="empty">Sem conexão agora — vou tentar de novo sozinho.</td></tr>';
+    return 0;
+  }
   var n = rows ? rows.length : 0;
   var badge = document.getElementById("loginBadge");
   if(badge) badge.textContent = n > 0 ? " (" + n + ")" : "";
