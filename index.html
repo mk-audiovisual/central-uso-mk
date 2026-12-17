@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v17 — Painel Futurista</title>
+<title>Central MK v18 — Painel Futurista</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -91,11 +91,30 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
 .erro-acoes { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
 .erro-acoes button { margin: 0; }
 
-/* Tutorial em vídeo v17 */
+/* Tutorial em vídeo (v17) + Meus Documentos v18 */
 .header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .selo-v{padding:6px 11px;border-radius:999px;background:rgba(113,63,18,.92);border:1px solid #f59e0b;color:#fde68a;font-size:12px;font-weight:900}
 .btn-tutorial{background:rgba(113,63,18,.92);color:#fde68a;border:1px solid #f59e0b;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;box-shadow:0 0 14px rgba(245,158,11,.28)}
 @media(max-width:640px){header{align-items:flex-start}.header-actions{justify-content:flex-start}.btn-tutorial{padding:7px 10px;font-size:11px}}
+/* Meus Documentos v18 */
+.doc-item{border:1px solid rgba(255,255,255,.10);border-radius:12px;padding:14px;margin-bottom:10px;background:rgba(255,255,255,.03)}
+.doc-item.fixo{border-color:rgba(245,158,11,.65);background:rgba(245,158,11,.06)}
+.doc-topo{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.doc-topo b{color:#fff;font-size:15px}
+.doc-selo{padding:2px 9px;border-radius:999px;background:rgba(0,240,255,.14);border:1px solid var(--line);color:var(--neon);font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+.doc-selo.fixo{background:rgba(245,158,11,.18);border-color:#f59e0b;color:#fde68a}
+.doc-nota{margin:8px 0 4px;font-size:13px;color:#cfe6f2;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.doc-acoes{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+.doc-acoes button,.doc-acoes a.btn-doc{margin:0;padding:9px 14px;border-radius:10px;border:none;background:var(--neon);color:#04121a;font-weight:bold;cursor:pointer;font-family:Orbitron,sans-serif;font-size:12px;text-decoration:none;display:inline-block}
+.doc-acoes button.sec{background:rgba(0,240,255,.15);color:var(--neon);border:1px solid var(--line)}
+.doc-acoes button.danger{background:#ff2ea6;color:#04121a}
+.doc-instrucoes{margin-top:10px;font-size:13px;line-height:1.65;color:#cfe6f2}
+.doc-instrucoes summary{cursor:pointer;color:#fde68a;font-weight:bold;padding:6px 0}
+.doc-instrucoes h4{color:#fff;margin:12px 0 4px;font-size:14px}
+.doc-instrucoes ul,.doc-instrucoes ol{margin:4px 0 8px 20px}
+.doc-instrucoes code{background:rgba(0,0,0,.45);padding:2px 6px;border-radius:6px;font-size:12px;word-break:break-all}
+.card textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#e8f6ff;font-size:14px;margin:4px 0;font-family:Inter,Arial,sans-serif;min-height:90px;resize:vertical}
+.card textarea::placeholder{color:#9db8c9;opacity:1}
 </style>
 </head>
 <body>
@@ -104,13 +123,13 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
     <h1>CENTRAL MK</h1>
     <p>Controle geral de todos os sistemas — uso, links e acessos em tempo real</p>
   </div>
-  <div class="header-actions"><span class="selo-v">v17</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v18</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
     <button class="tab active" onclick="showTab('uso',this)">USO</button>
     <button class="tab" onclick="showTab('sistemas',this)">SISTEMAS</button>
-    <button class="tab" onclick="showTab('logins',this)">LOGINS<span id="loginBadge"></span></button><button class="tab" onclick="showTab('alugueis',this)">ALUGUÉIS</button><button class="tab" onclick="showTab('backup',this)">BACKUP</button><button class="tab" onclick="showTab('acessos',this)">ACESSOS</button><button class="tab" onclick="showTab('exclusoes',this)">EXCLUSÕES</button><button class="tab" onclick="showTab('erros',this)">ERROS<span id="errosBadge"></span></button><button class="tab" onclick="showTab('dispositivos',this)">DISPOSITIVOS</button>
+    <button class="tab" onclick="showTab('logins',this)">LOGINS<span id="loginBadge"></span></button><button class="tab" onclick="showTab('alugueis',this)">ALUGUÉIS</button><button class="tab" onclick="showTab('backup',this)">BACKUP</button><button class="tab" onclick="showTab('acessos',this)">ACESSOS</button><button class="tab" onclick="showTab('exclusoes',this)">EXCLUSÕES</button><button class="tab" onclick="showTab('erros',this)">ERROS<span id="errosBadge"></span></button><button class="tab" onclick="showTab('dispositivos',this)">DISPOSITIVOS</button><button class="tab" onclick="showTab('documentos',this)">📁 MEUS DOCUMENTOS</button>
   </div>
 
   <div id="viewUso">
@@ -379,6 +398,44 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
     </div>
   </div>
 
+  <div id="viewDocumentos" style="display:none">
+    <div class="card" id="docGate">
+      <h2>ÁREA DO ADMINISTRADOR</h2>
+      <div class="sub">Os seus documentos importantes só abrem com a sua senha de administrador. Se ainda não criou, crie primeiro na aba LOGINS.</div>
+      <input type="password" id="docSenha" placeholder="Senha de administrador" style="width:100%;padding:10px;border-radius:8px;border:1px solid #333;background:#0a0f1e;color:#fff">
+      <div style="margin-top:10px"><button onclick="docEntrar()">Entrar nos meus documentos</button></div>
+    </div>
+    <div id="docContent" style="display:none">
+      <div class="card">
+        <h2>📁 MEUS DOCUMENTOS IMPORTANTES</h2>
+        <div class="sub">Instruções, links e notas importantes da empresa, guardados aqui na sua Central para abrir de qualquer aparelho. O que você adicionar fica salvo no servidor e aparece igual no celular e no computador. <b style="color:#ffb020">Não guarde senhas aqui</b> — esta aba fica atrás da senha de administrador, mas não é um cofre.</div>
+        <div class="bar">
+          <input type="text" id="docBusca" placeholder="Buscar documento..." oninput="renderDocumentos()" style="flex:1;min-width:160px;padding:9px;border-radius:8px;border:1px solid #333;background:#0a0f1e;color:#fff">
+          <button onclick="loadDocumentos()">ATUALIZAR AGORA</button>
+          <span class="status" id="docStatus">Carregando...</span>
+        </div>
+        <div id="docLista"><div class="empty">Carregando...</div></div>
+      </div>
+      <div class="card">
+        <h2 id="docFormTitulo">ADICIONAR DOCUMENTO</h2>
+        <div class="sub">Dê um título, cole o link se tiver (documento, planilha, pasta, arquivo para baixar) e escreva a nota ou instrução. Pode ser só link, só nota, ou os dois.</div>
+        <input type="text" id="docTitulo" placeholder="Título — ex.: Instruções do MK Launcher">
+        <input type="text" id="docLink" placeholder="Link (opcional) — cole o endereço aqui">
+        <select id="docTipo">
+          <option value="documento">Documento</option>
+          <option value="instrucao">Instrução / passo a passo</option>
+          <option value="link">Link importante</option>
+          <option value="nota">Nota</option>
+        </select>
+        <textarea id="docNota" placeholder="Nota ou instrução (opcional) — escreva aqui o que precisa ficar guardado"></textarea>
+        <div>
+          <button id="docSalvarBtn" onclick="salvarDocumento()">Salvar documento</button>
+          <button id="docCancelarBtn" onclick="cancelarEdicaoDocumento()" style="display:none">Cancelar edição</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -403,7 +460,7 @@ function copiar(id){
   else { var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch(e){} ta.remove(); }
 }
 function showTab(which, btn){
-  ["uso", "sistemas", "logins", "alugueis", "backup", "acessos", "exclusoes", "erros", "dispositivos"].forEach(function(v){
+  ["uso", "sistemas", "logins", "alugueis", "backup", "acessos", "exclusoes", "erros", "dispositivos", "documentos"].forEach(function(v){
     var el = document.getElementById("view" + v.charAt(0).toUpperCase() + v.slice(1));
     if(el) el.style.display = which === v ? "" : "none";
   });
@@ -425,6 +482,11 @@ function showTab(which, btn){
   if(which === "dispositivos"){
     var gate = document.getElementById("dispGate"), cont = document.getElementById("dispContent");
     if(ADMIN_OK){ gate.style.display = "none"; cont.style.display = ""; loadDispositivos(); }
+    else { gate.style.display = ""; cont.style.display = "none"; }
+  }
+  if(which === "documentos"){
+    var gate = document.getElementById("docGate"), cont = document.getElementById("docContent");
+    if(ADMIN_OK){ gate.style.display = "none"; cont.style.display = ""; loadDocumentos(); }
     else { gate.style.display = ""; cont.style.display = "none"; }
   }
   if(which === "erros"){
@@ -1563,6 +1625,232 @@ async function loadArmazenamento(){
   armCarregando = false;
 }
 setTimeout(loadArmazenamento, 600);
+/* ============ MEUS DOCUMENTOS IMPORTANTES (v18) ============
+   Documentos adicionados pelo administrador ficam na tabela `config`,
+   chave "meus_documentos", como JSON {atualizado_em, docs:[], excluidos:[]}.
+   Assim sincroniza entre aparelhos sem tabela nova e entra no backup geral
+   (que já baixa a tabela config). Cópia no aparelho para abrir offline;
+   pendência offline sobe na próxima abertura da aba. Nunca salva lista
+   vazia por cima sem antes baixar o que está no servidor. */
+var DOC_APK_URL = "https://mk-audiovisual.github.io/downloads/MK-Launcher-Empresa.apk";
+var DOC_FIXO = {
+  id: "fixo-mk-launcher",
+  titulo: "MK Launcher Empresa — trava de celular da empresa (instruções + baixar o aplicativo)",
+  tipo: "instrucao",
+  link: DOC_APK_URL,
+  fixo: true
+};
+var DOCS = null;            /* null = ainda não baixou do servidor */
+var DOCS_EXCLUIDOS = [];    /* lápides: [{id, em}] */
+var DOCS_PENDENTE = false;  /* alteração só neste aparelho, aguardando subir */
+var DOC_EDIT_ID = null;
+function docLocalLer(){
+  try { var raw = localStorage.getItem("mk-meus-documentos"); return raw ? JSON.parse(raw) : null; } catch(e){ return null; }
+}
+function docLocalGravar(){
+  try { localStorage.setItem("mk-meus-documentos", JSON.stringify({ atualizado_em: new Date().toISOString(), docs: DOCS || [], excluidos: DOCS_EXCLUIDOS, pendente: DOCS_PENDENTE })); } catch(e){}
+}
+async function docBaixarServidor(){
+  var r = await fetch(SUPABASE_URL + "/rest/v1/config?chave=eq.meus_documentos&select=valor", { headers: sbH() });
+  if(!r.ok) throw new Error("http " + r.status);
+  var rows = await r.json();
+  if(!rows || !rows[0] || !rows[0].valor) return null;
+  var v = JSON.parse(rows[0].valor);
+  return { docs: Array.isArray(v.docs) ? v.docs : [], excluidos: Array.isArray(v.excluidos) ? v.excluidos : [], atualizado_em: v.atualizado_em || "" };
+}
+function docMesclar(a, b){
+  /* União por id; vence a versão com atualizado_em mais novo. Lápide só
+     apaga se for posterior à última edição do documento. */
+  var mapa = {}, lapides = {};
+  [a, b].forEach(function(lado){
+    if(!lado) return;
+    (lado.docs || []).forEach(function(d){
+      if(!d || !d.id) return;
+      if(!mapa[d.id] || String(d.atualizado_em || "") >= String(mapa[d.id].atualizado_em || "")) mapa[d.id] = d;
+    });
+    (lado.excluidos || []).forEach(function(x){
+      if(!x || !x.id) return;
+      if(!lapides[x.id] || String(x.em || "") >= String(lapides[x.id].em || "")) lapides[x.id] = x;
+    });
+  });
+  var docs = Object.keys(mapa).map(function(k){ return mapa[k]; }).filter(function(d){
+    var l = lapides[d.id];
+    return !(l && String(l.em || "") >= String(d.atualizado_em || ""));
+  });
+  docs.sort(function(x, y){ return String(y.atualizado_em || "").localeCompare(String(x.atualizado_em || "")); });
+  return { docs: docs, excluidos: Object.keys(lapides).map(function(k){ return lapides[k]; }) };
+}
+async function docSubirServidor(){
+  var corpo = { chave: "meus_documentos", valor: JSON.stringify({ atualizado_em: new Date().toISOString(), docs: DOCS || [], excluidos: DOCS_EXCLUIDOS }) };
+  var r = await fetch(SUPABASE_URL + "/rest/v1/config?on_conflict=chave", { method: "POST", headers: Object.assign(sbH(), { "Prefer": "resolution=merge-duplicates" }), body: JSON.stringify(corpo) });
+  if(!r.ok) throw new Error("http " + r.status);
+}
+async function docSincronizar(statusEl){
+  /* Baixa, mescla com o aparelho e sobe o resultado. Se falhar, mantém
+     tudo no aparelho marcado como pendente — nada se perde. */
+  var servidor = await docBaixarServidor();
+  var mesclado = docMesclar(servidor, { docs: DOCS || [], excluidos: DOCS_EXCLUIDOS });
+  DOCS = mesclado.docs; DOCS_EXCLUIDOS = mesclado.excluidos;
+  await docSubirServidor();
+  DOCS_PENDENTE = false;
+  docLocalGravar();
+  if(statusEl) statusEl.textContent = "Salvo no servidor · " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+}
+async function docEntrar(){
+  var senha = document.getElementById("docSenha").value;
+  if(!senha){ alert("Digite a senha."); return; }
+  var hash = await sha256("admin|" + senha);
+  var h = await getAdminHash();
+  if(!h){ alert("Crie primeiro sua senha de administrador na aba LOGINS."); return; }
+  if(h !== hash){ alert("Senha errada."); return; }
+  ADMIN_OK = true; sessionStorage.setItem("mk-admin", "1");
+  document.getElementById("docGate").style.display = "none";
+  document.getElementById("docContent").style.display = "";
+  loadDocumentos();
+}
+async function loadDocumentos(){
+  var status = document.getElementById("docStatus");
+  var local = docLocalLer();
+  if(DOCS === null && local){ DOCS = local.docs || []; DOCS_EXCLUIDOS = local.excluidos || []; DOCS_PENDENTE = !!local.pendente; }
+  renderDocumentos();
+  if(status) status.textContent = "Conferindo no servidor...";
+  try {
+    await docSincronizar(status);
+  } catch(e){
+    DOCS_PENDENTE = DOCS_PENDENTE || !!(DOCS && DOCS.length);
+    docLocalGravar();
+    if(status) status.textContent = "Sem conexão agora — mostrando o que está guardado neste aparelho. Sobe sozinho quando a internet voltar.";
+  }
+  renderDocumentos();
+}
+function docTipoNome(t){
+  return { documento: "Documento", instrucao: "Instrução", link: "Link importante", nota: "Nota" }[t] || "Documento";
+}
+function docInstrucoesLauncherHtml(){
+  return '<details class="doc-instrucoes"><summary>Ver as instruções completas do MK Launcher</summary>' +
+  '<h4>O que ele faz</h4><ul>' +
+  '<li>Tela inicial própria (preto/dourado MK) só com os aplicativos que o administrador liberar (ex.: WhatsApp e sistemas da empresa).</li>' +
+  '<li>Ao ligar o celular, sobe essa tela.</li>' +
+  '<li>Administrador entra tocando <b>5 vezes em “MK AUDIOVISUAL”</b> e digitando a senha dele.</li>' +
+  '<li>Na primeira abertura, o administrador cria a senha (mínimo 4 números) — a senha não vem pronta, é você quem cria.</li>' +
+  '<li>No painel do administrador: marca os aplicativos liberados, libera ou não Wi-Fi e Bluetooth, troca a senha e sai da trava.</li>' +
+  '<li>Com a <b>trava total</b> (dono do aparelho): funcionário não sai, não abre configurações, não instala nem desinstala aplicativo, não restaura de fábrica, barra de status bloqueada, e Wi-Fi/Bluetooth só se o administrador liberar.</li></ul>' +
+  '<h4>Instalação simples (teste rápido, sem trava total)</h4><ol>' +
+  '<li>Baixe o aplicativo pelo botão acima, toque nele para instalar (permita “instalar aplicativos desconhecidos” se pedir).</li>' +
+  '<li>Abra o MK Launcher e crie a senha do administrador.</li>' +
+  '<li>Toque 5 vezes em “MK AUDIOVISUAL”, entre com a senha, marque os aplicativos liberados e toque em <b>Salvar e travar</b>.</li>' +
+  '<li>No painel, toque em <b>Definir como tela inicial padrão</b> e escolha o MK Launcher.</li></ol>' +
+  '<p>Nesse modo ele é a tela inicial, mas um funcionário esperto ainda pode sair pelas configurações. Para travar de verdade, use a trava total abaixo.</p>' +
+  '<h4>Trava total (dono do aparelho) — aparelho da empresa</h4>' +
+  '<p>Precisa de um computador com <code>adb</code> (platform-tools do Android) e o celular <b>sem conta Google</b> (aparelho novo ou restaurado, sem concluir a configuração inicial com conta).</p><ol>' +
+  '<li>No celular: Configurações → Sobre o telefone → toque 7 vezes em “Número da versão” para liberar o modo desenvolvedor.</li>' +
+  '<li>Configurações → Sistema → Opções do desenvolvedor → ative <b>Depuração USB</b>.</li>' +
+  '<li>Conecte no computador e aceite a depuração no celular.</li>' +
+  '<li>No computador, na pasta do arquivo baixado:<br><code>adb install MK-Launcher-Empresa.apk</code><br><code>adb shell dpm set-device-owner br.com.mkaudiovisual.launcher/.AdminReceiver</code></li>' +
+  '<li>Abra o MK Launcher, crie a senha do administrador, libere os aplicativos e salve. O painel mostra <b>“Trava total ATIVA”</b>.</li>' +
+  '<li>Defina como tela inicial padrão no painel.</li></ol>' +
+  '<p>Para desfazer a trava total (só administrador, com o computador):<br><code>adb shell dpm remove-active-admin br.com.mkaudiovisual.launcher/.AdminReceiver</code><br>(se o Android recusar por ser dono do aparelho, restaure o aparelho de fábrica pelo modo de recuperação — por isso teste antes num aparelho reserva).</p>' +
+  '<h4>Avisos honestos</h4><ul>' +
+  '<li>Sem a preparação de dono do aparelho, nenhum aplicativo consegue bloquear 100% as configurações — é regra do Android.</li>' +
+  '<li>Guarde a senha do administrador: sem ela, só sai da trava com o computador ou restaurando o aparelho.</li>' +
+  '<li>Teste primeiro num aparelho reserva da empresa antes de colocar no celular de funcionário.</li>' +
+  '<li>Android 8.0 ou mais novo.</li></ul></details>';
+}
+function renderDocumentos(){
+  var lista = document.getElementById("docLista");
+  if(!lista) return;
+  var busca = (document.getElementById("docBusca") ? document.getElementById("docBusca").value : "").toLowerCase();
+  var todos = [DOC_FIXO].concat(DOCS || []);
+  var visiveis = todos.filter(function(d){
+    if(!busca) return true;
+    return (String(d.titulo || "") + " " + String(d.nota || "") + " " + String(d.link || "")).toLowerCase().indexOf(busca) !== -1;
+  });
+  if(!visiveis.length){ lista.innerHTML = '<div class="empty">Nenhum documento encontrado. Adicione o primeiro no formulário abaixo.</div>'; return; }
+  lista.innerHTML = visiveis.map(function(d){
+    var acoes = "";
+    if(d.link) acoes += '<a class="btn-doc" href="' + escHtml(d.link) + '" target="_blank" rel="noopener">' + (d.fixo ? "⬇ Baixar o MK Launcher" : "Abrir") + '</a>' +
+      '<button type="button" class="sec" onclick="copiarLinkDocumento(\'' + d.id + '\')">Copiar link</button>';
+    if(!d.fixo){
+      acoes += '<button type="button" class="sec" onclick="editarDocumento(\'' + d.id + '\')">Editar</button>' +
+               '<button type="button" class="danger" onclick="excluirDocumento(\'' + d.id + '\')">Excluir</button>';
+    }
+    return '<div class="doc-item' + (d.fixo ? " fixo" : "") + '">' +
+      '<div class="doc-topo"><b>' + escHtml(d.titulo) + '</b>' +
+      '<span class="doc-selo' + (d.fixo ? " fixo" : "") + '">' + (d.fixo ? "Fixo da Central" : escHtml(docTipoNome(d.tipo))) + '</span></div>' +
+      (d.nota ? '<div class="doc-nota">' + escHtml(d.nota) + '</div>' : "") +
+      (d.link ? '<div class="mono" style="margin-top:6px">' + escHtml(d.link) + '</div>' : "") +
+      (d.fixo ? docInstrucoesLauncherHtml() : "") +
+      '<div class="doc-acoes">' + acoes + '</div></div>';
+  }).join("");
+}
+function copiarLinkDocumento(id){
+  var d = id === DOC_FIXO.id ? DOC_FIXO : (DOCS || []).filter(function(x){ return x.id === id; })[0];
+  if(!d || !d.link) return;
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(d.link); alert("Link copiado."); }
+  else { prompt("Copie o link:", d.link); }
+}
+async function salvarDocumento(){
+  if(DOCS === null){ alert("Espere carregar os documentos primeiro."); return; }
+  var titulo = document.getElementById("docTitulo").value.trim();
+  var link = document.getElementById("docLink").value.trim();
+  var tipo = document.getElementById("docTipo").value;
+  var nota = document.getElementById("docNota").value.trim();
+  if(!titulo){ alert("Dê um título ao documento."); return; }
+  if(!link && !nota){ alert("Cole um link ou escreva uma nota."); return; }
+  if(link && !/^https?:\/\//i.test(link)) link = "https://" + link;
+  var duplicado = (DOCS || []).some(function(d){ return d.id !== DOC_EDIT_ID && String(d.titulo || "").toLowerCase() === titulo.toLowerCase(); });
+  if(duplicado && !confirm("Já existe um documento com esse título. Salvar mesmo assim?")) return;
+  var agora = new Date().toISOString();
+  if(DOC_EDIT_ID){
+    DOCS = DOCS.map(function(d){ return d.id === DOC_EDIT_ID ? { id: d.id, titulo: titulo, link: link, tipo: tipo, nota: nota, atualizado_em: agora } : d; });
+  } else {
+    DOCS.unshift({ id: "doc-" + Date.now() + "-" + Math.floor(Math.random() * 100000), titulo: titulo, link: link, tipo: tipo, nota: nota, atualizado_em: agora });
+  }
+  DOCS_PENDENTE = true;
+  docLocalGravar();
+  cancelarEdicaoDocumento();
+  renderDocumentos();
+  var status = document.getElementById("docStatus");
+  try { await docSincronizar(status); }
+  catch(e){ if(status) status.textContent = "Guardado neste aparelho — sobe para o servidor quando a internet voltar."; }
+  renderDocumentos();
+}
+function editarDocumento(id){
+  var d = (DOCS || []).filter(function(x){ return x.id === id; })[0];
+  if(!d) return;
+  DOC_EDIT_ID = id;
+  document.getElementById("docTitulo").value = d.titulo || "";
+  document.getElementById("docLink").value = d.link || "";
+  document.getElementById("docTipo").value = d.tipo || "documento";
+  document.getElementById("docNota").value = d.nota || "";
+  document.getElementById("docFormTitulo").textContent = "EDITAR DOCUMENTO";
+  document.getElementById("docSalvarBtn").textContent = "Salvar alteração";
+  document.getElementById("docCancelarBtn").style.display = "";
+  document.getElementById("docTitulo").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function cancelarEdicaoDocumento(){
+  DOC_EDIT_ID = null;
+  ["docTitulo", "docLink", "docNota"].forEach(function(id){ var el = document.getElementById(id); if(el) el.value = ""; });
+  var tipo = document.getElementById("docTipo"); if(tipo) tipo.value = "documento";
+  var t = document.getElementById("docFormTitulo"); if(t) t.textContent = "ADICIONAR DOCUMENTO";
+  var b = document.getElementById("docSalvarBtn"); if(b) b.textContent = "Salvar documento";
+  var c = document.getElementById("docCancelarBtn"); if(c) c.style.display = "none";
+}
+async function excluirDocumento(id){
+  var d = (DOCS || []).filter(function(x){ return x.id === id; })[0];
+  if(!d) return;
+  if(!confirm("Excluir o documento \"" + d.titulo + "\"? Ele some de todos os aparelhos.")) return;
+  DOCS = DOCS.filter(function(x){ return x.id !== id; });
+  DOCS_EXCLUIDOS.push({ id: id, em: new Date().toISOString() });
+  DOCS_PENDENTE = true;
+  docLocalGravar();
+  renderDocumentos();
+  var status = document.getElementById("docStatus");
+  try { await docSincronizar(status); }
+  catch(e){ if(status) status.textContent = "Exclusão guardada neste aparelho — sobe para o servidor quando a internet voltar."; }
+  renderDocumentos();
+}
+
 </script>
 
 <!-- Tutorial em vídeo v17: botão discreto no topo, narração formal -->
@@ -1590,6 +1878,7 @@ setTimeout(loadArmazenamento, 600);
       <li>Em Backup, baixe a cópia geral antes de restaurar ou apagar registros antigos.</li>
       <li>Em Erros, leia o detalhe e peça correção. Em Exclusões, consulte quem apagou cada item.</li>
       <li>Em Dispositivos, pesquise pessoa, aparelho ou endereço e confira o último acesso.</li>
+      <li>Em Meus Documentos, abra instruções e links importantes e adicione novos documentos, links e notas.</li>
     </ol>
   </div>
 </div>
