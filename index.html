@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK — Painel Futurista</title>
+<title>Central MK v17 — Painel Futurista</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -90,6 +90,12 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
 .erro-detalhe { display: none; margin-top: 8px; padding: 10px; border-radius: 10px; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.10); font-family: monospace; font-size: 11px; color: #b9d4e2; white-space: pre-wrap; word-break: break-all; max-height: 260px; overflow: auto; }
 .erro-acoes { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
 .erro-acoes button { margin: 0; }
+
+/* Tutorial em vídeo v17 */
+.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.selo-v{padding:6px 11px;border-radius:999px;background:rgba(113,63,18,.92);border:1px solid #f59e0b;color:#fde68a;font-size:12px;font-weight:900}
+.btn-tutorial{background:rgba(113,63,18,.92);color:#fde68a;border:1px solid #f59e0b;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;box-shadow:0 0 14px rgba(245,158,11,.28)}
+@media(max-width:640px){header{align-items:flex-start}.header-actions{justify-content:flex-start}.btn-tutorial{padding:7px 10px;font-size:11px}}
 </style>
 </head>
 <body>
@@ -98,7 +104,7 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
     <h1>CENTRAL MK</h1>
     <p>Controle geral de todos os sistemas — uso, links e acessos em tempo real</p>
   </div>
-  <div class="live"><i></i><span id="clock">—</span> · ao vivo</div>
+  <div class="header-actions"><span class="selo-v">v17</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -1557,6 +1563,46 @@ async function loadArmazenamento(){
   armCarregando = false;
 }
 setTimeout(loadArmazenamento, 600);
+</script>
+
+<!-- Tutorial em vídeo v17: botão discreto no topo, narração formal -->
+<style>
+#mkTutorialModal{position:fixed;inset:0;z-index:20000;display:none;place-items:center;background:rgba(2,6,23,.9);padding:16px;backdrop-filter:blur(8px)}
+#mkTutorialModal.on{display:grid}
+.mk-tutorial-box{width:min(94vw,430px);max-height:94vh;overflow:auto;background:linear-gradient(180deg,#12233d,#050810);border:1px solid rgba(245,158,11,.7);border-radius:22px;padding:16px;box-shadow:0 24px 70px rgba(0,0,0,.65);color:#f8fafc;font-family:Arial,Helvetica,sans-serif}
+.mk-tutorial-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.mk-tutorial-head h2{font-size:18px;margin:0;color:#fbbf24}
+#mkTutorialClose{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#111827;border:none;border-radius:999px;padding:8px 14px;font-weight:900;cursor:pointer}
+#mkTutorialVideo{width:100%;aspect-ratio:9/16;max-height:68vh;background:#000;border-radius:16px;display:block}
+.mk-tutorial-steps{margin:12px 0 2px 20px;color:#e2e8f0;font-size:13px;line-height:1.55}
+.mk-tutorial-steps li{margin:4px 0}
+</style>
+<div id="mkTutorialModal" role="dialog" aria-modal="true" aria-labelledby="mkTutorialTitulo">
+  <div class="mk-tutorial-box">
+    <div class="mk-tutorial-head"><h2 id="mkTutorialTitulo">Aprenda comigo — Tutorial em vídeo</h2><button id="mkTutorialClose" type="button">Fechar</button></div>
+    <video id="mkTutorialVideo" controls playsinline preload="metadata" src="tutorial-central.mp4"></video>
+    <ol class="mk-tutorial-steps">
+      <li>Na aba Uso, acompanhe acessos, aparelhos e armazenamento dos vídeos.</li>
+      <li>Em Sistemas, abra cada aplicativo e use Travar ou Destravar, confirmando com a senha de administrador.</li>
+      <li>Em Logins, cadastre a pessoa, escolha sistemas e abas permitidas e marque administrador somente quando necessário.</li>
+      <li>Aprove ou recuse solicitações de troca de senha e gerencie os logins criados.</li>
+      <li>Em Aluguéis, confira vencimentos, confirme pagamentos e encerre acessos quando necessário.</li>
+      <li>Em Backup, baixe a cópia geral antes de restaurar ou apagar registros antigos.</li>
+      <li>Em Erros, leia o detalhe e peça correção. Em Exclusões, consulte quem apagou cada item.</li>
+      <li>Em Dispositivos, pesquise pessoa, aparelho ou endereço e confira o último acesso.</li>
+    </ol>
+  </div>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById("mkTutorialBtn"),modal=document.getElementById("mkTutorialModal"),video=document.getElementById("mkTutorialVideo"),close=document.getElementById("mkTutorialClose");
+  if(!btn||!modal||!video||!close) return;
+  function abrir(){modal.classList.add("on");try{var p=video.play();if(p&&p.catch)p.catch(function(){});}catch(e){}}
+  function fechar(){modal.classList.remove("on");try{video.pause();}catch(e){}}
+  btn.addEventListener("click",abrir);close.addEventListener("click",fechar);
+  modal.addEventListener("click",function(e){if(e.target===modal)fechar();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&modal.classList.contains("on"))fechar();});
+})();
 </script>
 </body>
 </html>
