@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v18 — Painel Futurista</title>
+<title>Central MK v19 — Painel Futurista</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -91,7 +91,7 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
 .erro-acoes { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
 .erro-acoes button { margin: 0; }
 
-/* Tutorial em vídeo (v17) + Meus Documentos v18 */
+/* Tutorial em vídeo (v17) + Meus Documentos v18 + rosto opcional v19 */
 .header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .selo-v{padding:6px 11px;border-radius:999px;background:rgba(113,63,18,.92);border:1px solid #f59e0b;color:#fde68a;font-size:12px;font-weight:900}
 .btn-tutorial{background:rgba(113,63,18,.92);color:#fde68a;border:1px solid #f59e0b;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;box-shadow:0 0 14px rgba(245,158,11,.28)}
@@ -123,7 +123,7 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
     <h1>CENTRAL MK</h1>
     <p>Controle geral de todos os sistemas — uso, links e acessos em tempo real</p>
   </div>
-  <div class="header-actions"><span class="selo-v">v18</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v19</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -235,8 +235,33 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
       <div class="sub" id="adminHint">Carregando...</div>
       <input type="password" id="adminSenha" placeholder="Senha de administrador">
       <button onclick="adminEntrar()">Entrar</button>
+      <div data-face-area="logins"><button type="button" class="face-btn" style="display:none" onclick="faceAbrir('logins')">Abrir com meu rosto</button><div class="face-status"></div></div>
     </div>
     <div id="adminBody" style="display:none">
+      <div class="card" id="faceSettingsCard">
+        <h2>RECONHECIMENTO FACIAL DO ADMINISTRADOR (OPCIONAL)</h2>
+        <div class="sub">Cadastre seu rosto para abrir as áreas permitidas sem digitar a senha <b>somente neste aparelho</b>. A senha continua funcionando sempre como alternativa. Nenhuma foto ou vídeo é salvo ou enviado ao servidor: fica apenas um modelo matemático do rosto, criptografado no cofre local deste navegador. Em outro celular ou computador, será necessário cadastrar novamente ou usar a senha.</div>
+        <div id="faceSettingsStatus" class="face-status" aria-live="polite">Conferindo o cadastro facial deste aparelho...</div>
+        <div class="face-perms" aria-label="Áreas permitidas para abrir com o rosto">
+          <label><input type="checkbox" class="facePerm" value="logins" checked> Logins</label>
+          <label><input type="checkbox" class="facePerm" value="alugueis" checked> Aluguéis</label>
+          <label><input type="checkbox" class="facePerm" value="backup" checked> Backup</label>
+          <label><input type="checkbox" class="facePerm" value="erros" checked> Erros</label>
+          <label><input type="checkbox" class="facePerm" value="dispositivos" checked> Dispositivos</label>
+          <label><input type="checkbox" class="facePerm" value="documentos" checked> Meus Documentos</label>
+          <label><input type="checkbox" class="facePerm" value="trava" checked> Travar/destravar sistemas</label>
+        </div>
+        <label style="display:block;font-size:13px;color:#cfe6f2;line-height:1.55;margin:8px 0"><input type="checkbox" id="faceConsentimento"> Entendo que o modelo do meu rosto ficará criptografado somente neste aparelho, que nenhuma foto será salva e que a senha continuará sendo a alternativa.</label>
+        <input type="password" id="faceAdminSenha" placeholder="Confirme sua senha de administrador para cadastrar ou alterar" autocomplete="current-password">
+        <div>
+          <button type="button" class="face-btn" onclick="faceCadastrar()">Cadastrar / atualizar meu rosto</button>
+          <button type="button" id="facePermSaveBtn" onclick="faceSalvarPermissoes()">Salvar permissões</button>
+          <button type="button" id="faceTestBtn" onclick="faceAbrir('teste')">Testar rosto</button>
+          <button type="button" id="faceToggleBtn" onclick="faceAlternar()">Desativar rosto</button>
+          <button type="button" class="danger" id="faceRemoveBtn" onclick="faceRemover()">Remover rosto deste aparelho</button>
+        </div>
+        <div class="face-status">Limite honesto: este reconhecimento roda no navegador e não é biometria de nível bancário. A conferência pede uma piscada, mas foto ou vídeo bem feito ainda pode enganar. Não ative em aparelho compartilhado; para maior segurança, continue usando a senha.</div>
+      </div>
       <div class="card">
         <h2>SOLICITAÇÕES DE TROCA DE SENHA</h2>
         <div class="sub">Só troca se você aprovar aqui.</div>
@@ -307,7 +332,7 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
       <h2>ÁREA DO ADMINISTRADOR</h2>
       <div class="sub">Os aluguéis só abrem com a sua senha de administrador. Se ainda não criou, crie primeiro na aba LOGINS.</div>
       <input type="password" id="algSenha" placeholder="Senha de administrador" style="width:100%;padding:10px;border-radius:8px;border:1px solid #333;background:#0a0f1e;color:#fff">
-      <div style="margin-top:10px"><button onclick="algEntrar()">Entrar nos aluguéis</button></div>
+      <div style="margin-top:10px"><button onclick="algEntrar()">Entrar nos aluguéis</button> <span data-face-area="alugueis"><button type="button" class="face-btn" style="display:none" onclick="faceAbrir('alugueis')">Abrir com meu rosto</button><span class="face-status" style="display:block"></span></span></div>
     </div>
     <div id="algContent" style="display:none">
       <div class="card">
@@ -324,7 +349,7 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
       <h2>ÁREA DO ADMINISTRADOR</h2>
       <div class="sub">O backup só abre com a sua senha de administrador. Se ainda não criou, crie primeiro na aba LOGINS.</div>
       <input type="password" id="bkSenha" placeholder="Senha de administrador" style="width:100%;padding:10px;border-radius:8px;border:1px solid #333;background:#0a0f1e;color:#fff">
-      <div style="margin-top:10px"><button onclick="bkEntrar()">Entrar no backup</button></div>
+      <div style="margin-top:10px"><button onclick="bkEntrar()">Entrar no backup</button> <span data-face-area="backup"><button type="button" class="face-btn" style="display:none" onclick="faceAbrir('backup')">Abrir com meu rosto</button><span class="face-status" style="display:block"></span></span></div>
     </div>
     <div id="bkContent" style="display:none">
     <div class="card">
@@ -357,7 +382,7 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
       <h2>ÁREA DO ADMINISTRADOR</h2>
       <div class="sub">Os erros dos sistemas só abrem com a sua senha de administrador. Se ainda não criou, crie primeiro na aba LOGINS.</div>
       <input type="password" id="errSenha" placeholder="Senha de administrador" style="width:100%;padding:10px;border-radius:8px;border:1px solid #333;background:#0a0f1e;color:#fff">
-      <div style="margin-top:10px"><button onclick="errEntrar()">Entrar nos erros</button></div>
+      <div style="margin-top:10px"><button onclick="errEntrar()">Entrar nos erros</button> <span data-face-area="erros"><button type="button" class="face-btn" style="display:none" onclick="faceAbrir('erros')">Abrir com meu rosto</button><span class="face-status" style="display:block"></span></span></div>
     </div>
     <div id="errContent" style="display:none">
       <div class="card">
@@ -379,7 +404,7 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
       <h2>ÁREA DO ADMINISTRADOR</h2>
       <div class="sub">Os dispositivos só abrem com a sua senha de administrador. Se ainda não criou, crie primeiro na aba LOGINS.</div>
       <input type="password" id="dispSenha" placeholder="Senha de administrador" style="width:100%;padding:10px;border-radius:8px;border:1px solid #333;background:#0a0f1e;color:#fff">
-      <div style="margin-top:10px"><button onclick="dispEntrar()">Entrar nos dispositivos</button></div>
+      <div style="margin-top:10px"><button onclick="dispEntrar()">Entrar nos dispositivos</button> <span data-face-area="dispositivos"><button type="button" class="face-btn" style="display:none" onclick="faceAbrir('dispositivos')">Abrir com meu rosto</button><span class="face-status" style="display:block"></span></span></div>
     </div>
     <div id="dispContent" style="display:none">
       <div class="card">
@@ -403,7 +428,7 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
       <h2>ÁREA DO ADMINISTRADOR</h2>
       <div class="sub">Os seus documentos importantes só abrem com a sua senha de administrador. Se ainda não criou, crie primeiro na aba LOGINS.</div>
       <input type="password" id="docSenha" placeholder="Senha de administrador" style="width:100%;padding:10px;border-radius:8px;border:1px solid #333;background:#0a0f1e;color:#fff">
-      <div style="margin-top:10px"><button onclick="docEntrar()">Entrar nos meus documentos</button></div>
+      <div style="margin-top:10px"><button onclick="docEntrar()">Entrar nos meus documentos</button> <span data-face-area="documentos"><button type="button" class="face-btn" style="display:none" onclick="faceAbrir('documentos')">Abrir com meu rosto</button><span class="face-status" style="display:block"></span></span></div>
     </div>
     <div id="docContent" style="display:none">
       <div class="card">
@@ -632,6 +657,9 @@ function renderSistemas(list){
   }).join("");
 }
 async function toggleTrava(codigo, travar){
+  if(!ADMIN_OK && window.faceTentarTrava){
+    await faceTentarTrava();
+  }
   if(!ADMIN_OK){
     var senha = prompt("Digite sua senha de administrador para " + (travar ? "travar" : "destravar") + " o sistema:");
     if(!senha) return;
@@ -1853,6 +1881,494 @@ async function excluirDocumento(id){
 
 </script>
 
+<!-- Reconhecimento facial opcional do administrador (v19): modelo criptografado só neste aparelho; nenhuma foto é salva ou enviada. -->
+<style>
+.face-btn{background:linear-gradient(135deg,#f59e0b,#fbbf24)!important;color:#111827!important}
+.face-status{font-size:12px;color:#9db8c9;margin-top:8px;line-height:1.5}
+.face-perms{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0}
+.face-perms label{font-size:13px;color:#cfe6f2}
+#faceModal{position:fixed;inset:0;z-index:21000;display:none;place-items:center;background:rgba(2,6,23,.94);padding:16px;backdrop-filter:blur(8px)}
+#faceModal.on{display:grid}
+.face-box{width:min(94vw,430px);max-height:94vh;overflow:auto;background:linear-gradient(180deg,#12233d,#050810);border:1px solid rgba(245,158,11,.75);border-radius:22px;padding:16px;box-shadow:0 24px 70px rgba(0,0,0,.7);color:#f8fafc;font-family:Inter,Arial,sans-serif}
+.face-box h2{font-size:19px;color:#fbbf24;margin-bottom:6px}
+.face-video-wrap{position:relative;width:100%;aspect-ratio:3/4;max-height:58vh;background:#000;border-radius:18px;overflow:hidden;margin:12px 0}
+#faceVideo{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.face-oval{position:absolute;inset:10% 18%;border:3px solid rgba(251,191,36,.95);border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.28),0 0 24px rgba(245,158,11,.45);pointer-events:none}
+#faceStatus{font-size:14px;line-height:1.55;color:#e2e8f0;min-height:44px}
+.face-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.face-actions button{padding:11px 15px;border-radius:10px;border:none;background:var(--neon);color:#04121a;font-weight:bold;cursor:pointer;font-family:Orbitron,sans-serif}
+.face-actions button.sec{background:rgba(0,240,255,.15);color:var(--neon);border:1px solid var(--line)}
+.face-privacy{font-size:12px;color:#9db8c9;line-height:1.55;margin-top:10px}
+</style>
+<div id="faceModal" role="dialog" aria-modal="true" aria-labelledby="faceTitulo">
+  <div class="face-box">
+    <h2 id="faceTitulo">Reconhecimento facial</h2>
+    <div id="faceSub" style="font-size:13px;color:#cfe6f2;line-height:1.55">Olhe para a câmera frontal, com o rosto dentro da marca oval e boa iluminação.</div>
+    <div class="face-video-wrap"><video id="faceVideo" autoplay muted playsinline></video><div class="face-oval"></div></div>
+    <div id="faceStatus" aria-live="polite">Preparando a câmera...</div>
+    <div class="face-actions">
+      <button type="button" class="sec" id="faceMovimentoBtn" style="display:none">Não consegui piscar — usar movimento</button>
+      <button type="button" class="sec" id="faceSenhaBtn">Usar senha</button>
+      <button type="button" id="faceCancelarBtn">Cancelar</button>
+    </div>
+    <div class="face-privacy">A câmera é usada somente durante esta conferência. Nenhuma foto ou vídeo é salvo ou enviado ao servidor.</div>
+  </div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var DB_NOME = "central-mk-face-v19";
+  var STORE = "segredo";
+  var FACE_LIB = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/dist/face-api.js";
+  var MODEL_BASES = [
+    "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/model/",
+    "https://unpkg.com/@vladmandic/face-api@1.7.14/model/"
+  ];
+  var AREAS = {
+    logins: { nome:"Logins", gate:"adminGate", content:"adminBody", senha:"adminSenha", abrir:function(){ loadResets(); loadLoginsList(); } },
+    alugueis: { nome:"Aluguéis", gate:"algGate", content:"algContent", senha:"algSenha", abrir:function(){ loadAlugueis(); } },
+    backup: { nome:"Backup", gate:"bkGate", content:"bkContent", senha:"bkSenha", abrir:function(){ loadBackupCounts(); } },
+    erros: { nome:"Erros", gate:"errGate", content:"errContent", senha:"errSenha", abrir:function(){ loadErros(); } },
+    dispositivos: { nome:"Dispositivos", gate:"dispGate", content:"dispContent", senha:"dispSenha", abrir:function(){ loadDispositivos(); } },
+    documentos: { nome:"Meus Documentos", gate:"docGate", content:"docContent", senha:"docSenha", abrir:function(){ loadDocumentos(); } },
+    trava: { nome:"Travar e destravar sistemas" },
+    teste: { nome:"Teste do rosto" }
+  };
+  var estado = { stream:null, token:0, resolver:null, area:null, modo:null, usarMovimento:false, cancelado:false };
+  var libPromise = null;
+
+  function el(id){ return document.getElementById(id); }
+  function agora(){ return Date.now(); }
+  function permissoesPadrao(){ return { logins:true, alugueis:true, backup:true, erros:true, dispositivos:true, documentos:true, trava:true }; }
+  function permissoesSelecionadas(){
+    var p = {};
+    document.querySelectorAll(".facePerm").forEach(function(c){ p[c.value] = !!c.checked; });
+    return p;
+  }
+  function aplicarPermissoes(p){
+    p = Object.assign(permissoesPadrao(), p || {});
+    document.querySelectorAll(".facePerm").forEach(function(c){ c.checked = !!p[c.value]; });
+  }
+  function abrirDb(){
+    return new Promise(function(resolve, reject){
+      if(!window.indexedDB){ reject(new Error("Este navegador não guarda o cadastro facial local.")); return; }
+      var req = indexedDB.open(DB_NOME, 1);
+      req.onupgradeneeded = function(){ req.result.createObjectStore(STORE, { keyPath:"id" }); };
+      req.onsuccess = function(){ resolve(req.result); };
+      req.onerror = function(){ reject(req.error || new Error("Não consegui abrir o cofre local deste aparelho.")); };
+    });
+  }
+  async function dbGet(id){
+    var db = await abrirDb();
+    return new Promise(function(resolve, reject){
+      var tx = db.transaction(STORE, "readonly");
+      var req = tx.objectStore(STORE).get(id);
+      req.onsuccess = function(){ db.close(); resolve(req.result || null); };
+      req.onerror = function(){ db.close(); reject(req.error); };
+    });
+  }
+  async function dbPut(valor){
+    var db = await abrirDb();
+    return new Promise(function(resolve, reject){
+      var tx = db.transaction(STORE, "readwrite");
+      tx.objectStore(STORE).put(valor);
+      tx.oncomplete = function(){ db.close(); resolve(); };
+      tx.onerror = function(){ db.close(); reject(tx.error); };
+      tx.onabort = function(){ db.close(); reject(tx.error || new Error("Não consegui guardar neste aparelho.")); };
+    });
+  }
+  async function dbDelete(id){
+    var db = await abrirDb();
+    return new Promise(function(resolve, reject){
+      var tx = db.transaction(STORE, "readwrite");
+      tx.objectStore(STORE).delete(id);
+      tx.oncomplete = function(){ db.close(); resolve(); };
+      tx.onerror = function(){ db.close(); reject(tx.error); };
+    });
+  }
+  async function obterChave(criar){
+    var rec = await dbGet("chave");
+    if(rec && rec.key) return rec.key;
+    if(!criar) return null;
+    if(!window.crypto || !crypto.subtle) throw new Error("Este navegador não oferece criptografia local segura.");
+    var key = await crypto.subtle.generateKey({ name:"AES-GCM", length:256 }, false, ["encrypt", "decrypt"]);
+    try { await dbPut({ id:"chave", key:key, criadoEm:new Date().toISOString() }); }
+    catch(e) { throw new Error("Este aparelho não conseguiu guardar a chave local com segurança. Use a senha."); }
+    var conferida = await dbGet("chave");
+    if(!conferida || !conferida.key) throw new Error("Este aparelho não conseguiu guardar a chave local com segurança. Use a senha.");
+    return conferida.key;
+  }
+  async function criptografarDescritor(descritor){
+    var key = await obterChave(true);
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var texto = JSON.stringify(descritor.map(function(n){ return Math.round(n * 1000000) / 1000000; }));
+    var cipher = await crypto.subtle.encrypt({ name:"AES-GCM", iv:iv }, key, new TextEncoder().encode(texto));
+    return { iv:Array.from(iv), cipher:Array.from(new Uint8Array(cipher)) };
+  }
+  async function descriptografarDescritor(rec){
+    var key = await obterChave(false);
+    if(!key || !rec) throw new Error("Cadastro facial local não encontrado.");
+    var plain = await crypto.subtle.decrypt({ name:"AES-GCM", iv:new Uint8Array(rec.iv) }, key, new Uint8Array(rec.cipher));
+    var desc = JSON.parse(new TextDecoder().decode(plain));
+    if(!Array.isArray(desc) || desc.length !== 128) throw new Error("Cadastro facial local inválido. Cadastre novamente com a senha.");
+    return desc;
+  }
+  async function registro(){ return dbGet("admin"); }
+  async function salvarRegistro(rec){ rec.atualizadoEm = new Date().toISOString(); await dbPut(rec); await atualizarUI(); return rec; }
+
+  async function atualizarUI(){
+    var rec = null;
+    try { rec = await registro(); } catch(e) {}
+    var status = el("faceSettingsStatus");
+    var btnToggle = el("faceToggleBtn");
+    if(rec) aplicarPermissoes(rec.permissoes);
+    if(status){
+      if(!rec) status.textContent = "Nenhum rosto cadastrado neste aparelho. O cadastro é opcional e a senha continua funcionando.";
+      else if(rec.bloqueadoAte && rec.bloqueadoAte > agora()) status.textContent = "Rosto cadastrado, mas temporariamente bloqueado por tentativas seguidas. Use a senha e tente o rosto depois das " + new Date(rec.bloqueadoAte).toLocaleTimeString("pt-BR", {hour:"2-digit",minute:"2-digit"}) + ".";
+      else status.textContent = rec.ativo ? "Rosto cadastrado e ativo somente neste aparelho. Nenhuma foto está guardada." : "Rosto cadastrado neste aparelho, mas o desbloqueio facial está desativado. A senha continua funcionando.";
+    }
+    if(btnToggle){
+      btnToggle.disabled = !rec;
+      btnToggle.textContent = rec && rec.ativo ? "Desativar rosto" : "Ativar rosto";
+    }
+    ["faceTestBtn","faceRemoveBtn","facePermSaveBtn"].forEach(function(id){ if(el(id)) el(id).disabled = !rec; });
+    document.querySelectorAll("[data-face-area]").forEach(function(box){
+      var area = box.getAttribute("data-face-area");
+      var btn = box.querySelector("button");
+      var txt = box.querySelector(".face-status");
+      var permitido = !!(rec && rec.ativo && Object.assign(permissoesPadrao(), rec.permissoes || {})[area]);
+      if(btn) btn.style.display = permitido ? "" : "none";
+      if(txt){
+        if(permitido) txt.textContent = "Opcional: abra com o rosto cadastrado neste aparelho ou continue usando a senha.";
+        else if(rec && rec.ativo) txt.textContent = "O rosto deste aparelho não está liberado para esta área. Use a senha ou altere as permissões em Logins.";
+        else if(rec) txt.textContent = "O desbloqueio facial está desativado neste aparelho. Use a senha.";
+        else txt.textContent = "Opcional: entre com a senha e cadastre seu rosto em Logins para abrir esta área pelo rosto neste aparelho.";
+      }
+    });
+    return rec;
+  }
+
+  async function confirmarSenhaAdmin(){
+    var campo = el("faceAdminSenha");
+    var senha = campo ? campo.value : "";
+    if(!senha){ alert("Digite sua senha de administrador para confirmar esta alteração."); if(campo) campo.focus(); return false; }
+    var h;
+    try { h = await getAdminHash(); }
+    catch(e) { alert("Não consegui conferir a senha agora. Confira a internet e tente novamente."); return false; }
+    if(!h){ alert("Crie primeiro sua senha de administrador na aba LOGINS."); return false; }
+    var hash = await sha256("admin|" + senha);
+    if(hash !== h){ alert("Senha errada. Nada foi alterado."); return false; }
+    campo.value = "";
+    return true;
+  }
+
+  function carregarBiblioteca(){
+    if(window.faceapi && faceapi.nets && faceapi.nets.tinyFaceDetector && faceapi.nets.tinyFaceDetector.isLoaded) return Promise.resolve();
+    if(libPromise) return libPromise;
+    libPromise = new Promise(function(resolve, reject){
+      function carregarModelos(){
+        var i = 0;
+        function tentar(){
+          if(i >= MODEL_BASES.length){ reject(new Error("Não consegui carregar o reconhecimento facial. Confira a internet na primeira vez ou use a senha.")); return; }
+          var base = MODEL_BASES[i++];
+          Promise.all([
+            faceapi.nets.tinyFaceDetector.loadFromUri(base),
+            faceapi.nets.faceLandmark68Net.loadFromUri(base),
+            faceapi.nets.faceRecognitionNet.loadFromUri(base)
+          ]).then(resolve).catch(tentar);
+        }
+        tentar();
+      }
+      if(window.faceapi){ carregarModelos(); return; }
+      var s = document.createElement("script");
+      s.src = FACE_LIB;
+      s.async = true;
+      s.onload = carregarModelos;
+      s.onerror = function(){ reject(new Error("Não consegui carregar o reconhecimento facial. Confira a internet na primeira vez ou use a senha.")); };
+      document.head.appendChild(s);
+    }).catch(function(e){ libPromise = null; throw e; });
+    return libPromise;
+  }
+
+  function distancia(a, b){
+    var soma = 0;
+    for(var i=0;i<a.length;i++){ var d = a[i] - b[i]; soma += d*d; }
+    return Math.sqrt(soma);
+  }
+  function pontoMedio(pontos){
+    var x=0,y=0; pontos.forEach(function(p){ x+=p.x; y+=p.y; });
+    return { x:x/pontos.length, y:y/pontos.length };
+  }
+  function distPontos(a,b){ var dx=a.x-b.x, dy=a.y-b.y; return Math.sqrt(dx*dx+dy*dy); }
+  function aberturaOlho(p){
+    if(!p || p.length < 6) return 0.3;
+    return (distPontos(p[1],p[5]) + distPontos(p[2],p[4])) / (2 * Math.max(1, distPontos(p[0],p[3])));
+  }
+  function medidas(det){
+    var lm = det.landmarks;
+    var olhoE = lm.getLeftEye(), olhoD = lm.getRightEye(), nariz = lm.getNose();
+    var centroE = pontoMedio(olhoE), centroD = pontoMedio(olhoD);
+    var meio = { x:(centroE.x+centroD.x)/2, y:(centroE.y+centroD.y)/2 };
+    var larguraOlhos = Math.max(1, distPontos(centroE, centroD));
+    var pontaNariz = nariz[Math.min(3, nariz.length-1)] || meio;
+    return {
+      ear:(aberturaOlho(olhoE)+aberturaOlho(olhoD))/2,
+      narizRelativo:(pontaNariz.x-meio.x)/larguraOlhos
+    };
+  }
+  async function detectar(video){
+    var dets = await faceapi.detectAllFaces(video, new faceapi.TinyFaceDetectorOptions({ inputSize:320, scoreThreshold:0.5 }))
+      .withFaceLandmarks().withFaceDescriptors();
+    return dets || [];
+  }
+  function qualidade(det, video){
+    if(!det || !det.descriptor || !det.detection) return false;
+    var box = det.detection.box;
+    return det.detection.score >= 0.62 && box.width >= video.videoWidth * 0.16 && box.height >= video.videoHeight * 0.16;
+  }
+  function setStatus(txt){ var s=el("faceStatus"); if(s) s.textContent = txt; }
+  function pararCamera(){
+    estado.token++;
+    if(estado.stream){ estado.stream.getTracks().forEach(function(t){ try{t.stop();}catch(e){} }); estado.stream = null; }
+    var v = el("faceVideo"); if(v) v.srcObject = null;
+  }
+  function fecharModal(resultado){
+    pararCamera();
+    el("faceModal").classList.remove("on");
+    var resolver = estado.resolver;
+    estado.resolver = null; estado.area = null; estado.modo = null; estado.usarMovimento = false;
+    if(resolver) resolver(resultado);
+  }
+  async function abrirCamera(titulo, subtitulo){
+    if(!window.isSecureContext) throw new Error("A câmera facial só funciona no endereço seguro da Central. Use a senha.");
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("Este navegador não liberou a câmera. Use a senha.");
+    el("faceTitulo").textContent = titulo;
+    el("faceSub").textContent = subtitulo;
+    el("faceMovimentoBtn").style.display = "none";
+    el("faceModal").classList.add("on");
+    setStatus("Carregando o reconhecimento facial...");
+    await carregarBiblioteca();
+    setStatus("Pedindo permissão da câmera frontal...");
+    try {
+      estado.stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:"user", width:{ideal:1280}, height:{ideal:720} }, audio:false });
+    } catch(e) {
+      if(e && (e.name === "NotAllowedError" || e.name === "SecurityError")) throw new Error("Permissão da câmera negada. Libere a câmera nas permissões do navegador ou use a senha.");
+      if(e && e.name === "NotFoundError") throw new Error("Nenhuma câmera frontal foi encontrada neste aparelho. Use a senha.");
+      throw new Error("Não consegui abrir a câmera frontal. Use a senha.");
+    }
+    var video = el("faceVideo");
+    video.srcObject = estado.stream;
+    await video.play();
+    return video;
+  }
+  function esperar(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+  async function capturarCadastro(){
+    var video = await abrirCamera("Cadastrar meu rosto", "Olhe para a câmera frontal, com boa luz e somente o seu rosto na tela. Serão conferidas cinco leituras, sem salvar foto.");
+    var token = estado.token;
+    var amostras = [];
+    var ultimo = 0;
+    var limite = agora() + 35000;
+    setStatus("Centralize o rosto dentro da marca oval.");
+    while(agora() < limite && token === estado.token){
+      var dets = await detectar(video);
+      if(token !== estado.token) return null;
+      if(dets.length === 0) setStatus("Nenhum rosto encontrado. Aproxime-se e melhore a luz.");
+      else if(dets.length > 1) setStatus("Há mais de um rosto na câmera. Deixe somente o seu rosto visível.");
+      else if(!qualidade(dets[0], video)) setStatus("Aproxime o rosto e mantenha a câmera firme.");
+      else if(agora() - ultimo >= 500){
+        var desc = Array.from(dets[0].descriptor);
+        if(amostras.length && distancia(desc, amostras[0]) > 0.55) setStatus("A leitura mudou demais. Mantenha somente o seu rosto na câmera.");
+        else {
+          amostras.push(desc); ultimo = agora();
+          setStatus("Leitura " + amostras.length + " de 5 conferida. Continue olhando para a câmera.");
+          if(amostras.length >= 5) break;
+        }
+      }
+      await esperar(220);
+    }
+    if(amostras.length < 5) throw new Error("Não consegui concluir o cadastro do rosto. Tente novamente com boa luz ou continue usando a senha.");
+    var media = new Array(128).fill(0);
+    amostras.forEach(function(desc){ desc.forEach(function(n,i){ media[i] += n / amostras.length; }); });
+    var norma = Math.sqrt(media.reduce(function(a,n){ return a+n*n; },0)) || 1;
+    return media.map(function(n){ return n/norma; });
+  }
+
+  async function conferirRosto(rec){
+    var esperado = await descriptografarDescritor(rec);
+    var video = await abrirCamera("Abrir com meu rosto", "Olhe para a câmera frontal. Depois que o rosto for reconhecido, pisque uma vez para confirmar que é você ao vivo.");
+    var token = estado.token;
+    var limite = agora() + 30000;
+    var fase = "reconhecer";
+    var abertos = 0, reabertos = 0, baseNariz = null;
+    var movimentoMostradoEm = agora() + 12000;
+    setStatus("Centralize o rosto dentro da marca oval.");
+    while(agora() < limite && token === estado.token){
+      if(fase !== "movimento" && agora() > movimentoMostradoEm) el("faceMovimentoBtn").style.display = "";
+      if(estado.usarMovimento && fase !== "movimento"){ fase = "movimento"; baseNariz = null; setStatus("Vire levemente o rosto para um lado, sem sair da marca oval."); }
+      var dets = await detectar(video);
+      if(token !== estado.token) return false;
+      if(dets.length === 0){ setStatus("Nenhum rosto encontrado. Aproxime-se e melhore a luz."); abertos = 0; }
+      else if(dets.length > 1){ setStatus("Há mais de um rosto na câmera. Deixe somente o seu rosto visível."); }
+      else if(!qualidade(dets[0], video)){ setStatus("Aproxime o rosto e mantenha a câmera firme."); }
+      else {
+        var det = dets[0];
+        var dist = distancia(Array.from(det.descriptor), esperado);
+        var m = medidas(det);
+        if(fase === "reconhecer"){
+          if(dist <= 0.50 && m.ear >= 0.23){
+            abertos++;
+            setStatus(abertos >= 2 ? "Rosto reconhecido. Agora pisque uma vez." : "Conferindo o rosto...");
+            if(abertos >= 2) fase = "piscar";
+          } else { abertos = 0; setStatus(dist <= 0.56 ? "Mantenha os olhos abertos e olhe para a câmera." : "Este rosto não confere com o cadastro deste aparelho."); }
+        } else if(fase === "piscar"){
+          if(dist <= 0.58 && m.ear <= 0.19){ fase = "reabrir"; reabertos = 0; setStatus("Piscada conferida. Abra os olhos e olhe para a câmera."); }
+          else setStatus("Pisque uma vez, sem sair da marca oval.");
+        } else if(fase === "reabrir"){
+          if(dist <= 0.50 && m.ear >= 0.23){ reabertos++; if(reabertos >= 2) return true; }
+          else reabertos = 0;
+        } else if(fase === "movimento"){
+          if(dist > 0.54) setStatus("Este rosto não confere com o cadastro deste aparelho.");
+          else if(baseNariz === null){ baseNariz = m.narizRelativo; setStatus("Agora vire levemente o rosto para um lado."); }
+          else if(Math.abs(m.narizRelativo - baseNariz) >= 0.16) return true;
+          else setStatus("Vire um pouco mais o rosto para o lado, sem sair da marca oval.");
+        }
+      }
+      await esperar(220);
+    }
+    return false;
+  }
+
+  async function registrarFalha(rec){
+    rec.falhas = (rec.falhas || 0) + 1;
+    if(rec.falhas >= 5){ rec.bloqueadoAte = agora() + 15*60*1000; rec.falhas = 0; }
+    await salvarRegistro(rec);
+  }
+  async function registrarSucesso(rec){
+    if(rec.falhas || rec.bloqueadoAte){ rec.falhas = 0; rec.bloqueadoAte = 0; await salvarRegistro(rec); }
+  }
+  function abrirArea(area){
+    var cfg = AREAS[area];
+    if(!cfg || !cfg.gate) return;
+    if(el(cfg.gate)) el(cfg.gate).style.display = "none";
+    if(el(cfg.content)) el(cfg.content).style.display = "";
+    if(cfg.abrir) cfg.abrir();
+  }
+
+  window.faceAbrir = async function(area){
+    var rec = await atualizarUI();
+    if(!rec || !rec.ativo){ alert("Cadastre e ative seu rosto em Logins, depois de entrar com a senha."); return false; }
+    if(area !== "teste" && !Object.assign(permissoesPadrao(), rec.permissoes || {})[area]){ alert("O rosto não está liberado para esta área. Use a senha ou altere as permissões em Logins."); return false; }
+    if(rec.bloqueadoAte && rec.bloqueadoAte > agora()){ alert("O desbloqueio facial está temporariamente bloqueado por tentativas seguidas. Use a senha."); return false; }
+    estado.area = area; estado.modo = "abrir"; estado.usarMovimento = false; estado.cancelado = false;
+    try {
+      var ok = await conferirRosto(rec);
+      if(!ok && estado.cancelado){ fecharModal(false); return false; }
+      if(!ok){
+        await registrarFalha(rec);
+        fecharModal(false);
+        alert("Não consegui confirmar o rosto. Use a senha ou tente novamente com boa luz.");
+        return false;
+      }
+      await registrarSucesso(rec);
+      fecharModal(true);
+      if(area === "teste"){ alert("Teste concluído: o rosto foi reconhecido neste aparelho."); return true; }
+      ADMIN_OK = true; sessionStorage.setItem("mk-admin", "1");
+      abrirArea(area);
+      return true;
+    } catch(e) {
+      fecharModal(false);
+      alert(e && e.message ? e.message : "Não consegui usar o reconhecimento facial. Use a senha.");
+      return false;
+    }
+  };
+
+  window.faceTentarTrava = async function(){
+    var rec = await atualizarUI();
+    if(!rec || !rec.ativo || !Object.assign(permissoesPadrao(), rec.permissoes || {}).trava) return false;
+    if(rec.bloqueadoAte && rec.bloqueadoAte > agora()) return false;
+    estado.area = "trava"; estado.modo = "abrir"; estado.usarMovimento = false; estado.cancelado = false;
+    try {
+      var ok = await conferirRosto(rec);
+      if(!ok){ await registrarFalha(rec); fecharModal(false); return false; }
+      await registrarSucesso(rec);
+      fecharModal(true);
+      ADMIN_OK = true; sessionStorage.setItem("mk-admin", "1");
+      return true;
+    } catch(e) { fecharModal(false); return false; }
+  };
+
+  window.faceCadastrar = async function(){
+    var perms = permissoesSelecionadas();
+    if(!Object.keys(perms).some(function(k){ return perms[k]; })){ alert("Marque pelo menos uma área permitida para o rosto."); return; }
+    if(!el("faceConsentimento").checked){ alert("Confirme que entendeu: o modelo do rosto fica criptografado somente neste aparelho e nenhuma foto é salva."); return; }
+    if(!(await confirmarSenhaAdmin())) return;
+    estado.modo = "cadastro"; estado.area = null; estado.cancelado = false;
+    try {
+      var descritor = await capturarCadastro();
+      if(!descritor){ fecharModal(false); return; }
+      var segredo = await criptografarDescritor(descritor);
+      var antigo = await registro();
+      await salvarRegistro({
+        id:"admin", ativo:true, permissoes:perms, iv:segredo.iv, cipher:segredo.cipher,
+        falhas:0, bloqueadoAte:0, criadoEm:(antigo && antigo.criadoEm) || new Date().toISOString()
+      });
+      fecharModal(true);
+      alert("Rosto cadastrado somente neste aparelho. A senha continua funcionando como alternativa.");
+    } catch(e) {
+      fecharModal(false);
+      alert(e && e.message ? e.message : "Não consegui cadastrar o rosto. A senha continua funcionando.");
+    }
+  };
+
+  window.faceSalvarPermissoes = async function(){
+    var rec = await registro();
+    if(!rec) return;
+    var perms = permissoesSelecionadas();
+    if(!Object.keys(perms).some(function(k){ return perms[k]; })){ alert("Marque pelo menos uma área permitida ou desative o rosto."); return; }
+    if(!(await confirmarSenhaAdmin())) return;
+    rec.permissoes = perms;
+    await salvarRegistro(rec);
+    alert("Permissões do rosto atualizadas neste aparelho.");
+  };
+
+  window.faceAlternar = async function(){
+    var rec = await registro();
+    if(!rec) return;
+    if(!(await confirmarSenhaAdmin())) return;
+    rec.ativo = !rec.ativo;
+    await salvarRegistro(rec);
+    alert(rec.ativo ? "Desbloqueio facial ativado neste aparelho." : "Desbloqueio facial desativado. A senha continua funcionando.");
+  };
+
+  window.faceRemover = async function(){
+    var rec = await registro();
+    if(!rec) return;
+    if(!(await confirmarSenhaAdmin())) return;
+    if(!confirm("Remover o cadastro facial deste aparelho? A senha de administrador continuará funcionando.")) return;
+    await dbDelete("admin");
+    await dbDelete("chave");
+    await atualizarUI();
+    alert("Cadastro facial removido deste aparelho.");
+  };
+
+  el("faceCancelarBtn").addEventListener("click", function(){ estado.cancelado = true; fecharModal(false); });
+  el("faceMovimentoBtn").addEventListener("click", function(){ estado.usarMovimento = true; el("faceMovimentoBtn").style.display = "none"; });
+  el("faceSenhaBtn").addEventListener("click", function(){
+    var area = estado.area; estado.cancelado = true;
+    fecharModal(false);
+    var cfg = AREAS[area];
+    if(cfg && cfg.senha && el(cfg.senha)) el(cfg.senha).focus();
+  });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape" && el("faceModal").classList.contains("on")){ estado.cancelado = true; fecharModal(false); } });
+  document.querySelectorAll(".tab").forEach(function(t){ t.addEventListener("click", function(){ setTimeout(atualizarUI, 50); }); });
+  if(window.MutationObserver && el("adminBody")){
+    new MutationObserver(function(){ atualizarUI(); }).observe(el("adminBody"), { attributes:true, attributeFilter:["style"] });
+  }
+  atualizarUI();
+})();
+</script>
+
 <!-- Tutorial em vídeo v17: botão discreto no topo, narração formal -->
 <style>
 #mkTutorialModal{position:fixed;inset:0;z-index:20000;display:none;place-items:center;background:rgba(2,6,23,.9);padding:16px;backdrop-filter:blur(8px)}
@@ -1871,8 +2387,11 @@ async function excluirDocumento(id){
     <video id="mkTutorialVideo" controls playsinline preload="metadata" src="tutorial-central.mp4"></video>
     <ol class="mk-tutorial-steps">
       <li>Na aba Uso, acompanhe acessos, aparelhos e armazenamento dos vídeos.</li>
-      <li>Em Sistemas, abra cada aplicativo e use Travar ou Destravar, confirmando com a senha de administrador.</li>
+      <li>Em Sistemas, abra cada aplicativo e use Travar ou Destravar, confirmando com a senha de administrador ou, se estiver cadastrado e permitido neste aparelho, com o rosto.</li>
       <li>Em Logins, cadastre a pessoa, escolha sistemas e abas permitidas e marque administrador somente quando necessário.</li>
+      <li>Reconhecimento facial opcional: entre primeiro com a senha, abra Logins, escolha as áreas permitidas, confirme o entendimento e a senha, toque em Cadastrar meu rosto e permita a câmera frontal. Nenhuma foto é salva ou enviada; o modelo do rosto fica criptografado somente neste aparelho.</li>
+      <li>Para abrir pelo rosto, toque em Abrir com meu rosto, centralize o rosto e pisque quando solicitado. Se a câmera for negada, o rosto não conferir ou você preferir, use a senha normalmente.</li>
+      <li>Para desativar, alterar permissões ou remover o rosto deste aparelho, volte a Logins e confirme com a senha de administrador.</li>
       <li>Aprove ou recuse solicitações de troca de senha e gerencie os logins criados.</li>
       <li>Em Aluguéis, confira vencimentos, confirme pagamentos e encerre acessos quando necessário.</li>
       <li>Em Backup, baixe a cópia geral antes de restaurar ou apagar registros antigos.</li>
