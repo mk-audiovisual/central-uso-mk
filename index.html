@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v24 — Painel Futurista</title>
+<title>Central MK v25 — Painel Futurista</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -190,7 +190,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <h1>CENTRAL MK</h1>
     <p>Controle geral de todos os sistemas — uso, links e acessos em tempo real</p>
   </div>
-  <div class="header-actions"><span class="selo-v">v24</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v25</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -302,7 +302,7 @@ try{obs=new MutationObserver(function(){tentar()});
       <div class="sub" id="adminHint">Carregando...</div>
       <input type="password" id="adminSenha" placeholder="Senha de administrador">
       <button onclick="adminEntrar()">Entrar</button>
-      <div data-face-area="logins"><button type="button" class="face-btn" style="display:none" onclick="faceAbrir('logins')">Abrir com meu rosto</button><div class="face-status"></div></div>
+      <div data-face-area="logins"><button type="button" class="face-btn" style="display:none" onclick="faceAbrir('logins')">Entrar com o rosto</button><div class="face-status"></div></div>
     </div>
     <div id="adminBody" style="display:none">
       <div class="card" id="faceSettingsCard">
@@ -399,7 +399,7 @@ try{obs=new MutationObserver(function(){tentar()});
       <h2>ÁREA DO ADMINISTRADOR</h2>
       <div class="sub">Os aluguéis só abrem com a sua senha de administrador. Se ainda não criou, crie primeiro na aba LOGINS.</div>
       <input type="password" id="algSenha" placeholder="Senha de administrador" style="width:100%;padding:10px;border-radius:8px;border:1px solid #333;background:#0a0f1e;color:#fff">
-      <div style="margin-top:10px"><button onclick="algEntrar()">Entrar nos aluguéis</button> <span data-face-area="alugueis"><button type="button" class="face-btn" style="display:none" onclick="faceAbrir('alugueis')">Abrir com meu rosto</button><span class="face-status" style="display:block"></span></span></div>
+      <div style="margin-top:10px"><button onclick="algEntrar()">Entrar nos aluguéis</button> <span data-face-area="alugueis"><button type="button" class="face-btn" style="display:none" onclick="faceAbrir('alugueis')">Entrar com o rosto</button><span class="face-status" style="display:block"></span></span></div>
     </div>
     <div id="algContent" style="display:none">
       <div class="card">
@@ -416,7 +416,7 @@ try{obs=new MutationObserver(function(){tentar()});
       <h2>ÁREA DO ADMINISTRADOR</h2>
       <div class="sub">O backup só abre com a sua senha de administrador. Se ainda não criou, crie primeiro na aba LOGINS.</div>
       <input type="password" id="bkSenha" placeholder="Senha de administrador" style="width:100%;padding:10px;border-radius:8px;border:1px solid #333;background:#0a0f1e;color:#fff">
-      <div style="margin-top:10px"><button onclick="bkEntrar()">Entrar no backup</button> <span data-face-area="backup"><button type="button" class="face-btn" style="display:none" onclick="faceAbrir('backup')">Abrir com meu rosto</button><span class="face-status" style="display:block"></span></span></div>
+      <div style="margin-top:10px"><button onclick="bkEntrar()">Entrar no backup</button> <span data-face-area="backup"><button type="button" class="face-btn" style="display:none" onclick="faceAbrir('backup')">Entrar com o rosto</button><span class="face-status" style="display:block"></span></span></div>
     </div>
     <div id="bkContent" style="display:none">
     <div class="card">
@@ -449,7 +449,7 @@ try{obs=new MutationObserver(function(){tentar()});
       <h2>ÁREA DO ADMINISTRADOR</h2>
       <div class="sub">Os erros dos sistemas só abrem com a sua senha de administrador. Se ainda não criou, crie primeiro na aba LOGINS.</div>
       <input type="password" id="errSenha" placeholder="Senha de administrador" style="width:100%;padding:10px;border-radius:8px;border:1px solid #333;background:#0a0f1e;color:#fff">
-      <div style="margin-top:10px"><button onclick="errEntrar()">Entrar nos erros</button> <span data-face-area="erros"><button type="button" class="face-btn" style="display:none" onclick="faceAbrir('erros')">Abrir com meu rosto</button><span class="face-status" style="display:block"></span></span></div>
+      <div style="margin-top:10px"><button onclick="errEntrar()">Entrar nos erros</button> <span data-face-area="erros"><button type="button" class="face-btn" style="display:none" onclick="faceAbrir('erros')">Entrar com o rosto</button><span class="face-status" style="display:block"></span></span></div>
     </div>
     <div id="errContent" style="display:none">
       <div class="card">
@@ -471,7 +471,7 @@ try{obs=new MutationObserver(function(){tentar()});
       <h2>ÁREA DO ADMINISTRADOR</h2>
       <div class="sub">Os dispositivos só abrem com a sua senha de administrador. Se ainda não criou, crie primeiro na aba LOGINS.</div>
       <input type="password" id="dispSenha" placeholder="Senha de administrador" style="width:100%;padding:10px;border-radius:8px;border:1px solid #333;background:#0a0f1e;color:#fff">
-      <div style="margin-top:10px"><button onclick="dispEntrar()">Entrar nos dispositivos</button> <span data-face-area="dispositivos"><button type="button" class="face-btn" style="display:none" onclick="faceAbrir('dispositivos')">Abrir com meu rosto</button><span class="face-status" style="display:block"></span></span></div>
+      <div style="margin-top:10px"><button onclick="dispEntrar()">Entrar nos dispositivos</button> <span data-face-area="dispositivos"><button type="button" class="face-btn" style="display:none" onclick="faceAbrir('dispositivos')">Entrar com o rosto</button><span class="face-status" style="display:block"></span></span></div>
     </div>
     <div id="dispContent" style="display:none">
       <div class="card">
@@ -495,7 +495,7 @@ try{obs=new MutationObserver(function(){tentar()});
       <h2>ÁREA DO ADMINISTRADOR</h2>
       <div class="sub">Os seus documentos importantes só abrem com a sua senha de administrador. Se ainda não criou, crie primeiro na aba LOGINS.</div>
       <input type="password" id="docSenha" placeholder="Senha de administrador" style="width:100%;padding:10px;border-radius:8px;border:1px solid #333;background:#0a0f1e;color:#fff">
-      <div style="margin-top:10px"><button onclick="docEntrar()">Entrar nos meus documentos</button> <span data-face-area="documentos"><button type="button" class="face-btn" style="display:none" onclick="faceAbrir('documentos')">Abrir com meu rosto</button><span class="face-status" style="display:block"></span></span></div>
+      <div style="margin-top:10px"><button onclick="docEntrar()">Entrar nos meus documentos</button> <span data-face-area="documentos"><button type="button" class="face-btn" style="display:none" onclick="faceAbrir('documentos')">Entrar com o rosto</button><span class="face-status" style="display:block"></span></span></div>
     </div>
     <div id="docContent" style="display:none">
       <div class="card">
@@ -2263,7 +2263,7 @@ async function excluirDocumento(id){
 
   async function conferirRosto(rec){
     var esperado = await descriptografarDescritor(rec);
-    var video = await abrirCamera("Abrir com meu rosto", "Olhe para a câmera frontal. Depois que o rosto for reconhecido, pisque uma vez para confirmar que é você ao vivo.");
+    var video = await abrirCamera("Entrar com o rosto", "Olhe para a câmera frontal. Depois que o rosto for reconhecido, pisque uma vez para confirmar que é você ao vivo.");
     var token = estado.token;
     var limite = agora() + 30000;
     var fase = "reconhecer";
@@ -2457,7 +2457,7 @@ async function excluirDocumento(id){
       <li>Em Sistemas, abra cada aplicativo e use Travar ou Destravar, confirmando com a senha de administrador ou, se estiver cadastrado e permitido neste aparelho, com o rosto.</li>
       <li>Em Logins, cadastre a pessoa, escolha sistemas e abas permitidas e marque administrador somente quando necessário.</li>
       <li>Reconhecimento facial opcional: entre primeiro com a senha, abra Logins, escolha as áreas permitidas, confirme o entendimento e a senha, toque em Cadastrar meu rosto e permita a câmera frontal. Nenhuma foto é salva ou enviada; o modelo do rosto fica criptografado somente neste aparelho.</li>
-      <li>Para abrir pelo rosto, toque em Abrir com meu rosto, centralize o rosto e pisque quando solicitado. Se a câmera for negada, o rosto não conferir ou você preferir, use a senha normalmente.</li>
+      <li>Para abrir pelo rosto, toque em Entrar com o rosto, centralize o rosto e pisque quando solicitado. Se a câmera for negada, o rosto não conferir ou você preferir, use a senha normalmente.</li>
       <li>Para desativar, alterar permissões ou remover o rosto deste aparelho, volte a Logins e confirme com a senha de administrador.</li>
       <li>Aprove ou recuse solicitações de troca de senha e gerencie os logins criados.</li>
       <li>Em Aluguéis, confira vencimentos, confirme pagamentos e encerre acessos quando necessário.</li>
