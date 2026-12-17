@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v25 — Painel Futurista</title>
+<title>Central MK v26 — Painel Futurista</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -190,7 +190,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <h1>CENTRAL MK</h1>
     <p>Controle geral de todos os sistemas — uso, links e acessos em tempo real</p>
   </div>
-  <div class="header-actions"><span class="selo-v">v25</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v26</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -2184,7 +2184,7 @@ async function excluirDocumento(id){
     };
   }
   async function detectar(video){
-    var dets = await faceapi.detectAllFaces(video, new faceapi.TinyFaceDetectorOptions({ inputSize:320, scoreThreshold:0.5 }))
+    var dets = await faceapi.detectAllFaces(video, new faceapi.TinyFaceDetectorOptions({ inputSize:320, scoreThreshold:0.4 }))
       .withFaceLandmarks().withFaceDescriptors();
     return dets || [];
   }
@@ -2245,7 +2245,7 @@ async function excluirDocumento(id){
       else if(!qualidade(dets[0], video)) setStatus("Aproxime o rosto e mantenha a câmera firme.");
       else if(agora() - ultimo >= 500){
         var desc = Array.from(dets[0].descriptor);
-        if(amostras.length && distancia(desc, amostras[0]) > 0.55) setStatus("A leitura mudou demais. Mantenha somente o seu rosto na câmera.");
+        if(amostras.length && distancia(desc, amostras[0]) > 0.65) setStatus("A leitura mudou demais. Mantenha somente o seu rosto na câmera.");
         else {
           amostras.push(desc); ultimo = agora();
           setStatus("Leitura " + amostras.length + " de 5 conferida. Continue olhando para a câmera.");
@@ -2430,7 +2430,7 @@ async function excluirDocumento(id){
   document.addEventListener("keydown", function(e){ if(e.key === "Escape" && el("faceModal").classList.contains("on")){ estado.cancelado = true; fecharModal(false); } });
   document.querySelectorAll(".tab").forEach(function(t){ t.addEventListener("click", function(){ setTimeout(atualizarUI, 50); }); });
   if(window.MutationObserver && el("adminBody")){
-    new MutationObserver(function(){ atualizarUI(); }).observe(el("adminBody"), { attributes:true, attributeFilter:["style"] });
+    var _ultDisp=null; new MutationObserver(function(){ var d=el("adminBody").style.display; if(d===_ultDisp)return; _ultDisp=d; atualizarUI(); }).observe(el("adminBody"), { attributes:true, attributeFilter:["style"] });
   }
   atualizarUI();
 })();
