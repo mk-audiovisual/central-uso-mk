@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v22 — Painel Futurista</title>
+<title>Central MK v23 — Painel Futurista</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -190,7 +190,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <h1>CENTRAL MK</h1>
     <p>Controle geral de todos os sistemas — uso, links e acessos em tempo real</p>
   </div>
-  <div class="header-actions"><span class="selo-v">v22</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v23</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -602,7 +602,7 @@ function ago(iso){
 }
 function loadStats(){
   document.getElementById("status").textContent = "Atualizando...";
-  fetch(SUPABASE_URL + "/rest/v1/uso_mk?select=app,event,device,created_at&order=created_at.desc&limit=500", { headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY } })
+  return fetch(SUPABASE_URL + "/rest/v1/uso_mk?select=app,event,device,created_at&order=created_at.desc&limit=500", { headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY } })
     .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); })
     .then(function(rows){
       ROWS = rows || [];
@@ -741,7 +741,7 @@ async function toggleTrava(codigo, travar){
   loadSistemas();
 }
 function loadSistemas(){
-  fetch(SUPABASE_URL + "/rest/v1/sistemas?select=codigo,nome,link,travado&order=nome", { headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY } })
+  return fetch(SUPABASE_URL + "/rest/v1/sistemas?select=codigo,nome,link,travado&order=nome", { headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY } })
     .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); })
     .then(function(rows){ renderSistemas(rows && rows.length ? rows : SISTEMAS_FIXOS); })
     .catch(function(){ renderSistemas(SISTEMAS_FIXOS); });
@@ -1428,9 +1428,9 @@ var lgSisBoxEl = document.getElementById("lgSisBox");
 if(lgSisBoxEl) lgSisBoxEl.addEventListener("change", toggleAbasBox);
 loadStats();
 atualizarContadorErros();
-setInterval(loadStats, 60000);
+/* tempo real v23: polling unico de 4s no fim da pagina (substitui os 60s) */
 setTimeout(checkPendingPopup, 3000);
-setInterval(checkPendingPopup, 60000);
+/* idem: solicitacoes pendentes entram no mesmo polling de 4s */
 if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(function(){}); }
 (function initMap(){
   if(typeof L === "undefined"){ var m = document.getElementById("map"); if(m) m.innerHTML = '<p class="empty">Mapa indisponível sem internet.</p>'; return; }
@@ -2477,6 +2477,86 @@ async function excluirDocumento(id){
   btn.addEventListener("click",abrir);close.addEventListener("click",fechar);
   modal.addEventListener("click",function(e){if(e.target===modal)fechar();});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&modal.classList.contains("on"))fechar();});
+})();
+</script>
+
+<script>/* ===== TEMPO REAL v23: aba visivel atualiza sozinha a cada 4s =====
+   Substitui os intervalos de 60s. So roda com a tela visivel; foco,
+   visibility, pageshow e online conferem na hora. Formularios nao sao
+   sobrescritos: cada carregador so redesenha a sua lista/tabela, a busca
+   digitada e preservada e Meus Documentos mescla sem apagar pendente. */
+(function(){
+"use strict";
+var ocupado=false, agendado=null, ultimoArm=0;
+function $(id){return document.getElementById(id)}
+function hora(){return new Date().toLocaleTimeString("pt-BR")}
+function ind(txt){
+  var el=$("mkSyncStatus");
+  if(!el){
+    el=document.createElement("span");el.id="mkSyncStatus";el.setAttribute("aria-live","polite");
+    var live=document.querySelector(".live");
+    if(live)live.appendChild(el);else document.body.appendChild(el);
+  }
+  el.textContent=" · "+txt;
+}
+function abaVisivel(){
+  var abas=["uso","sistemas","logins","alugueis","backup","acessos","exclusoes","erros","dispositivos","documentos"];
+  for(var i=0;i<abas.length;i++){
+    var el=$("view"+abas[i].charAt(0).toUpperCase()+abas[i].slice(1));
+    if(el&&el.style.display!=="none")return abas[i];
+  }
+  return "uso";
+}
+function conteudoAberto(id){var el=$(id);return !!(el&&el.style.display!=="none")}
+async function syncDocumentos(){
+  if(typeof DOCS==="undefined"||DOCS===null){await loadDocumentos();return}
+  var servidor=await docBaixarServidor();
+  var antes=JSON.stringify({docs:DOCS,excluidos:DOCS_EXCLUIDOS});
+  var mesclado=docMesclar(servidor,{docs:DOCS,excluidos:DOCS_EXCLUIDOS});
+  DOCS=mesclado.docs;DOCS_EXCLUIDOS=mesclado.excluidos;
+  if(DOCS_PENDENTE){await docSubirServidor();DOCS_PENDENTE=false}
+  docLocalGravar();
+  if(JSON.stringify({docs:DOCS,excluidos:DOCS_EXCLUIDOS})!==antes)renderDocumentos();
+  var st=$("docStatus");
+  if(st)st.textContent="Sincronizado "+hora()+(DOCS_PENDENTE?" · pendente neste aparelho":"");
+}
+async function ciclo(){
+  if(ocupado||document.visibilityState==="hidden")return;
+  if(navigator.onLine===false){ind("sem internet — tentando de novo");return}
+  ocupado=true;
+  try{
+    var tarefas=[atualizarContadorErros(),checkPendingPopup()];
+    var aba=abaVisivel();
+    if(aba==="uso"){
+      tarefas.push(loadStats());
+      if(Date.now()-ultimoArm>60000){ultimoArm=Date.now();tarefas.push(loadArmazenamento())}
+    }
+    else if(aba==="sistemas")tarefas.push(loadSistemas());
+    else if(aba==="exclusoes")tarefas.push(loadExclusoes());
+    else if(aba==="logins"&&ADMIN_OK){montarSistemasCheckboxes();tarefas.push(loadLoginsList())}
+    else if(aba==="alugueis"&&ADMIN_OK&&conteudoAberto("algContent"))tarefas.push(loadAlugueis());
+    else if(aba==="backup"&&ADMIN_OK&&conteudoAberto("bkContent"))tarefas.push(loadBackupCounts());
+    else if(aba==="dispositivos"&&ADMIN_OK&&conteudoAberto("dispContent"))tarefas.push(loadDispositivos());
+    else if(aba==="documentos"&&ADMIN_OK&&conteudoAberto("docContent"))tarefas.push(syncDocumentos());
+    else if(aba==="erros"&&ADMIN_OK&&conteudoAberto("errContent")){
+      var detalheAberto=document.querySelector(".erro-detalhe[style*='block']");
+      if(!detalheAberto)tarefas.push(loadErros());
+    }
+    await Promise.allSettled(tarefas);
+    ind("sincronizado "+hora());
+  }catch(e){
+    ind("sem internet — tentando de novo");
+  }
+  ocupado=false;
+}
+function agora(){if(agendado)clearTimeout(agendado);agendado=setTimeout(ciclo,250)}
+setInterval(ciclo,4000);
+setTimeout(ciclo,1500);
+window.addEventListener("focus",agora);
+window.addEventListener("pageshow",agora);
+window.addEventListener("online",agora);
+window.addEventListener("offline",function(){ind("sem internet — tentando de novo")});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")agora()});
 })();
 </script>
 </body>
