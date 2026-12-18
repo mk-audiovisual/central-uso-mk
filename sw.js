@@ -1,32 +1,74 @@
-/* Central MK — Service Worker v24 */
-var CACHE = "central-uso-v26";
+/* Central MK — Service Worker v27 */
+var CACHE = "central-uso-v27";
 var FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-180.png", "tutorial-central.mp4"];
 self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) {
-    return Promise.all(FILES.map(function (f) { return c.add(f).catch(function () { return null; }); }));
-  }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(
+    caches.open(CACHE)
+      .then(function (c) {
+        /* Um arquivo que falhar (ex.: durante a publicação) não pode
+           derrubar a instalação inteira do service worker. "reload"
+           fura o cache HTTP para não guardar versão velha na instalação. */
+        return Promise.all(FILES.map(function (f) { return c.add(new Request(f, { cache: "reload" })).catch(function () { return c.add(f).catch(function () { return null; }); }); }));
+      })
+      .then(function () { return self.skipWaiting(); })
+  );
 });
 self.addEventListener("activate", function (e) {
-  e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
-  }).then(function () { return self.clients.claim(); }));
+  e.waitUntil(
+    caches.keys()
+      .then(function (keys) {
+        /* Apaga só os caches antigos DA CENTRAL (prefixo dela), inclusive
+           o v26 envenenado. Antes apagava TODOS os caches da origem
+           mk-audiovisual.github.io, derrubando o offline dos outros
+           sistemas (Refeições, Contratos, 360 etc.). */
+        return Promise.all(keys.filter(function (k) { return k !== CACHE && k.indexOf("central-uso-") === 0; }).map(function (k) { return caches.delete(k); }));
+      })
+      .then(function () { return self.clients.claim(); })
+  );
 });
 self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
+  /* v27 CAUSA RAIZ (mesmo defeito do Refeições v19, corrigido na v20):
+     este SW guardava em cache TODA resposta GET, inclusive as do
+     Supabase, e servia cache-first. A leitura repetida da mesma URL
+     (trava, logins, permissões) recebia a resposta velha para sempre,
+     então travar/destravar podia não refletir no aparelho. Banco/API e
+     qualquer outra origem: direto da rede, nunca do cache. O cache
+     antigo (v26, envenenado) é apagado na ativação. */
+  var _u;
+  try { _u = new URL(e.request.url); } catch (err) { return; }
+  if (_u.origin !== self.location.origin) return;
+  /* Navegação: rede primeiro, sem cache HTTP, para nunca servir versão
+     antiga guardada. Sem internet, cai para a cópia guardada. */
   if (e.request.mode === "navigate") {
-    e.respondWith(fetch(e.request).then(function (res) {
-      var copy = res.clone();
-      caches.open(CACHE).then(function (c) { c.put("index.html", copy); });
-      return res;
-    }).catch(function () { return caches.match("index.html"); }));
+    e.respondWith(
+      fetch(e.request.url, { cache: "no-store", credentials: "same-origin" }).then(function (res) {
+        if (res && res.ok) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put("index.html", copy); });
+        }
+        return res;
+      }).catch(function () { return caches.open(CACHE).then(function (c) { return c.match("index.html"); }); })
+    );
     return;
   }
-  e.respondWith(caches.match(e.request).then(function (r) {
-    if (r) return r;
-    return fetch(e.request).then(function (res) {
-      var copy = res.clone();
-      caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
-      return res;
-    }).catch(function () { return Response.error(); });
-  }));
+  e.respondWith(
+    caches.open(CACHE).then(function (c) {
+      return c.match(e.request).then(function (r) {
+        if (r) return r;
+        return fetch(e.request).then(function (res) {
+          if (res && res.ok) {
+            var copy = res.clone();
+            c.put(e.request, copy);
+          }
+          return res;
+        }).catch(function () {
+          /* Só navegação cai para a página inicial; manifest/ícone que
+             falhar não pode voltar como HTML. */
+          if (e.request.mode === "navigate") return c.match("index.html");
+          return Response.error();
+        });
+      });
+    })
+  );
 });
