@@ -3,14 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v34 — Painel Corporativo</title>
+<title>Central MK v35 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="/manifest.json">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Central MK">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<script>/* v34: aba velha aberta em http (X vermelho, nao instala) vai sozinha para https; SW registra ja no head, sem depender do script grande do fim da pagina */if(location.protocol==="http:"&&/mkaudiovisualoficial\.com\.br$/.test(location.hostname)){location.replace("https://"+location.host+location.pathname+location.search+location.hash)}if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){})})}window.__mkDeferredInstall=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__mkDeferredInstall=e;dispatchEvent(new Event("mk-install-available"))});addEventListener("appinstalled",function(){window.__mkDeferredInstall=null;try{localStorage.setItem("mk-pwa-installed-central","1")}catch(e){}var b=document.getElementById("mkInstallBar");if(b)b.remove()});</script>
+<script>/* v35: instalar de verdade + diagnostico na tela.
+   Print dele 22/12 15:07: desinstalou tudo, limpou cache, X vermelho
+   continua e o Chrome so cria atalho. Manifest/icones/SW/HTTPS conferidos
+   integros no repo e ao vivo; X vermelho = aba fora de contexto seguro
+   (http ou certificado nao aceito naquele aparelho), e fora de contexto
+   seguro o Chrome recusa instalar (NOT_FROM_SECURE_ORIGIN).
+   v35: http vai sozinho para https; SW registra ja no head (sem esperar
+   o load, que o video/fontes atrasam) com updateViaCache none para nunca
+   ficar preso em SW velho; flag local de instalado e limpa quando o
+   prompt real aparece; a barra de instalar mostra diagnostico simples
+   (cadeado, SW, manifest, prompt) para o print dele dizer a causa. */
+if(location.protocol==="http:"&&/mkaudiovisualoficial\.com\.br$/.test(location.hostname)){location.replace("https://"+location.host+location.pathname+location.search+location.hash)}
+window.__mkDiag={protocolo:location.protocol,seguro:!!window.isSecureContext,sw:"sem registro",manifest:"nao conferido",prompt:false};
+if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js",{scope:"/",updateViaCache:"none"}).then(function(r){window.__mkDiag.sw=r.active?"ativo":(r.installing||r.waiting?"instalando":"registrado");if(r.update)r.update().catch(function(){})}).catch(function(e){window.__mkDiag.sw="erro: "+(e&&e.message||e)})}else{window.__mkDiag.sw="navegador sem SW"}
+try{fetch("/manifest.json",{cache:"no-store"}).then(function(r){window.__mkDiag.manifest=r.ok?"ok":"HTTP "+r.status;return r.ok?r.json():null}).then(function(m){if(m)window.__mkDiag.manifest="ok ("+(m.short_name||m.name||"sem nome")+", inicio "+(m.start_url||"?")+")"}).catch(function(e){window.__mkDiag.manifest="erro de rede"})}catch(e){}
+window.__mkDeferredInstall=null;
+addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__mkDeferredInstall=e;window.__mkDiag.prompt=true;try{localStorage.removeItem("mk-pwa-installed-central")}catch(err){}dispatchEvent(new Event("mk-install-available"))});
+addEventListener("appinstalled",function(){window.__mkDeferredInstall=null;try{localStorage.setItem("mk-pwa-installed-central","1")}catch(e){}var b=document.getElementById("mkInstallBar");if(b)b.remove()});
+</script>
 
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -196,7 +215,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <h1>CENTRAL MK</h1>
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
   </div>
-  <div class="header-actions"><span class="selo-v">v34</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v35</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -1545,7 +1564,7 @@ atualizarContadorErros();
 /* tempo real v23: polling unico de 4s no fim da pagina (substitui os 60s) */
 setTimeout(checkPendingPopup, 3000);
 /* idem: solicitacoes pendentes entram no mesmo polling de 4s */
-if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(function(){}); }
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("/sw.js",{scope:"/",updateViaCache:"none"}).catch(function(){}); }
 (function initMap(){
   if(typeof L === "undefined"){ var m = document.getElementById("map"); if(m) m.innerHTML = '<p class="empty">Mapa indisponível sem internet.</p>'; return; }
   var map = L.map("map").setView([-23.25, -46.9], 9);
@@ -3134,21 +3153,28 @@ tbody tr:hover{background:rgba(212,175,55,.045)}td a,a{color:#7dd3fc}
  var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
  function laterOk(){var l=0;try{l=+localStorage.getItem("mk-pwa-later-central")||0}catch(e){}return Date.now()-l>=7*864e5}
  function show(){if(laterOk())bar.style.display="block"}
+ function diag(){
+   var d=window.__mkDiag||{};
+   var el=document.getElementById("mkInstallDiag");
+   if(!el){el=document.createElement("div");el.id="mkInstallDiag";el.style.cssText="font-size:11px;opacity:.75;margin-top:8px;line-height:1.5;word-break:break-word";bar.appendChild(el)}
+   el.textContent="Diagnóstico v35: endereço "+(d.protocolo||"?")+" · cadeado "+(d.seguro?"sim":"NÃO")+" · sistema offline "+(d.sw||"?")+" · ficha do aplicativo "+(d.manifest||"?")+" · botão de instalar liberado pelo Chrome: "+(d.prompt?"sim":"ainda não");
+ }
  function ready(){
    msg.textContent="Toque em instalar para deixar no aparelho. Depois de instalado, não pede mais.";
-   btn.textContent="📲 Instalar agora";btn.disabled=false;show();
+   btn.textContent="📲 Instalar agora";btn.disabled=false;show();diag();
  }
  function waiting(){
    if(isIOS){msg.textContent="No iPhone: toque em Compartilhar e depois em Adicionar à Tela de Início.";btn.textContent="Entendi";show();return}
    if(!window.isSecureContext||location.protocol!=="https:"){
      msg.textContent="O cadeado de segurança deste endereço ainda está sendo liberado. Assim que ele aparecer, o botão de instalar funciona de verdade. Por enquanto dá para usar a Central normalmente por aqui.";
-     btn.textContent="Entendi";show();return;
+     btn.textContent="Entendi";show();diag();return;
    }
-   msg.textContent="Para instalar: toque nos três pontinhos do navegador e escolha Instalar aplicativo. Se aparecer só Criar atalho, feche esta aba e abra de novo pelo link com cadeado.";
-   btn.textContent="Entendi";show();
+   msg.textContent="Para instalar: toque nos três pontinhos do navegador e escolha Instalar aplicativo. Se aparecer só Criar atalho, feche esta aba, abra de novo pelo link com cadeado e mande uma foto desta barra para a gente ver o diagnóstico.";
+   btn.textContent="Entendi";show();diag();
  }
  addEventListener("mk-install-available",ready);
  if(window.__mkDeferredInstall)ready();else setTimeout(function(){if(window.__mkDeferredInstall)ready();else waiting()},2500);
+ setTimeout(diag,6000);
  document.getElementById("mkInstallLater").onclick=function(){try{localStorage.setItem("mk-pwa-later-central",String(Date.now()))}catch(e){}bar.remove()};
  btn.onclick=async function(){
    var p=window.__mkDeferredInstall;

@@ -1,5 +1,5 @@
-/* Central MK — Service Worker v34 */
-var CACHE = "central-uso-v34";
+/* Central MK — Service Worker v35 */
+var CACHE = "central-uso-v35";
 var FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-180.png", "tutorial-central.mp4"];
 self.addEventListener("install", function (e) {
   e.waitUntil(
@@ -40,6 +40,13 @@ self.addEventListener("fetch", function (e) {
   if (_u.origin !== self.location.origin) return;
   /* Navegação: rede primeiro, sem cache HTTP, para nunca servir versão
      antiga guardada. Sem internet, cai para a cópia guardada. */
+  /* v35: a ficha do aplicativo (manifest) sempre vem da rede; ficha
+     velha guardada (ex.: inicio /central-uso-mk/ da era GitHub) faz o
+     Chrome recusar instalar mesmo com cadeado. */
+  if (_u.pathname.slice(-13) === "manifest.json") {
+    e.respondWith(fetch(e.request.url, { cache: "no-store" }).catch(function () { return caches.open(CACHE).then(function (c) { return c.match("manifest.json"); }); }));
+    return;
+  }
   if (e.request.mode === "navigate") {
     e.respondWith(
       fetch(e.request.url, { cache: "no-store", credentials: "same-origin" }).then(function (res) {
