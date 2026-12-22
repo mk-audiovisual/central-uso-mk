@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v27 — Painel Futurista</title>
+<title>Central MK v28 — Painel Futurista</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -190,13 +190,13 @@ try{obs=new MutationObserver(function(){tentar()});
     <h1>CENTRAL MK</h1>
     <p>Controle geral de todos os sistemas — uso, links e acessos em tempo real</p>
   </div>
-  <div class="header-actions"><span class="selo-v">v27</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v28</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
     <button class="tab active" onclick="showTab('uso',this)">USO</button>
     <button class="tab" onclick="showTab('sistemas',this)">SISTEMAS</button>
-    <button class="tab" onclick="showTab('logins',this)">LOGINS<span id="loginBadge"></span></button><button class="tab" onclick="showTab('alugueis',this)">ALUGUÉIS</button><button class="tab" onclick="showTab('backup',this)">BACKUP</button><button class="tab" onclick="showTab('acessos',this)">ACESSOS</button><button class="tab" onclick="showTab('exclusoes',this)">EXCLUSÕES</button><button class="tab" onclick="showTab('erros',this)">ERROS<span id="errosBadge"></span></button><button class="tab" onclick="showTab('dispositivos',this)">DISPOSITIVOS</button><button class="tab" onclick="showTab('documentos',this)">📁 MEUS DOCUMENTOS</button>
+    <button class="tab" onclick="showTab('logins',this)">LOGINS<span id="loginBadge"></span></button><button class="tab" onclick="showTab('alugueis',this)">ALUGUÉIS</button><button class="tab" onclick="showTab('backup',this)">BACKUP</button><button class="tab" onclick="showTab('acessos',this)">🔐 MEUS ACESSOS</button><button class="tab" onclick="showTab('exclusoes',this)">EXCLUSÕES</button><button class="tab" onclick="showTab('erros',this)">ERROS<span id="errosBadge"></span></button><button class="tab" onclick="showTab('dispositivos',this)">DISPOSITIVOS</button><button class="tab" onclick="showTab('documentos',this)">📁 MEUS DOCUMENTOS</button>
   </div>
 
   <div id="viewUso">
@@ -266,26 +266,84 @@ try{obs=new MutationObserver(function(){tentar()});
   </div>
 
   <div id="viewAcessos" style="display:none">
-    <div class="card">
-      <h2>Supabase — banco de dados</h2>
-      <div class="meta">Painel do projeto: <a href="https://supabase.com/dashboard/project/pxgseazqbdsiqinrosio" target="_blank" rel="noopener">supabase.com/dashboard/project/pxgseazqbdsiqinrosio</a><br>
-      Entrada: botão "Continue with GitHub", conta <b>mk-audiovisual</b>. <b>Não existe senha do Supabase</b> — o acesso é pela conta do GitHub.<br>
-      Endereço do banco (URL do projeto): <span class="mono" id="sbUrl">https://pxgseazqbdsiqinrosio.supabase.co</span> <button class="copy" onclick="copiar('sbUrl')">Copiar</button><br>
-      Chave pública do aplicativo (anon): <span class="mono" id="sbKey">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB4Z3NlYXpxYmRzaXFpbnJvc2lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTMwNzksImV4cCI6MjExMjQ4OTA3OX0.D00byY4-gl_cq_DErYjOj2E335kQTkjDSz4e8VXgTPo</span> <button class="copy" onclick="copiar('sbKey')">Copiar</button><br>
-      <span style="font-size:11px;color:#7fa3b5">Essa chave é pública por desenho: ela vai dentro dos aplicativos. Não é senha e não dá acesso ao painel.</span></div>
+<style id="v28-acessos-css">
+#viewAcessos .ma-hero{background:linear-gradient(135deg,rgba(212,175,55,.20),rgba(20,30,55,.65));border:1px solid rgba(212,175,55,.55);border-radius:20px;padding:20px;margin-bottom:14px}
+#viewAcessos .ma-hero h2{font-size:26px;margin:0 0 6px;color:#f5d67b;letter-spacing:.5px}
+#viewAcessos .ma-hero p{margin:0;color:#cfe0ee;line-height:1.55}
+#viewAcessos .ma-busca{width:100%;box-sizing:border-box;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:#fff;font-size:16px;margin:12px 0}
+#viewAcessos .ma-cat{font-size:13px;font-weight:800;letter-spacing:1.5px;color:#f5d67b;margin:20px 2px 10px;text-transform:uppercase}
+#viewAcessos .ma-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+#viewAcessos .ma-card{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px}
+#viewAcessos .ma-card:hover{border-color:rgba(212,175,55,.7)}
+#viewAcessos .ma-ico{font-size:30px;line-height:1}
+#viewAcessos .ma-nome{font-size:18px;font-weight:800;color:#fff}
+#viewAcessos .ma-desc{font-size:13px;color:#a9c2d4;line-height:1.5;flex:1}
+#viewAcessos .ma-conta{font-size:12.5px;color:#f5d67b;word-break:break-all}
+#viewAcessos .ma-acoes{display:flex;gap:8px;flex-wrap:wrap}
+#viewAcessos .ma-abrir{background:linear-gradient(135deg,#d4af37,#f5d67b);color:#1a1405;font-weight:800;border:0;border-radius:12px;padding:11px 18px;cursor:pointer;text-decoration:none;font-size:14px}
+#viewAcessos .ma-copiar{background:rgba(255,255,255,.08);color:#dbe9f3;border:1px solid var(--line);border-radius:12px;padding:11px 14px;cursor:pointer;font-size:13px}
+#viewAcessos .ma-cofre{border:1px solid rgba(212,175,55,.65);border-radius:20px;padding:20px;margin-top:26px;background:linear-gradient(160deg,rgba(212,175,55,.12),rgba(0,0,0,.35))}
+#viewAcessos .ma-cofre h2{color:#f5d67b;margin-top:0}
+#viewAcessos .ma-cofre input,#viewAcessos .ma-cofre textarea{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.4);color:#fff;font-size:15px;margin:5px 0 10px}
+#viewAcessos .ma-item{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+#viewAcessos .ma-senha{font-family:monospace;word-break:break-all;color:#f5d67b}
+#viewAcessos .ma-status{font-size:13px;color:#9fd6a8;min-height:18px}
+#viewAcessos .ma-aviso{font-size:13px;color:#e8c9a0;line-height:1.55}
+@media(max-width:560px){#viewAcessos .ma-grid{grid-template-columns:1fr 1fr}#viewAcessos .ma-card{padding:13px}#viewAcessos .ma-nome{font-size:15.5px}}
+</style>
+<div class="card" id="acGate">
+  <h2>🔐 Meus Acessos</h2>
+  <div class="sub">Área só sua. Digite a senha de administrador para ver seus acessos e o cofre de senhas.</div>
+  <input type="password" id="acSenha" placeholder="Senha de administrador" autocomplete="current-password">
+  <button onclick="acEntrar()">Entrar nos meus acessos</button>
+  <div class="ma-status" id="acGateStatus"></div>
+</div>
+<div id="acContent" style="display:none">
+  <div class="ma-hero">
+    <h2>🔐 Meus Acessos</h2>
+    <p>Todos os acessos que a gente usa, num lugar só. Toque em <b>Abrir</b> e entra direto. A senha de cada conta fica no cofre aqui embaixo — você digita na hora de entrar, nada fica exposto.</p>
+    <input class="ma-busca" id="maBusca" type="search" placeholder="🔎 Procurar acesso… (ex.: GitHub, domínio, push)" oninput="maFiltrar()">
+  </div>
+  <div id="maLista"></div>
+  <div class="ma-cofre" id="maCofre">
+    <h2>🗝️ Cofre de senhas</h2>
+    <p class="ma-aviso">Suas senhas ficam <b>criptografadas</b> com uma senha-mestra só sua. No servidor e neste aparelho só fica o texto embaralhado — sem a senha-mestra, ninguém lê, nem eu. <b>Se esquecer a senha-mestra, não tem como recuperar o cofre.</b> Escolha uma frase forte que você não esqueça e não use a mesma senha dos outros lugares.</p>
+    <div id="maCofreFechado">
+      <label id="maMestraLabel">Senha-mestra do cofre</label>
+      <input type="password" id="maMestra" autocomplete="off" placeholder="Senha-mestra do cofre">
+      <div id="maMestra2Wrap" style="display:none">
+        <label>Repita a senha-mestra</label>
+        <input type="password" id="maMestra2" autocomplete="off" placeholder="Repita a senha-mestra">
+      </div>
+      <div class="ma-acoes">
+        <button class="ma-abrir" id="maBtnAbrirCofre" onclick="maAbrirCofre()">🔓 Abrir cofre</button>
+        <label class="ma-copiar" style="cursor:pointer">📥 Importar backup<input type="file" id="maImportar" accept=".json,application/json" style="display:none" onchange="maImportarBackup(this)"></label>
+      </div>
+      <div class="ma-status" id="maCofreStatus"></div>
     </div>
-    <div class="card">
-      <h2>GitHub — onde os aplicativos são publicados</h2>
-      <div class="meta">Painel: <a href="https://github.com/mk-audiovisual" target="_blank" rel="noopener">github.com/mk-audiovisual</a><br>
-      Conta: <b>mk-audiovisual</b> — e-mail audiovisualmk3@gmail.com.<br>
-      A senha é a que você criou; só você sabe e é você quem digita na hora de entrar.</div>
-    </div>
-    <div class="card">
-      <h2>Google Drive da MK</h2>
-      <div class="meta">Conta: <b>audiovisualmk3@gmail.com</b> — é a conta dos backups e da agenda.<br>
-      A senha é a da conta Google; só você sabe e é você quem digita na hora de entrar.</div>
+    <div id="maCofreAberto" style="display:none">
+      <div class="ma-acoes" style="margin-bottom:8px">
+        <button class="ma-copiar" onclick="maFecharCofre()">🔒 Fechar cofre agora</button>
+        <button class="ma-copiar" onclick="maExportarBackup()">📤 Baixar backup criptografado</button>
+        <span class="ma-status" id="maSyncStatus"></span>
+      </div>
+      <div id="maItens"></div>
+      <h3 style="color:#f5d67b" id="maFormTitulo">➕ Guardar uma senha</h3>
+      <input type="hidden" id="maEditId">
+      <label>Serviço *</label><input id="maFNome" placeholder="Ex.: GitHub, Registro.br, Gmail MK">
+      <label>Login / usuário / e-mail</label><input id="maFLogin" autocomplete="off" placeholder="Como você entra">
+      <label>Senha *</label><input type="password" id="maFSenha" autocomplete="new-password" placeholder="A senha desse serviço">
+      <label>Link para entrar</label><input id="maFLink" placeholder="https://…">
+      <label>Observação</label><textarea id="maFObs" rows="2" placeholder="Ex.: entra com o botão do GitHub; 2FA ativado"></textarea>
+      <div class="ma-acoes">
+        <button class="ma-abrir" onclick="maSalvarItem()">💾 Guardar no cofre</button>
+        <button class="ma-copiar" onclick="maLimparForm()">Cancelar edição</button>
+      </div>
+      <div class="ma-status" id="maFormStatus"></div>
     </div>
   </div>
+</div>
+</div>
 
   <div id="viewExclusoes" style="display:none">
     <div class="card">
@@ -367,6 +425,7 @@ try{obs=new MutationObserver(function(){tentar()});
           <label class="chk" style="font-weight:bold"><input type="checkbox" id="lgAdmin"> Administrador (acesso a todos os sistemas)</label>
           <div style="font-size:13px;color:#9db8c9;margin-top:4px">Quem for administrador entra em todos os sistemas com o mesmo login e senha, inclusive nos sistemas novos que chegarem, sem precisar ser adicionado em cada um. Os sistemas e as abas marcados acima continuam podendo ser escolhidos normalmente.</div>
         </div>
+        <label class="chk" style="display:block;margin:8px 0"><input type="checkbox" id="lgCofre" checked> 🗝️ Guardar esta senha no cofre (Meus Acessos) ao criar</label>
         <button onclick="criarLogin()">Criar login</button>
       </div>
       <div class="card" id="editAbasCard" style="display:none">
@@ -559,6 +618,7 @@ function showTab(which, btn){
   document.querySelectorAll(".tab").forEach(function(t){ t.classList.remove("active"); });
   if(btn) btn.classList.add("active");
   if(which === "sistemas") loadSistemas();
+  if(which === "acessos") maMostrarAcessos();
   if(which === "exclusoes") loadExclusoes();
   if(which === "logins"){ checkAdmin(); montarSistemasCheckboxes(); loadResets(); loadLoginsList(); }
   if(which === "backup"){
@@ -960,6 +1020,11 @@ async function criarLogin(){
   var sistemas = Array.from(document.querySelectorAll(".lgSis:checked")).map(function(c){ return c.value; }).join(",");
   if(!nome || !login || !senha){ alert("Preencha nome, login e senha."); return; }
   if(!sistemas){ alert("Marque ao menos um sistema."); return; }
+  var guardarCofre = !!(document.getElementById("lgCofre") && document.getElementById("lgCofre").checked);
+  if(guardarCofre && !(typeof maKey !== "undefined" && maKey)){
+    if(!confirm("O cofre de senhas está fechado, então esta senha NÃO vai ser guardada nele.\n\nPara guardar: abra MEUS ACESSOS, abra o cofre com a senha-mestra e crie o login de novo.\n\nCriar o login mesmo assim, sem guardar no cofre?")) return;
+    guardarCofre = false;
+  }
   var hash = await sha256(login + "|" + senha);
   var abas = abasObjParaSalvar("lgAba", "lgAbaAlmox", "lgAbaFrota");
   var adminEl = document.getElementById("lgAdmin");
@@ -990,6 +1055,10 @@ async function criarLogin(){
   if(ehAdmin && !("admin" in corpoSalvo)){ alert("Login criado, mas ele ainda NÃO ficou como administrador: a coluna de administrador ainda não foi criada no banco. Rode a migração (schema-admin-mestre.sql) e marque o administrador na lista de logins."); }
   if(abas && !corpoSalvo.abas){ alert("Login criado, mas as abas não foram salvas: a coluna de abas ainda não existe no banco. Rode a migração (schema-permissoes.sql) e edite as abas depois."); }
   await criarAlugueisDoLogin(login);
+  if(guardarCofre && typeof maGuardarAoCriar === "function"){
+    try{ await maGuardarAoCriar("Login MK — " + nome, login, senha, "", "Sistemas: " + sistemas); }
+    catch(e){ alert("Login criado, mas não consegui guardar a senha no cofre agora."); }
+  }
   document.getElementById("lgNome").value = ""; document.getElementById("lgLogin").value = ""; document.getElementById("lgSenha").value = "";
   document.querySelectorAll(".lgSis").forEach(function(c){ c.checked = false; });
   document.querySelectorAll(".lgAba").forEach(function(c){ c.checked = false; });
@@ -2559,5 +2628,251 @@ window.addEventListener("offline",function(){ind("sem internet — tentando de n
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")agora()});
 })();
 </script>
+<script id="v28-meus-acessos">
+/* ===== v28 MEUS ACESSOS + COFRE =====
+   Lista organizada de acessos (sem segredo) + cofre de senhas
+   criptografado no aparelho (PBKDF2 600k + AES-GCM). No Supabase
+   (config/meus_acessos_cofre_v1) e no aparelho só vai o texto
+   criptografado. Senha-mestra nunca sai do aparelho. */
+var MA_ACESSOS=[
+ {cat:"Publicar os sistemas",ico:"🐙",nome:"GitHub MK",conta:"mk-audiovisual · audiovisualmk3@gmail.com",desc:"Onde todos os aplicativos MK são publicados. Ativar o 2FA até 01/02/2027.",url:"https://github.com/mk-audiovisual"},
+ {cat:"Publicar os sistemas",ico:"🐙",nome:"GitHub conta antiga",conta:"ClaudinhoMaceio · csmm2029@gmail.com",desc:"Conta antiga, com as cópias velhas dos sistemas.",url:"https://github.com/ClaudinhoMaceio"},
+ {cat:"Domínio",ico:"🌐",nome:"Registro.br — domínio MK",conta:"mkaudiovisualoficial.com.br (pago)",desc:"Painel do domínio oficial da MK. Só o domínio, sem hospedagem extra.",url:"https://registro.br/"},
+ {cat:"Domínio",ico:"🔗",nome:"Domínio MK (site)",conta:"mkaudiovisualoficial.com.br",desc:"Endereço bonito para mandar ao cliente, sem aparecer o GitHub.",url:"https://mkaudiovisualoficial.com.br"},
+ {cat:"Banco de dados",ico:"🗄️",nome:"Supabase — banco MK",conta:"projeto central-uso-mk · entra pelo GitHub",desc:"Banco de todos os sistemas. Não tem senha própria: entra com o botão do GitHub, conta mk-audiovisual.",url:"https://supabase.com/dashboard/project/pxgseazqbdsiqinrosio"},
+ {cat:"Avisos no celular",ico:"🔔",nome:"OneSignal — Push",conta:"audiovisualmk3@gmail.com · app MK Audiovisual",desc:"Avisos push com o aplicativo fechado.",url:"https://dashboard.onesignal.com/"},
+ {cat:"Google",ico:"✉️",nome:"Gmail MK",conta:"audiovisualmk3@gmail.com",desc:"E-mail, agenda de eventos e backups da MK.",url:"https://mail.google.com/"},
+ {cat:"Google",ico:"📁",nome:"Google Drive MK",conta:"audiovisualmk3@gmail.com",desc:"Arquivos e cópias dos contratos assinados.",url:"https://drive.google.com/"},
+ {cat:"Google",ico:"📅",nome:"Google Agenda MK",conta:"audiovisualmk3@gmail.com",desc:"Agenda dos eventos da MK.",url:"https://calendar.google.com/"},
+ {cat:"Google",ico:"✉️",nome:"Gmail pessoal",conta:"csmm2029@gmail.com",desc:"Conta pessoal. Atenção ao espaço cheio do Drive.",url:"https://mail.google.com/"},
+ {cat:"Contas pessoais",ico:"🍎",nome:"Apple ID / iCloud",conta:"claudinhomaceio@icloud.com",desc:"Conta do iPhone e do MacBook.",url:"https://www.icloud.com/"},
+ {cat:"Redes da MK",ico:"📸",nome:"Instagram MK",conta:"@mk_audiovisual01",desc:"Instagram oficial da MK Audiovisual.",url:"https://www.instagram.com/mk_audiovisual01/"},
+ {cat:"Redes da MK",ico:"💬",nome:"WhatsApp MK",conta:"(11) 94938-7109",desc:"Número comercial da MK.",url:"https://wa.me/5511949387109"},
+ {cat:"Outros que a gente usa",ico:"🎵",nome:"Spotify",conta:"músicas dos eventos",desc:"Playlists e músicas de casamento/evento.",url:"https://open.spotify.com/"},
+ {cat:"Outros que a gente usa",ico:"🛒",nome:"Mercado Livre",conta:"compras de equipamentos",desc:"Compras e pedidos da MK.",url:"https://www.mercadolivre.com.br/"},
+ {cat:"Outros que a gente usa",ico:"✍️",nome:"Assinador GOV.br",conta:"assinatura de certificados/documentos",desc:"Assinar PDF pelo GOV.br. A senha do GOV nunca vai dentro dos sistemas MK.",url:"https://assinador.iti.br/"}
+];
+function maEsc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function maRenderLista(filtro){
+ var box=document.getElementById("maLista"); if(!box)return;
+ var f=(filtro||"").toLowerCase(),cats={},ordem=[];
+ MA_ACESSOS.forEach(function(a){
+   if(f && (a.nome+" "+a.conta+" "+a.desc+" "+a.cat).toLowerCase().indexOf(f)<0)return;
+   if(!cats[a.cat]){cats[a.cat]=[];ordem.push(a.cat)} cats[a.cat].push(a);
+ });
+ if(!ordem.length){box.innerHTML='<div class="card">Nenhum acesso com esse nome.</div>';return}
+ box.innerHTML=ordem.map(function(cat){
+  return '<div class="ma-cat">'+maEsc(cat)+'</div><div class="ma-grid">'+cats[cat].map(function(a){
+   return '<div class="ma-card"><div class="ma-ico">'+a.ico+'</div><div class="ma-nome">'+maEsc(a.nome)+'</div>'+
+   '<div class="ma-conta">'+maEsc(a.conta)+'</div><div class="ma-desc">'+maEsc(a.desc)+'</div>'+
+   '<div class="ma-acoes"><a class="ma-abrir" href="'+maEsc(a.url)+'" target="_blank" rel="noopener">Abrir ↗</a>'+
+   '<button class="ma-copiar" onclick="maCopiarTexto(this)" data-txt="'+maEsc(a.conta)+'">Copiar conta</button></div></div>';
+  }).join("")+'</div>';
+ }).join("");
+}
+function maFiltrar(){maRenderLista(document.getElementById("maBusca").value)}
+function maCopiarTexto(btn){
+ var t=btn.getAttribute("data-txt")||"";
+ function ok(){var o=btn.textContent;btn.textContent="Copiado ✓";setTimeout(function(){btn.textContent=o},1400)}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok).catch(function(){prompt("Copie:",t)})}
+ else prompt("Copie:",t);
+}
+async function acEntrar(){
+ var st=document.getElementById("acGateStatus");
+ var senha=document.getElementById("acSenha").value;
+ if(!senha){st.textContent="Digite a senha de administrador.";return}
+ try{
+  var hash=await sha256("admin|"+senha), h=await getAdminHash();
+  if(!h){st.textContent="Crie primeiro sua senha de administrador na aba LOGINS.";return}
+  if(h!==hash){st.textContent="Senha errada.";return}
+  ADMIN_OK=true; sessionStorage.setItem("mk-admin","1");
+  document.getElementById("acSenha").value="";
+  maMostrarAcessos();
+ }catch(e){st.textContent="Não consegui conferir agora. Confira a internet e tente de novo."}
+}
+function maMostrarAcessos(){
+ var g=document.getElementById("acGate"),c=document.getElementById("acContent");
+ if(ADMIN_OK){g.style.display="none";c.style.display="";maRenderLista("");maCofreEstado();}
+ else{g.style.display="";c.style.display="none";}
+}
+/* ---- Cofre ---- */
+var MA_CHAVE="meus_acessos_cofre_v1", MA_LS="mk-cofre-v1";
+var maKey=null, maDados=null, maBlob=null, maTimer=null;
+function maB64(buf){var b=new Uint8Array(buf),s="";for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s)}
+function maUnB64(s){var bin=atob(s),b=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b}
+async function maDerivar(mestra,salt){
+ var base=await crypto.subtle.importKey("raw",new TextEncoder().encode(mestra),"PBKDF2",false,["deriveKey"]);
+ return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:600000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+async function maCriptografar(){
+ var iv=crypto.getRandomValues(new Uint8Array(12));
+ var ct=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},maKey,new TextEncoder().encode(JSON.stringify(maDados)));
+ maBlob={v:1,kdf:"PBKDF2-SHA256-600k",salt:maBlob.salt,iv:maB64(iv),ct:maB64(ct),atualizado_em:new Date().toISOString()};
+}
+async function maBaixarBlob(){
+ try{
+  var r=await fetch(SUPABASE_URL+"/rest/v1/config?chave=eq."+MA_CHAVE+"&select=valor",{headers:sbH(),cache:"no-store"});
+  if(r.ok){var rows=await r.json(); if(rows&&rows[0]&&rows[0].valor){var v=JSON.parse(rows[0].valor); localStorage.setItem(MA_LS,JSON.stringify(v)); return v;}}
+ }catch(e){}
+ try{var l=localStorage.getItem(MA_LS); if(l)return JSON.parse(l);}catch(e){}
+ return null;
+}
+async function maSubirBlob(){
+ localStorage.setItem(MA_LS,JSON.stringify(maBlob));
+ var r=await fetch(SUPABASE_URL+"/rest/v1/config?on_conflict=chave",{method:"POST",headers:Object.assign(sbH(),{"Prefer":"resolution=merge-duplicates"}),body:JSON.stringify({chave:MA_CHAVE,valor:JSON.stringify(maBlob)})});
+ if(!r.ok)throw new Error("http "+r.status);
+}
+async function maCofreEstado(){
+ var blob=await maBaixarBlob();
+ var novo=!blob;
+ document.getElementById("maMestra2Wrap").style.display=novo?"":"none";
+ document.getElementById("maMestraLabel").textContent=novo?"Crie a senha-mestra do cofre (mínimo 10 letras/números)":"Senha-mestra do cofre";
+ document.getElementById("maBtnAbrirCofre").textContent=novo?"🗝️ Criar meu cofre":"🔓 Abrir cofre";
+ document.getElementById("maCofreStatus").textContent=novo?"Primeira vez: crie a senha-mestra. Depois é só guardar as senhas aqui.":"Cofre encontrado. Digite a senha-mestra para abrir.";
+}
+async function maAbrirCofre(){
+ var st=document.getElementById("maCofreStatus");
+ var mestra=document.getElementById("maMestra").value;
+ if(!window.crypto||!crypto.subtle){st.textContent="Este aparelho/navegador não tem criptografia segura. Abra num navegador atualizado.";return}
+ var blob=await maBaixarBlob();
+ try{
+  if(!blob){
+   if(mestra.length<10){st.textContent="Senha-mestra curta demais: use pelo menos 10 letras/números, uma frase que você lembre.";return}
+   if(mestra!==document.getElementById("maMestra2").value){st.textContent="As duas senhas-mestras não são iguais.";return}
+   var salt=crypto.getRandomValues(new Uint8Array(16));
+   maKey=await maDerivar(mestra,salt);
+   maDados={itens:[]}; maBlob={salt:maB64(salt)};
+   await maCriptografar(); await maSubirBlob();
+   st.textContent="Cofre criado ✓";
+  }else{
+   maKey=await maDerivar(mestra,maUnB64(blob.salt));
+   var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:maUnB64(blob.iv)},maKey,maUnB64(blob.ct));
+   maDados=JSON.parse(new TextDecoder().decode(pt)); maBlob=blob;
+   if(!maDados.itens)maDados.itens=[];
+  }
+ }catch(e){
+  maKey=null;maDados=null;
+  st.textContent=blob?"Senha-mestra errada. Confira e tente de novo.":"Não consegui criar/salvar o cofre agora. Confira a internet e tente de novo.";
+  return;
+ }
+ document.getElementById("maMestra").value="";document.getElementById("maMestra2").value="";
+ document.getElementById("maCofreFechado").style.display="none";
+ document.getElementById("maCofreAberto").style.display="";
+ maRenderItens(); maArmarAutoFechar();
+ document.getElementById("maSyncStatus").textContent="Sincronizado ✓ (só criptografado)";
+}
+function maArmarAutoFechar(){clearTimeout(maTimer);maTimer=setTimeout(function(){maFecharCofre()},5*60*1000)}
+function maFecharCofre(){
+ maKey=null;maDados=null;clearTimeout(maTimer);
+ var ab=document.getElementById("maCofreAberto"),fe=document.getElementById("maCofreFechado");
+ if(ab)ab.style.display="none"; if(fe)fe.style.display="";
+ var it=document.getElementById("maItens"); if(it)it.innerHTML="";
+ maLimparForm();
+ var st=document.getElementById("maCofreStatus"); if(st)st.textContent="Cofre fechado 🔒";
+}
+function maRenderItens(){
+ var box=document.getElementById("maItens");
+ if(!maDados||!maDados.itens.length){box.innerHTML='<p class="ma-aviso">Nenhuma senha guardada ainda. Guarde a primeira aqui embaixo 👇</p>';return}
+ box.innerHTML=maDados.itens.slice().sort(function(a,b){return a.nome.localeCompare(b.nome)}).map(function(it){
+  return '<div class="ma-item"><b style="color:#fff">'+maEsc(it.nome)+'</b>'+
+  (it.login?'<div class="ma-conta">'+maEsc(it.login)+'</div>':'')+
+  '<div>Senha: <span class="ma-senha" id="maPw-'+it.id+'">••••••••</span></div>'+
+  (it.obs?'<div class="ma-desc">'+maEsc(it.obs)+'</div>':'')+
+  '<div class="ma-acoes" style="margin-top:8px">'+
+  '<button class="ma-copiar" onclick="maVerSenha(\''+it.id+'\',this)">👁 Ver senha</button>'+
+  '<button class="ma-copiar" onclick="maCopiarSenha(\''+it.id+'\',this)">Copiar senha</button>'+
+  (it.login?'<button class="ma-copiar" onclick="maCopiarLogin(\''+it.id+'\',this)">Copiar login</button>':'')+
+  (it.link?'<a class="ma-copiar" style="text-decoration:none" href="'+maEsc(it.link)+'" target="_blank" rel="noopener">Abrir ↗</a>':'')+
+  '<button class="ma-copiar" onclick="maEditarItem(\''+it.id+'\')">Editar</button>'+
+  '<button class="ma-copiar" onclick="maExcluirItem(\''+it.id+'\')">Excluir</button></div></div>';
+ }).join("");
+}
+function maAchar(id){return (maDados?maDados.itens:[]).filter(function(x){return x.id===id})[0]}
+function maVerSenha(id,btn){
+ var it=maAchar(id),el=document.getElementById("maPw-"+id); if(!it||!el)return;
+ if(el.textContent.indexOf("•")===0){el.textContent=it.senha;btn.textContent="🙈 Esconder";
+   setTimeout(function(){if(el){el.textContent="••••••••";btn.textContent="👁 Ver senha"}},30000);}
+ else{el.textContent="••••••••";btn.textContent="👁 Ver senha"}
+ maArmarAutoFechar();
+}
+function maCopiarSenha(id,btn){var it=maAchar(id);if(it){btn.setAttribute("data-txt",it.senha);maCopiarTexto(btn)}maArmarAutoFechar()}
+function maCopiarLogin(id,btn){var it=maAchar(id);if(it){btn.setAttribute("data-txt",it.login||"");maCopiarTexto(btn)}maArmarAutoFechar()}
+function maLimparForm(){
+ ["maEditId","maFNome","maFLogin","maFSenha","maFLink","maFObs"].forEach(function(id){var e=document.getElementById(id);if(e)e.value=""});
+ var t=document.getElementById("maFormTitulo"); if(t)t.textContent="➕ Guardar uma senha";
+}
+function maEditarItem(id){
+ var it=maAchar(id); if(!it)return;
+ document.getElementById("maEditId").value=it.id;
+ document.getElementById("maFNome").value=it.nome||"";
+ document.getElementById("maFLogin").value=it.login||"";
+ document.getElementById("maFSenha").value=it.senha||"";
+ document.getElementById("maFLink").value=it.link||"";
+ document.getElementById("maFObs").value=it.obs||"";
+ document.getElementById("maFormTitulo").textContent="✏️ Editar: "+it.nome;
+ document.getElementById("maFNome").scrollIntoView({behavior:"smooth"});
+}
+async function maPersistir(msg){
+ await maCriptografar();
+ try{await maSubirBlob();document.getElementById("maSyncStatus").textContent="Sincronizado ✓ (só criptografado)";}
+ catch(e){document.getElementById("maSyncStatus").textContent="Guardado neste aparelho; sincroniza quando a internet voltar.";}
+ maRenderItens(); maArmarAutoFechar();
+ if(msg)document.getElementById("maFormStatus").textContent=msg;
+}
+async function maSalvarItem(){
+ var st=document.getElementById("maFormStatus");
+ if(!maKey||!maDados){st.textContent="Abra o cofre primeiro.";return}
+ var nome=document.getElementById("maFNome").value.trim();
+ var senha=document.getElementById("maFSenha").value;
+ if(!nome||!senha){st.textContent="Preencha pelo menos o serviço e a senha.";return}
+ var id=document.getElementById("maEditId").value;
+ var item={id:id||("it"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)),nome:nome,
+   login:document.getElementById("maFLogin").value.trim(),senha:senha,
+   link:document.getElementById("maFLink").value.trim(),obs:document.getElementById("maFObs").value.trim()};
+ if(id){maDados.itens=maDados.itens.map(function(x){return x.id===id?item:x})}
+ else maDados.itens.push(item);
+ maLimparForm();
+ await maPersistir("Guardado no cofre ✓");
+}
+/* Salvar no cofre ao criar: outros formulários chamam isto.
+   Só guarda se o cofre já estiver aberto; nunca guarda aberto. */
+async function maGuardarAoCriar(nome,login,senha,link,obs){
+ if(!maKey||!maDados||!nome||!senha)return false;
+ var existe=maDados.itens.filter(function(x){return x.nome.toLowerCase()===String(nome).toLowerCase()&&(x.login||"")===(login||"")})[0];
+ if(existe){existe.senha=senha;if(link)existe.link=link;if(obs)existe.obs=obs;}
+ else maDados.itens.push({id:"it"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),nome:nome,login:login||"",senha:senha,link:link||"",obs:obs||""});
+ await maPersistir("");
+ return true;
+}
+async function maExcluirItem(id){
+ var it=maAchar(id); if(!it)return;
+ if(!confirm("Excluir a senha de "+it.nome+" do cofre?"))return;
+ maDados.itens=maDados.itens.filter(function(x){return x.id!==id});
+ await maPersistir("Excluído do cofre.");
+}
+function maExportarBackup(){
+ if(!maBlob){alert("Abra o cofre primeiro.");return}
+ var blob=new Blob([JSON.stringify(maBlob,null,2)],{type:"application/json"});
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download="cofre-mk-backup-criptografado.json";a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+async function maImportarBackup(input){
+ var st=document.getElementById("maCofreStatus");
+ var f=input.files&&input.files[0]; if(!f)return;
+ try{
+  var txt=await f.text(), v=JSON.parse(txt);
+  if(!v||!v.salt||!v.iv||!v.ct)throw new Error("formato");
+  if(!confirm("Importar este backup criptografado? Ele substitui o cofre atual neste aparelho e no servidor."))return;
+  localStorage.setItem(MA_LS,JSON.stringify(v));
+  maBlob=v;
+  try{await maSubirBlob();}catch(e){}
+  st.textContent="Backup importado ✓ Agora abra com a senha-mestra dele.";
+  maCofreEstado();
+ }catch(e){st.textContent="Esse arquivo não é um backup do cofre."}
+ input.value="";
+}
+</script>
+
 </body>
 </html>
