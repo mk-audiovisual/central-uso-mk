@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v30 — Painel Corporativo</title>
+<title>Central MK v31 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
@@ -196,7 +196,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <h1>CENTRAL MK</h1>
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
   </div>
-  <div class="header-actions"><span class="selo-v">v30</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v31</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -2643,7 +2643,7 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 var MA_ACESSOS=[
  {cat:"Publicar os sistemas",ico:"🐙",nome:"GitHub MK",conta:"mk-audiovisual · audiovisualmk3@gmail.com",desc:"Onde todos os aplicativos MK são publicados. Ativar o 2FA até 01/02/2027.",url:"https://github.com/mk-audiovisual"},
  {cat:"Publicar os sistemas",ico:"🐙",nome:"GitHub conta antiga",conta:"ClaudinhoMaceio · csmm2029@gmail.com",desc:"Conta antiga, com as cópias velhas dos sistemas.",url:"https://github.com/ClaudinhoMaceio"},
- {cat:"Domínio",ico:"🌐",nome:"Registro.br — domínio MK",conta:"mkaudiovisualoficial.com.br (pago)",desc:"Painel do domínio oficial da MK. Só o domínio, sem hospedagem extra.",url:"https://registro.br/"},
+ {cat:"Domínio",ico:"🌐",nome:"Registro.br — domínio MK",conta:"mkaudiovisualoficial.com.br (pago)",desc:"Painel do domínio oficial da MK. Vence em 21/12/2027 — a Central avisa 90, 60, 30, 15, 7 e 1 dia antes para renovar.",url:"https://registro.br/"},
  {cat:"Domínio",ico:"🔗",nome:"Domínio MK (site)",conta:"mkaudiovisualoficial.com.br",desc:"Endereço bonito para mandar ao cliente, sem aparecer o GitHub.",url:"https://mkaudiovisualoficial.com.br"},
  {cat:"Banco de dados",ico:"🗄️",nome:"Supabase — banco MK",conta:"projeto central-uso-mk · entra pelo GitHub",desc:"Banco de todos os sistemas. Não tem senha própria: entra com o botão do GitHub, conta mk-audiovisual.",url:"https://supabase.com/dashboard/project/pxgseazqbdsiqinrosio"},
  {cat:"Avisos no celular",ico:"🔔",nome:"OneSignal — Push",conta:"audiovisualmk3@gmail.com · app MK Audiovisual",desc:"Avisos push com o aplicativo fechado.",url:"https://dashboard.onesignal.com/"},
@@ -3005,6 +3005,74 @@ tbody tr:hover{background:rgba(212,175,55,.045)}td a,a{color:#7dd3fc}
 })();
 </script>
 
+
+<style id="v31-dominio-css">
+#v31DominioAlerta{display:none;margin:0 0 14px;border-radius:18px;padding:16px 18px;border:2px solid #f59e0b;background:linear-gradient(135deg,rgba(245,158,11,.24),rgba(127,29,29,.28));color:#fff;box-shadow:0 14px 34px rgba(0,0,0,.3)}
+#v31DominioAlerta.urgente{border-color:#ef4444;background:linear-gradient(135deg,rgba(239,68,68,.34),rgba(127,29,29,.42))}
+#v31DominioAlerta b{font-size:18px;display:block;margin-bottom:5px}#v31DominioAlerta p{margin:0 0 11px;line-height:1.5;color:#fde68a}
+#v31DominioCard{border:1px solid rgba(212,175,55,.55);border-radius:20px;padding:18px;margin:0 0 16px;background:linear-gradient(150deg,rgba(212,175,55,.14),rgba(10,15,28,.72))}
+#v31DominioCard h2{color:#f5d67b;margin:0 0 7px}#v31DominioCard p{color:#cfe0ee;line-height:1.55;margin:6px 0}
+#v31DominioCard .v31-dias{font-size:30px;font-weight:900;color:#fff}#v31DominioCard input[type=date]{padding:11px;border-radius:11px;border:1px solid var(--line);background:rgba(0,0,0,.4);color:#fff;margin:6px 8px 6px 0}
+.v31-btn{display:inline-block;background:linear-gradient(135deg,#d4af37,#f5d67b);color:#1a1405!important;font-weight:900;border:0;border-radius:12px;padding:11px 16px;cursor:pointer;text-decoration:none;margin:4px 6px 4px 0}
+.v31-btn2{background:rgba(255,255,255,.09);color:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 15px;cursor:pointer;font-weight:800}
+</style>
+<script id="v31-dominio-js">
+/* Central v31 — alerta de renovação do domínio MK.
+   Vencimento confirmado no painel Registro.br em 22/12/2026: 21/12/2027.
+   Avisa na abertura da Central a partir de 90 dias; cartão permanente em
+   Meus Acessos mostra dias restantes e permite atualizar a data após renovar.
+   Data sincroniza em config/dominio_mk_vencimento_v1; aparelho guarda cópia. */
+(function(){
+ var CHAVE="dominio_mk_vencimento_v1", LS="mk-dominio-vencimento-v1";
+ var estado={dominio:"mkaudiovisualoficial.com.br",vencimento:"2027-12-21"};
+ try{var l=JSON.parse(localStorage.getItem(LS)||"null");if(l&&l.vencimento)estado=l;}catch(e){}
+ function dias(){var hoje=new Date();hoje.setHours(0,0,0,0);var v=new Date(estado.vencimento+"T00:00:00");return Math.round((v-hoje)/864e5)}
+ function dataBR(){var p=estado.vencimento.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
+ function nivel(d){return d<0?"vencido":d<=1?"1 dia":d<=7?"7 dias":d<=15?"15 dias":d<=30?"30 dias":d<=60?"60 dias":d<=90?"90 dias":""}
+ function montar(){
+  var main=document.querySelector("main"); if(!main)return;
+  var alerta=document.getElementById("v31DominioAlerta");
+  if(!alerta){alerta=document.createElement("section");alerta.id="v31DominioAlerta";alerta.setAttribute("role","alert");main.insertBefore(alerta,main.firstChild);}
+  var d=dias(),n=nivel(d);
+  if(n){
+   alerta.className=d<=30?"urgente":"";alerta.style.display="block";
+   alerta.innerHTML="<b>⚠️ Renovar o domínio MK — faltam "+(d<0?Math.abs(d)+" dias do vencimento":d+" dias")+"</b><p><strong>"+estado.dominio+"</strong> vence em <strong>"+dataBR()+"</strong>. Renove no Registro.br para os links dos sistemas não pararem. Aviso de "+n+".</p><a class='v31-btn' target='_blank' rel='noopener' href='https://registro.br/painel/'>Abrir Registro.br e renovar ↗</a><button class='v31-btn2' type='button' id='v31IrAcessos'>Ver em Meus Acessos</button>";
+   var b=document.getElementById("v31IrAcessos");if(b)b.onclick=function(){var t=document.querySelector("[onclick*=\"showTab('acessos'\"]");if(t)t.click();};
+  }else alerta.style.display="none";
+  var hero=document.querySelector("#acContent .ma-hero");
+  if(hero&&!document.getElementById("v31DominioCard")){
+   var card=document.createElement("section");card.id="v31DominioCard";hero.parentNode.insertBefore(card,hero.nextSibling);
+  }
+  var card=document.getElementById("v31DominioCard");
+  if(card){
+   card.innerHTML="<h2>🌐 Domínio MK — renovação</h2><div class='v31-dias'>"+(d<0?"Vencido há "+Math.abs(d)+" dias":"Faltam "+d+" dias")+"</div><p><strong>"+estado.dominio+"</strong> vence em <strong>"+dataBR()+"</strong>. A Central avisa sozinha na abertura a partir de <strong>90 dias</strong> antes, e reforça em 60, 30, 15, 7 e 1 dia.</p><a class='v31-btn' target='_blank' rel='noopener' href='https://registro.br/painel/'>Abrir Registro.br ↗</a><p>Depois de renovar, troque a data aqui para o alerta acompanhar o novo vencimento em todos os aparelhos:</p><input type='date' id='v31NovaData' value='"+estado.vencimento+"'><button class='v31-btn2' type='button' id='v31SalvarData'>Salvar nova data</button><p id='v31Status' aria-live='polite'></p>";
+   document.getElementById("v31SalvarData").onclick=salvar;
+  }
+ }
+ async function salvar(){
+  var v=document.getElementById("v31NovaData").value,st=document.getElementById("v31Status");
+  if(!v){st.textContent="Escolha a nova data de vencimento.";return}
+  estado.vencimento=v;try{localStorage.setItem(LS,JSON.stringify(estado))}catch(e){}
+  montar();
+  try{
+   var r=await fetch(SUPABASE_URL+"/rest/v1/config?on_conflict=chave",{method:"POST",headers:Object.assign(sbH(),{"Prefer":"resolution=merge-duplicates"}),body:JSON.stringify({chave:CHAVE,valor:JSON.stringify(estado)})});
+   if(!r.ok)throw new Error(r.status);
+   var s=document.getElementById("v31Status");if(s)s.textContent="Nova data salva e sincronizada ✓";
+  }catch(e){var s=document.getElementById("v31Status");if(s)s.textContent="Data guardada neste aparelho; confira a internet para sincronizar.";}
+ }
+ async function baixar(){
+  try{
+   var r=await fetch(SUPABASE_URL+"/rest/v1/config?chave=eq."+CHAVE+"&select=valor",{headers:sbH(),cache:"no-store"});
+   if(r.ok){var rows=await r.json();if(rows&&rows[0]&&rows[0].valor){var v=JSON.parse(rows[0].valor);if(v&&v.vencimento){estado=v;try{localStorage.setItem(LS,JSON.stringify(estado))}catch(e){}}}}
+  }catch(e){}
+  montar();
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){montar();baixar()});
+ else{montar();baixar()}
+ setInterval(montar,3600000);
+ window.__mkDominioAlerta={dias:dias,estado:function(){return estado}};
+})();
+</script>
 <div id="mkInstallBar" style="display:none;position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#0b1220;color:#fff;border:1px solid #d4af37;border-radius:16px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.55);font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto">
 <b>Instalar a Central MK</b><div style="font-size:13px;opacity:.85;margin:4px 0 10px">Toque em instalar para deixar no aparelho. Depois de instalado, não pede mais.</div>
 <button id="mkInstallBtn" style="background:#d4af37;color:#111;border:0;border-radius:999px;padding:11px 18px;font-weight:800;cursor:pointer">📲 Instalar agora</button>
