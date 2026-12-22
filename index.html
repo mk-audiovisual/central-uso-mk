@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v32 — Painel Corporativo</title>
+<title>Central MK v33 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
@@ -196,12 +196,13 @@ try{obs=new MutationObserver(function(){tentar()});
     <h1>CENTRAL MK</h1>
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
   </div>
-  <div class="header-actions"><span class="selo-v">v32</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v33</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
     <button class="tab active" onclick="showTab('uso',this)">USO</button>
     <button class="tab" onclick="showTab('sistemas',this)">SISTEMAS</button>
+    <button class="tab" onclick="showTab('linksnovos',this)">🔗 MEUS SISTEMAS</button>
     <button class="tab" onclick="showTab('logins',this)">LOGINS<span id="loginBadge"></span></button><button class="tab" onclick="showTab('alugueis',this)">ALUGUÉIS</button><button class="tab" onclick="showTab('backup',this)">BACKUP</button><button class="tab" onclick="showTab('acessos',this)">🔐 MEUS ACESSOS</button><button class="tab" onclick="showTab('exclusoes',this)">EXCLUSÕES</button><button class="tab" onclick="showTab('erros',this)">ERROS<span id="errosBadge"></span></button><button class="tab" onclick="showTab('dispositivos',this)">DISPOSITIVOS</button><button class="tab" onclick="showTab('documentos',this)">📁 MEUS DOCUMENTOS</button>
   </div>
 
@@ -593,6 +594,43 @@ try{obs=new MutationObserver(function(){tentar()});
     </div>
   </div>
 
+  <div id="viewLinksnovos" style="display:none">
+  <style id="v33-links-css">
+  #viewLinksnovos .ln-hero{background:linear-gradient(135deg,rgba(212,175,55,.20),rgba(20,30,55,.65));border:1px solid rgba(212,175,55,.55);border-radius:20px;padding:20px;margin-bottom:14px}
+  #viewLinksnovos .ln-hero h2{font-size:26px;margin:0 0 6px;color:#f5d67b;letter-spacing:.5px}
+  #viewLinksnovos .ln-hero p{margin:0;color:#cfe0ee;line-height:1.55}
+  #viewLinksnovos .ln-busca{width:100%;box-sizing:border-box;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:#fff;font-size:16px;margin:12px 0 4px}
+  #viewLinksnovos .ln-cat{font-size:13px;font-weight:800;letter-spacing:1.5px;color:#f5d67b;margin:20px 2px 10px;text-transform:uppercase}
+  #viewLinksnovos .ln-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+  #viewLinksnovos .ln-card{display:block;text-decoration:none;color:inherit;background:linear-gradient(160deg,rgba(30,41,59,.85),rgba(10,15,28,.88));border:1px solid rgba(212,175,55,.28);border-radius:18px;padding:16px;transition:.18s;box-shadow:0 14px 34px rgba(0,0,0,.28)}
+  #viewLinksnovos .ln-card:hover,#viewLinksnovos .ln-card:focus-visible{transform:translateY(-2px);border-color:rgba(212,175,55,.75);outline:none}
+  #viewLinksnovos .ln-topo{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+  #viewLinksnovos .ln-cara{position:relative;flex:0 0 auto;width:56px;height:56px;border-radius:16px;background:linear-gradient(145deg,#1c1607,#0b1220);border:1px solid rgba(212,175,55,.65);display:grid;place-items:center;font-size:28px;overflow:hidden}
+  #viewLinksnovos .ln-cara img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  #viewLinksnovos .ln-nome{font-size:17px;font-weight:900;color:#fff;line-height:1.25}
+  #viewLinksnovos .ln-desc{font-size:12.5px;color:#94a3b8;line-height:1.45;margin-top:2px}
+  #viewLinksnovos .ln-link{font-size:12.5px;color:#7dd3fc;word-break:break-all;line-height:1.5}
+  #viewLinksnovos .ln-selo{display:inline-block;margin-top:10px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:900;letter-spacing:.3px}
+  #viewLinksnovos .ln-ok{background:rgba(34,197,94,.16);border:1px solid #22c55e;color:#86efac}
+  #viewLinksnovos .ln-virando{background:rgba(245,158,11,.16);border:1px solid #f59e0b;color:#fde68a}
+  #viewLinksnovos .ln-depois{background:rgba(56,189,248,.14);border:1px solid #38bdf8;color:#bae6fd}
+  #viewLinksnovos .ln-travado{background:rgba(225,29,72,.16);border:1px solid #e11d48;color:#fda4af}
+  #viewLinksnovos .ln-acoes{display:flex;gap:8px;margin-top:12px}
+  #viewLinksnovos .ln-abrir{flex:1;text-align:center;background:linear-gradient(135deg,#d4af37,#f5d67b);color:#171106;font-weight:900;border-radius:12px;padding:11px 10px;font-size:14px}
+  #viewLinksnovos .ln-copiar{background:rgba(56,189,248,.10);color:#7dd3fc;border:1px solid rgba(56,189,248,.35);border-radius:12px;padding:11px 13px;font-weight:800;cursor:pointer;font-size:13px}
+  #viewLinksnovos .ln-vazio{text-align:center;color:#94a3b8;padding:26px 12px}
+  @media(max-width:640px){#viewLinksnovos .ln-grid{grid-template-columns:1fr 1fr;gap:9px}#viewLinksnovos .ln-card{padding:13px}#viewLinksnovos .ln-cara{width:48px;height:48px;font-size:24px;border-radius:14px}#viewLinksnovos .ln-nome{font-size:15px}}
+  @media(max-width:380px){#viewLinksnovos .ln-grid{grid-template-columns:1fr}}
+  </style>
+    <div class="ln-hero">
+      <h2>🔗 Meus Sistemas</h2>
+      <p>Todos os seus sistemas num lugar só, com a carinha de cada um e o <b>link novo do domínio MK</b>. Tocou no cartão, abriu. Os links velhos do GitHub saíram daqui.</p>
+      <input class="ln-busca" id="lnBusca" type="text" placeholder="🔎 Buscar sistema... ex.: ponto, 360, refeições" autocomplete="off">
+      <p style="margin-top:10px;font-size:13px">✅ <b>Link novo no ar</b> abre direto no domínio novo. 🟡 <b>Endereço criado</b> já tem o nome reservado e está virando. ⏰ <b>Vira hoje às 18h</b> ainda abre no endereço atual até a virada, para ninguém ficar sem entrar.</p>
+    </div>
+    <div id="lnLista"><div class="ln-vazio">Carregando seus sistemas...</div></div>
+  </div>
+
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -607,7 +645,7 @@ var APPS = {
   "controle-de-experiencia": { nome: "Controle de Experiência", url: "https://mk-audiovisual.github.io/controle-de-experiencia/" },
   "almoxarifado": { nome: "Almoxarifado — SaneGestão Pro", url: "https://mk-audiovisual.github.io/almoxarifado/" },
   "controle-de-frota": { nome: "Controle de Frota", url: "https://mk-audiovisual.github.io/controle-de-frota/" },
-  "central-uso-mk": { nome: "Central de Uso", url: "https://mk-audiovisual.github.io/central-uso-mk/" },"geosnap": { nome: "GeoSnap", url: "https://mk-audiovisual.github.io/GeoSnap-Fotos-Georreferenciadas/" },"foto-hora": { nome: "Foto Hora", url: "https://mk-audiovisual.github.io/foto-hora/" }
+  "central-uso-mk": { nome: "Central de Uso", url: "https://central.mkaudiovisualoficial.com.br/" },"geosnap": { nome: "GeoSnap", url: "https://mk-audiovisual.github.io/GeoSnap-Fotos-Georreferenciadas/" },"foto-hora": { nome: "Foto Hora", url: "https://mk-audiovisual.github.io/foto-hora/" }
 };
 var DATA = null;
 var ROWS = [];
@@ -617,13 +655,14 @@ function copiar(id){
   else { var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch(e){} ta.remove(); }
 }
 function showTab(which, btn){
-  ["uso", "sistemas", "logins", "alugueis", "backup", "acessos", "exclusoes", "erros", "dispositivos", "documentos"].forEach(function(v){
+  ["uso", "sistemas", "linksnovos", "logins", "alugueis", "backup", "acessos", "exclusoes", "erros", "dispositivos", "documentos"].forEach(function(v){
     var el = document.getElementById("view" + v.charAt(0).toUpperCase() + v.slice(1));
     if(el) el.style.display = which === v ? "" : "none";
   });
   document.querySelectorAll(".tab").forEach(function(t){ t.classList.remove("active"); });
   if(btn) btn.classList.add("active");
   if(which === "sistemas") loadSistemas();
+  if(which === "linksnovos") loadLinksNovos();
   if(which === "acessos") maMostrarAcessos();
   if(which === "exclusoes") loadExclusoes();
   if(which === "logins"){ checkAdmin(); montarSistemasCheckboxes(); loadResets(); loadLoginsList(); }
@@ -2529,6 +2568,7 @@ async function excluirDocumento(id){
     <video id="mkTutorialVideo" controls playsinline preload="metadata" src="tutorial-central.mp4"></video>
     <ol class="mk-tutorial-steps">
       <li>Na aba Uso, acompanhe acessos, aparelhos e armazenamento dos vídeos.</li>
+      <li>Em Meus Sistemas, toque no cartão com a carinha do sistema para abrir pelo link novo do domínio MK. O selo mostra se o link novo já está no ar ou se ainda vai virar.</li>
       <li>Em Sistemas, abra cada aplicativo e use Travar ou Destravar, confirmando com a senha de administrador ou, se estiver cadastrado e permitido neste aparelho, com o rosto.</li>
       <li>Em Logins, cadastre a pessoa, escolha sistemas e abas permitidas e marque administrador somente quando necessário.</li>
       <li>Reconhecimento facial opcional: entre primeiro com a senha, abra Logins, escolha as áreas permitidas, confirme o entendimento e a senha, toque em Cadastrar meu rosto e permita a câmera frontal. Nenhuma foto é salva ou enviada; o modelo do rosto fica criptografado somente neste aparelho.</li>
@@ -2575,7 +2615,7 @@ function ind(txt){
   el.textContent=" · "+txt;
 }
 function abaVisivel(){
-  var abas=["uso","sistemas","logins","alugueis","backup","acessos","exclusoes","erros","dispositivos","documentos"];
+  var abas=["uso","sistemas","linksnovos","logins","alugueis","backup","acessos","exclusoes","erros","dispositivos","documentos"];
   for(var i=0;i<abas.length;i++){
     var el=$("view"+abas[i].charAt(0).toUpperCase()+abas[i].slice(1));
     if(el&&el.style.display!=="none")return abas[i];
@@ -2948,10 +2988,10 @@ tbody tr:hover{background:rgba(212,175,55,.045)}td a,a{color:#7dd3fc}
    clicam nos mesmos botões. Nenhuma função de dados é substituída. */
 (function(){
   var ORDEM=[
-    ["Principal","uso"],["Principal","sistemas"],["Principal","logins"],["Principal","acessos"],["Principal","documentos"],
+    ["Principal","uso"],["Principal","sistemas"],["Principal","linksnovos"],["Principal","logins"],["Principal","acessos"],["Principal","documentos"],
     ["Gestão","alugueis"],["Gestão","backup"],["Gestão","exclusoes"],["Gestão","erros"],["Gestão","dispositivos"]
   ];
-  var ICONES={uso:"📊 Uso",sistemas:"🧩 Sistemas",logins:"👥 Logins",acessos:"🔐 Meus Acessos",documentos:"📁 Documentos",alugueis:"💳 Aluguéis",backup:"💾 Backup",exclusoes:"🗑️ Exclusões",erros:"⚠️ Erros",dispositivos:"📱 Dispositivos"};
+  var ICONES={uso:"📊 Uso",sistemas:"🧩 Sistemas",linksnovos:"🔗 Meus Sistemas",logins:"👥 Logins",acessos:"🔐 Meus Acessos",documentos:"📁 Documentos",alugueis:"💳 Aluguéis",backup:"💾 Backup",exclusoes:"🗑️ Exclusões",erros:"⚠️ Erros",dispositivos:"📱 Dispositivos"};
   function chaveDoBotao(btn){
     var oc=btn.getAttribute("onclick")||"";
     var m=oc.match(/showTab\('([^']+)'/);
@@ -3122,6 +3162,131 @@ tbody tr:hover{background:rgba(212,175,55,.045)}td a,a{color:#7dd3fc}
      else{btn.disabled=false;msg.textContent="Instalação cancelada. Quando quiser, feche e abra a Central de novo para o botão voltar.";btn.textContent="Entendi";window.__mkDeferredInstall=null}
    }catch(e){btn.disabled=false;waiting()}
  };
+})();
+</script>
+<script id="v33-links-js">
+/* Central v33 — aba Meus Sistemas: cartoes com a carinha de cada sistema,
+   link novo do dominio MK, tocou abriu. Links velhos do GitHub fora da tela.
+   Estado honesto por sistema em 22/12/2026:
+   - "ok": link novo ja no ar (Central).
+   - "virando": endereco novo ja criado no Registro.br, sistema virando
+     (bingo, foto, geosnap, mapa, series, links — menos usados, 22/12).
+   - "depois": vira hoje as 18h (EAD e controle da Stephanie so as 18h;
+     tecnico de seguranca nao mexer ainda). Ate virar, o cartao abre no
+     endereco atual para ninguem ficar sem entrar; o selo avisa.
+   A lista cruza com a tabela `sistemas` da Central (trava e sistema novo
+   aparecem sozinhos); sem internet, usa o catalogo abaixo. */
+var LN_DOMINIO = "mkaudiovisualoficial.com.br";
+var LN_CATALOGO = [
+  {cat:"MK Audiovisual", codigo:"central-uso-mk", nome:"Central de Uso MK", desc:"Uso, sistemas, logins e acessos", ico:"🧭", sub:"central", estado:"ok", atual:"https://central.mkaudiovisualoficial.com.br/"},
+  {cat:"MK Audiovisual", codigo:"mk-contratos", nome:"MK Contratos", desc:"Contratos, recibos e financeiro", ico:"📝", sub:"contrato", estado:"depois", atual:"https://mk-audiovisual.github.io/"},
+  {cat:"MK Audiovisual", codigo:"mk-360", nome:"MK Captura 360", desc:"Plataforma 360, moldura e QR do cliente", ico:"🎥", sub:"360", estado:"depois", atual:"https://mk-audiovisual.github.io/mk-captura-360/"},
+  {cat:"MK Audiovisual", codigo:"galeria-virtual", nome:"Galeria Virtual MK", desc:"Experiência no Quest 3S", ico:"🥽", sub:"galeria", estado:"depois", atual:"https://mk-audiovisual.github.io/galeria-virtual-mk/"},
+  {cat:"MK Audiovisual", codigo:"mk-links", nome:"MK Links", desc:"Links e aplicativos para baixar", ico:"🔗", sub:"links", estado:"virando", atual:"https://mk-audiovisual.github.io/mk-links/"},
+  {cat:"MK Audiovisual", codigo:"mk-series", nome:"MK Séries", desc:"Séries em português", ico:"🍿", sub:"series", estado:"virando", atual:"https://mk-audiovisual.github.io/mk-series/"},
+  {cat:"MK Audiovisual", codigo:"bingo", nome:"MK Bingos", desc:"Cartela automática, sem login", ico:"🎱", sub:"bingo", estado:"virando", atual:"https://mk-audiovisual.github.io/bingo-2.0/"},
+  {cat:"Trabalho — REP / Sabesp", codigo:"controle-de-ponto", nome:"Controle de Ponto", desc:"Batida pelo rosto e arquivo AFDT", ico:"🕐", sub:"ponto", estado:"depois", atual:"https://mk-audiovisual.github.io/controle-de-ponto/"},
+  {cat:"Trabalho — REP / Sabesp", codigo:"refeicoes", nome:"Controle de Refeições", desc:"Marmitas, VR e pedido pelo link", ico:"🍱", sub:"refeicoes", estado:"depois", atual:"https://mk-audiovisual.github.io/refeicoes-novo/"},
+  {cat:"Trabalho — REP / Sabesp", codigo:"treinamento-ead", nome:"Treinamento EAD", desc:"Vídeos, avaliação e certificado", ico:"🎓", sub:"ead", estado:"depois", atual:"https://mk-audiovisual.github.io/treinamento-ead/"},
+  {cat:"Trabalho — REP / Sabesp", codigo:"almoxarifado", nome:"Almoxarifado", desc:"Estoque, pedidos, EPI e ferramentas", ico:"📦", sub:"almoxarifado", estado:"depois", atual:"https://mk-audiovisual.github.io/almoxarifado/"},
+  {cat:"Trabalho — REP / Sabesp", codigo:"controle-de-experiencia", nome:"Controle de Experiência", desc:"Funcionários, EPI e certificados", ico:"🦺", sub:"experiencia", estado:"depois", atual:"https://mk-audiovisual.github.io/controle-de-experiencia/"},
+  {cat:"Trabalho — REP / Sabesp", codigo:"holerite", nome:"Holerite", desc:"Contracheque e assinatura", ico:"🧾", sub:"holerite", estado:"depois", atual:"https://mk-audiovisual.github.io/holerite/"},
+  {cat:"Trabalho — REP / Sabesp", codigo:"abastecimento", nome:"Abastecimento — REP", desc:"Diesel por obra, em litros", ico:"⛽", sub:"abastecimento", estado:"depois", atual:"https://mk-audiovisual.github.io/abastecimento/"},
+  {cat:"Trabalho — REP / Sabesp", codigo:"controle-de-frota", nome:"Controle de Frota", desc:"Veículos, multas e manutenção", ico:"🚚", sub:"frota", estado:"depois", atual:"https://mk-audiovisual.github.io/controle-de-frota/"},
+  {cat:"Trabalho — REP / Sabesp", codigo:"mapa-redes", nome:"Mapa de Redes", desc:"Redes, PV/PI e medição em metros", ico:"🗺️", sub:"mapa", estado:"virando", atual:"https://mk-audiovisual.github.io/mapa-redes/"},
+  {cat:"Trabalho — REP / Sabesp", codigo:"permissoes-sst", nome:"Permissões SST", desc:"Escavação, DDS e içamento", ico:"⛑️", sub:"permissoes", estado:"depois", atual:"https://mk-audiovisual.github.io/permissoes-sst/"},
+  {cat:"Outros", codigo:"foto-hora", nome:"Foto com Hora", desc:"Foto com carimbo de data e hora", ico:"📸", sub:"foto", estado:"virando", atual:"https://mk-audiovisual.github.io/foto-hora/"},
+  {cat:"Outros", codigo:"geosnap", nome:"GeoSnap", desc:"Fotos georreferenciadas", ico:"📍", sub:"geosnap", estado:"virando", atual:"https://mk-audiovisual.github.io/GeoSnap-Fotos-Georreferenciadas/"},
+  {cat:"Outros", codigo:"meus-aplicativos", nome:"Meus Aplicativos", desc:"Todos os aplicativos num lugar só", ico:"📱", sub:"aplicativos", estado:"depois", atual:"https://mk-audiovisual.github.io/meus-aplicativos/"},
+  {cat:"Outros", codigo:"gerador-aplicativos", nome:"Gerador de Aplicativos", desc:"Transforma link em aplicativo", ico:"🛠️", sub:"gerador", estado:"depois", atual:"https://mk-audiovisual.github.io/gerador-aplicativos/"}
+];
+var LN_REGISTRO = null; /* linhas da tabela sistemas, quando carregar */
+function lnNovo(s){ return "https://" + s.sub + "." + LN_DOMINIO + "/"; }
+function lnAbre(s){
+  /* Link novo no ar abre no novo. Virando/depois abre no atual ate a
+     virada terminar — o selo do cartao deixa isso claro. Se o registro
+     da Central ja apontar para o dominio novo, ele manda. */
+  if(s.estado === "ok") return lnNovo(s);
+  if(LN_REGISTRO && LN_REGISTRO[s.codigo] && LN_REGISTRO[s.codigo].link &&
+     LN_REGISTRO[s.codigo].link.indexOf(LN_DOMINIO) !== -1) return LN_REGISTRO[s.codigo].link;
+  return s.atual;
+}
+function lnEstado(s){
+  if(LN_REGISTRO && LN_REGISTRO[s.codigo] && LN_REGISTRO[s.codigo].travado) return "travado";
+  if(s.estado !== "ok" && LN_REGISTRO && LN_REGISTRO[s.codigo] && LN_REGISTRO[s.codigo].link &&
+     LN_REGISTRO[s.codigo].link.indexOf(LN_DOMINIO) !== -1) return "ok";
+  return s.estado;
+}
+function lnEsc(t){ return String(t == null ? "" : t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function lnCartao(s){
+  var estado = lnEstado(s), abre = lnAbre(s), novo = lnNovo(s);
+  var selo = estado === "ok" ? '<span class="ln-selo ln-ok">✅ Link novo no ar</span>'
+    : estado === "virando" ? '<span class="ln-selo ln-virando">🟡 Endereço criado — virando</span>'
+    : estado === "travado" ? '<span class="ln-selo ln-travado">🔒 Travado na Central</span>'
+    : '<span class="ln-selo ln-depois">⏰ Vira hoje às 18h</span>';
+  var icone = s.atual.replace(/\/?$/, "/") + "icon-192.png";
+  return '<a class="ln-card" href="' + lnEsc(abre) + '" target="_blank" rel="noopener" aria-label="Abrir ' + lnEsc(s.nome) + '">' +
+    '<div class="ln-topo"><div class="ln-cara">' + s.ico +
+      '<img src="' + lnEsc(icone) + '" alt="" loading="lazy" onerror="this.remove()"></div>' +
+      '<div><div class="ln-nome">' + lnEsc(s.nome) + '</div><div class="ln-desc">' + lnEsc(s.desc) + '</div></div></div>' +
+    '<div class="ln-link">' + lnEsc(novo.replace("https://","")) + '</div>' + selo +
+    '<div class="ln-acoes"><span class="ln-abrir">Abrir</span>' +
+    '<button type="button" class="ln-copiar" data-ln-copiar="' + lnEsc(abre) + '">Copiar link</button></div></a>';
+}
+function renderLinksNovos(){
+  var lista = document.getElementById("lnLista");
+  if(!lista) return;
+  var buscaEl = document.getElementById("lnBusca");
+  var q = buscaEl ? buscaEl.value.trim().toLowerCase() : "";
+  var itens = LN_CATALOGO.slice();
+  /* Sistema novo cadastrado na Central aparece sozinho, com carinha generica. */
+  if(LN_REGISTRO){
+    Object.keys(LN_REGISTRO).forEach(function(codigo){
+      var jaTem = itens.some(function(s){ return s.codigo === codigo; });
+      var r = LN_REGISTRO[codigo];
+      if(!jaTem && r.link && !/ma[- ]?viana/i.test(codigo + " " + (r.nome || ""))){
+        itens.push({cat:"Outros", codigo:codigo, nome:r.nome || codigo, desc:"Sistema cadastrado na Central", ico:"🧩", sub:codigo, estado:(r.link.indexOf(LN_DOMINIO) !== -1 ? "ok" : "depois"), atual:r.link});
+      }
+    });
+  }
+  if(q) itens = itens.filter(function(s){ return (s.nome + " " + s.desc + " " + s.sub).toLowerCase().indexOf(q) !== -1; });
+  if(!itens.length){ lista.innerHTML = '<div class="ln-vazio">Nenhum sistema com esse nome. Apague a busca para ver todos.</div>'; return; }
+  var html = "", catAtual = "";
+  itens.forEach(function(s){
+    if(s.cat !== catAtual){ if(catAtual) html += "</div>"; html += '<div class="ln-cat">' + lnEsc(s.cat) + '</div><div class="ln-grid">'; catAtual = s.cat; }
+    html += lnCartao(s);
+  });
+  html += "</div>";
+  lista.innerHTML = html;
+  lista.querySelectorAll("[data-ln-copiar]").forEach(function(b){
+    b.addEventListener("click", function(ev){
+      ev.preventDefault(); ev.stopPropagation();
+      var t = b.getAttribute("data-ln-copiar");
+      function feito(){ b.textContent = "Copiado ✓"; setTimeout(function(){ b.textContent = "Copiar link"; }, 1800); }
+      if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(feito).catch(function(){ prompt("Copie o link:", t); });
+      else prompt("Copie o link:", t);
+    });
+  });
+}
+var LN_CARREGANDO = false;
+function loadLinksNovos(){
+  renderLinksNovos(); /* catalogo na hora, sem esperar o banco */
+  if(LN_CARREGANDO) return;
+  LN_CARREGANDO = true;
+  fetch(SUPABASE_URL + "/rest/v1/sistemas?select=codigo,nome,link,travado&order=nome", { headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY }, cache: "no-store" })
+    .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); })
+    .then(function(rows){
+      LN_REGISTRO = {};
+      (rows || []).forEach(function(r){ LN_REGISTRO[r.codigo] = r; });
+      renderLinksNovos();
+    })
+    .catch(function(){ /* sem internet: catalogo continua valendo */ })
+    .then(function(){ LN_CARREGANDO = false; });
+}
+(function(){
+  var busca = document.getElementById("lnBusca");
+  if(busca) busca.addEventListener("input", renderLinksNovos);
+  renderLinksNovos();
 })();
 </script>
 </body>
