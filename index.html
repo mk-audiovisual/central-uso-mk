@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v35 — Painel Corporativo</title>
+<title>Central MK v36 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -215,7 +215,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <h1>CENTRAL MK</h1>
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
   </div>
-  <div class="header-actions"><span class="selo-v">v35</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v36</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -645,7 +645,7 @@ try{obs=new MutationObserver(function(){tentar()});
       <h2>🔗 Meus Sistemas</h2>
       <p>Todos os seus sistemas num lugar só, com a carinha de cada um e o <b>link novo do domínio MK</b>. Tocou no cartão, abriu. Os links velhos do GitHub saíram daqui.</p>
       <input class="ln-busca" id="lnBusca" type="text" placeholder="🔎 Buscar sistema... ex.: ponto, 360, refeições" autocomplete="off">
-      <p style="margin-top:10px;font-size:13px">✅ <b>Link novo no ar</b> abre direto no domínio novo. 🟡 <b>Endereço criado</b> já tem o nome reservado e está virando. ⏰ <b>Vira hoje às 18h</b> ainda abre no endereço atual até a virada, para ninguém ficar sem entrar.</p>
+      <p style="margin-top:10px;font-size:13px">✅ <b>Link novo no ar</b> abre direto no domínio novo da MK. 🔒 <b>Travado na Central</b> está bloqueado por você e não abre para ninguém.</p>
     </div>
     <div id="lnLista"><div class="ln-vazio">Carregando seus sistemas...</div></div>
   </div>
@@ -3157,7 +3157,7 @@ tbody tr:hover{background:rgba(212,175,55,.045)}td a,a{color:#7dd3fc}
    var d=window.__mkDiag||{};
    var el=document.getElementById("mkInstallDiag");
    if(!el){el=document.createElement("div");el.id="mkInstallDiag";el.style.cssText="font-size:11px;opacity:.75;margin-top:8px;line-height:1.5;word-break:break-word";bar.appendChild(el)}
-   el.textContent="Diagnóstico v35: endereço "+(d.protocolo||"?")+" · cadeado "+(d.seguro?"sim":"NÃO")+" · sistema offline "+(d.sw||"?")+" · ficha do aplicativo "+(d.manifest||"?")+" · botão de instalar liberado pelo Chrome: "+(d.prompt?"sim":"ainda não");
+   el.textContent="Diagnóstico v36: endereço "+(d.protocolo||"?")+" · cadeado "+(d.seguro?"sim":"NÃO")+" · sistema offline "+(d.sw||"?")+" · ficha do aplicativo "+(d.manifest||"?")+" · botão de instalar liberado pelo Chrome: "+(d.prompt?"sim":"ainda não");
  }
  function ready(){
    msg.textContent="Toque em instalar para deixar no aparelho. Depois de instalado, não pede mais.";
@@ -3191,47 +3191,48 @@ tbody tr:hover{background:rgba(212,175,55,.045)}td a,a{color:#7dd3fc}
 })();
 </script>
 <script id="v33-links-js">
-/* Central v33 — aba Meus Sistemas: cartoes com a carinha de cada sistema,
-   link novo do dominio MK, tocou abriu. Links velhos do GitHub fora da tela.
-   Estado honesto por sistema em 22/12/2026:
-   - "ok": link novo ja no ar (Central).
-   - "virando": endereco novo ja criado no Registro.br, sistema virando
-     (bingo, foto, geosnap, mapa, series, links — menos usados, 22/12).
-   - "depois": vira hoje as 18h (EAD e controle da Stephanie so as 18h;
-     tecnico de seguranca nao mexer ainda). Ate virar, o cartao abre no
-     endereco atual para ninguem ficar sem entrar; o selo avisa.
+/* Central v33/v36 — aba Meus Sistemas: cartoes com a carinha de cada
+   sistema, link novo do dominio MK, tocou abriu. Links velhos do GitHub
+   fora da tela.
+   v36 (23/12/2026): o selo de virada das 18h era de 22/12 e ficou velho
+   (print dele 01:10: Contratos/360/Galeria ainda com esse aviso).
+   Conferidos ao vivo com curl em 23/12: os 21 subdominios do catalogo
+   respondem 200 com o sistema certo, entao todos sao "ok" (link novo
+   no ar) e abrem/copiam o endereco novo. "virando"/"depois" ficam so
+   como reserva para sistema futuro fora do dominio, sem horario no selo.
    A lista cruza com a tabela `sistemas` da Central (trava e sistema novo
    aparecem sozinhos); sem internet, usa o catalogo abaixo. */
 var LN_DOMINIO = "mkaudiovisualoficial.com.br";
 var LN_CATALOGO = [
   {cat:"MK Audiovisual", codigo:"central-uso-mk", nome:"Central de Uso MK", desc:"Uso, sistemas, logins e acessos", ico:"🧭", sub:"central", estado:"ok", atual:"https://central.mkaudiovisualoficial.com.br/"},
-  {cat:"MK Audiovisual", codigo:"mk-contratos", nome:"MK Contratos", desc:"Contratos, recibos e financeiro", ico:"📝", sub:"contrato", estado:"depois", atual:"https://mk-audiovisual.github.io/"},
-  {cat:"MK Audiovisual", codigo:"mk-360", nome:"MK Captura 360", desc:"Plataforma 360, moldura e QR do cliente", ico:"🎥", sub:"360", estado:"depois", atual:"https://mk-audiovisual.github.io/mk-captura-360/"},
-  {cat:"MK Audiovisual", codigo:"galeria-virtual", nome:"Galeria Virtual MK", desc:"Experiência no Quest 3S", ico:"🥽", sub:"galeria", estado:"depois", atual:"https://mk-audiovisual.github.io/galeria-virtual-mk/"},
-  {cat:"MK Audiovisual", codigo:"mk-links", nome:"MK Links", desc:"Links e aplicativos para baixar", ico:"🔗", sub:"links", estado:"virando", atual:"https://mk-audiovisual.github.io/mk-links/"},
-  {cat:"MK Audiovisual", codigo:"mk-series", nome:"MK Séries", desc:"Séries em português", ico:"🍿", sub:"series", estado:"virando", atual:"https://mk-audiovisual.github.io/mk-series/"},
-  {cat:"MK Audiovisual", codigo:"bingo", nome:"MK Bingos", desc:"Cartela automática, sem login", ico:"🎱", sub:"bingo", estado:"virando", atual:"https://mk-audiovisual.github.io/bingo-2.0/"},
-  {cat:"Trabalho — REP / Sabesp", codigo:"controle-de-ponto", nome:"Controle de Ponto", desc:"Batida pelo rosto e arquivo AFDT", ico:"🕐", sub:"ponto", estado:"depois", atual:"https://mk-audiovisual.github.io/controle-de-ponto/"},
-  {cat:"Trabalho — REP / Sabesp", codigo:"refeicoes", nome:"Controle de Refeições", desc:"Marmitas, VR e pedido pelo link", ico:"🍱", sub:"refeicoes", estado:"depois", atual:"https://mk-audiovisual.github.io/refeicoes-novo/"},
-  {cat:"Trabalho — REP / Sabesp", codigo:"treinamento-ead", nome:"Treinamento EAD", desc:"Vídeos, avaliação e certificado", ico:"🎓", sub:"ead", estado:"depois", atual:"https://mk-audiovisual.github.io/treinamento-ead/"},
-  {cat:"Trabalho — REP / Sabesp", codigo:"almoxarifado", nome:"Almoxarifado", desc:"Estoque, pedidos, EPI e ferramentas", ico:"📦", sub:"almoxarifado", estado:"depois", atual:"https://mk-audiovisual.github.io/almoxarifado/"},
-  {cat:"Trabalho — REP / Sabesp", codigo:"controle-de-experiencia", nome:"Controle de Experiência", desc:"Funcionários, EPI e certificados", ico:"🦺", sub:"experiencia", estado:"depois", atual:"https://mk-audiovisual.github.io/controle-de-experiencia/"},
-  {cat:"Trabalho — REP / Sabesp", codigo:"holerite", nome:"Holerite", desc:"Contracheque e assinatura", ico:"🧾", sub:"holerite", estado:"depois", atual:"https://mk-audiovisual.github.io/holerite/"},
-  {cat:"Trabalho — REP / Sabesp", codigo:"abastecimento", nome:"Abastecimento — REP", desc:"Diesel por obra, em litros", ico:"⛽", sub:"abastecimento", estado:"depois", atual:"https://mk-audiovisual.github.io/abastecimento/"},
-  {cat:"Trabalho — REP / Sabesp", codigo:"controle-de-frota", nome:"Controle de Frota", desc:"Veículos, multas e manutenção", ico:"🚚", sub:"frota", estado:"depois", atual:"https://mk-audiovisual.github.io/controle-de-frota/"},
-  {cat:"Trabalho — REP / Sabesp", codigo:"mapa-redes", nome:"Mapa de Redes", desc:"Redes, PV/PI e medição em metros", ico:"🗺️", sub:"mapa", estado:"virando", atual:"https://mk-audiovisual.github.io/mapa-redes/"},
-  {cat:"Trabalho — REP / Sabesp", codigo:"permissoes-sst", nome:"Permissões SST", desc:"Escavação, DDS e içamento", ico:"⛑️", sub:"permissoes", estado:"depois", atual:"https://mk-audiovisual.github.io/permissoes-sst/"},
-  {cat:"Outros", codigo:"foto-hora", nome:"Foto com Hora", desc:"Foto com carimbo de data e hora", ico:"📸", sub:"foto", estado:"virando", atual:"https://mk-audiovisual.github.io/foto-hora/"},
-  {cat:"Outros", codigo:"geosnap", nome:"GeoSnap", desc:"Fotos georreferenciadas", ico:"📍", sub:"geosnap", estado:"virando", atual:"https://mk-audiovisual.github.io/GeoSnap-Fotos-Georreferenciadas/"},
-  {cat:"Outros", codigo:"meus-aplicativos", nome:"Meus Aplicativos", desc:"Todos os aplicativos num lugar só", ico:"📱", sub:"aplicativos", estado:"depois", atual:"https://mk-audiovisual.github.io/meus-aplicativos/"},
-  {cat:"Outros", codigo:"gerador-aplicativos", nome:"Gerador de Aplicativos", desc:"Transforma link em aplicativo", ico:"🛠️", sub:"gerador", estado:"depois", atual:"https://mk-audiovisual.github.io/gerador-aplicativos/"}
+  {cat:"MK Audiovisual", codigo:"mk-contratos", nome:"MK Contratos", desc:"Contratos, recibos e financeiro", ico:"📝", sub:"contrato", estado:"ok", atual:"https://contrato.mkaudiovisualoficial.com.br/"},
+  {cat:"MK Audiovisual", codigo:"mk-360", nome:"MK Captura 360", desc:"Plataforma 360, moldura e QR do cliente", ico:"🎥", sub:"360", estado:"ok", atual:"https://360.mkaudiovisualoficial.com.br/"},
+  {cat:"MK Audiovisual", codigo:"galeria-virtual", nome:"Galeria Virtual MK", desc:"Experiência no Quest 3S", ico:"🥽", sub:"galeria", estado:"ok", atual:"https://galeria.mkaudiovisualoficial.com.br/"},
+  {cat:"MK Audiovisual", codigo:"mk-links", nome:"MK Links", desc:"Links e aplicativos para baixar", ico:"🔗", sub:"links", estado:"ok", atual:"https://links.mkaudiovisualoficial.com.br/"},
+  {cat:"MK Audiovisual", codigo:"mk-series", nome:"MK Séries", desc:"Séries em português", ico:"🍿", sub:"series", estado:"ok", atual:"https://series.mkaudiovisualoficial.com.br/"},
+  {cat:"MK Audiovisual", codigo:"bingo", nome:"MK Bingos", desc:"Cartela automática, sem login", ico:"🎱", sub:"bingo", estado:"ok", atual:"https://bingo.mkaudiovisualoficial.com.br/"},
+  {cat:"Trabalho — REP / Sabesp", codigo:"controle-de-ponto", nome:"Controle de Ponto", desc:"Batida pelo rosto e arquivo AFDT", ico:"🕐", sub:"ponto", estado:"ok", atual:"https://ponto.mkaudiovisualoficial.com.br/"},
+  {cat:"Trabalho — REP / Sabesp", codigo:"refeicoes", nome:"Controle de Refeições", desc:"Marmitas, VR e pedido pelo link", ico:"🍱", sub:"refeicoes", estado:"ok", atual:"https://refeicoes.mkaudiovisualoficial.com.br/"},
+  {cat:"Trabalho — REP / Sabesp", codigo:"treinamento-ead", nome:"Treinamento EAD", desc:"Vídeos, avaliação e certificado", ico:"🎓", sub:"ead", estado:"ok", atual:"https://ead.mkaudiovisualoficial.com.br/"},
+  {cat:"Trabalho — REP / Sabesp", codigo:"almoxarifado", nome:"Almoxarifado", desc:"Estoque, pedidos, EPI e ferramentas", ico:"📦", sub:"almoxarifado", estado:"ok", atual:"https://almoxarifado.mkaudiovisualoficial.com.br/"},
+  {cat:"Trabalho — REP / Sabesp", codigo:"controle-de-experiencia", nome:"Controle de Experiência", desc:"Funcionários, EPI e certificados", ico:"🦺", sub:"experiencia", estado:"ok", atual:"https://experiencia.mkaudiovisualoficial.com.br/"},
+  {cat:"Trabalho — REP / Sabesp", codigo:"holerite", nome:"Holerite", desc:"Contracheque e assinatura", ico:"🧾", sub:"holerite", estado:"ok", atual:"https://holerite.mkaudiovisualoficial.com.br/"},
+  {cat:"Trabalho — REP / Sabesp", codigo:"abastecimento", nome:"Abastecimento — REP", desc:"Diesel por obra, em litros", ico:"⛽", sub:"abastecimento", estado:"ok", atual:"https://abastecimento.mkaudiovisualoficial.com.br/"},
+  {cat:"Trabalho — REP / Sabesp", codigo:"controle-de-frota", nome:"Controle de Frota", desc:"Veículos, multas e manutenção", ico:"🚚", sub:"frota", estado:"ok", atual:"https://frota.mkaudiovisualoficial.com.br/"},
+  {cat:"Trabalho — REP / Sabesp", codigo:"mapa-redes", nome:"Mapa de Redes", desc:"Redes, PV/PI e medição em metros", ico:"🗺️", sub:"mapa", estado:"ok", atual:"https://mapa.mkaudiovisualoficial.com.br/"},
+  {cat:"Trabalho — REP / Sabesp", codigo:"permissoes-sst", nome:"Permissões SST", desc:"Escavação, DDS e içamento", ico:"⛑️", sub:"permissoes", estado:"ok", atual:"https://permissoes.mkaudiovisualoficial.com.br/"},
+  {cat:"Outros", codigo:"foto-hora", nome:"Foto com Hora", desc:"Foto com carimbo de data e hora", ico:"📸", sub:"foto", estado:"ok", atual:"https://foto.mkaudiovisualoficial.com.br/"},
+  {cat:"Outros", codigo:"geosnap", nome:"GeoSnap", desc:"Fotos georreferenciadas", ico:"📍", sub:"geosnap", estado:"ok", atual:"https://geosnap.mkaudiovisualoficial.com.br/"},
+  {cat:"Outros", codigo:"meus-aplicativos", nome:"Meus Aplicativos", desc:"Todos os aplicativos num lugar só", ico:"📱", sub:"aplicativos", estado:"ok", atual:"https://aplicativos.mkaudiovisualoficial.com.br/"},
+  {cat:"Outros", codigo:"gerador-aplicativos", nome:"Gerador de Aplicativos", desc:"Transforma link em aplicativo", ico:"🛠️", sub:"gerador", estado:"ok", atual:"https://gerador.mkaudiovisualoficial.com.br/"}
 ];
 var LN_REGISTRO = null; /* linhas da tabela sistemas, quando carregar */
 function lnNovo(s){ return "https://" + s.sub + "." + LN_DOMINIO + "/"; }
 function lnAbre(s){
-  /* Link novo no ar abre no novo. Virando/depois abre no atual ate a
-     virada terminar — o selo do cartao deixa isso claro. Se o registro
-     da Central ja apontar para o dominio novo, ele manda. */
+  /* Link novo no ar abre no novo (todos do catalogo, v36). Sistema
+     futuro ainda fora do dominio abre no endereco atual, com selo
+     neutro. Se o registro da Central ja apontar para o dominio novo,
+     ele manda. */
   if(s.estado === "ok") return lnNovo(s);
   if(LN_REGISTRO && LN_REGISTRO[s.codigo] && LN_REGISTRO[s.codigo].link &&
      LN_REGISTRO[s.codigo].link.indexOf(LN_DOMINIO) !== -1) return LN_REGISTRO[s.codigo].link;
@@ -3249,8 +3250,8 @@ function lnCartao(s){
   var selo = estado === "ok" ? '<span class="ln-selo ln-ok">✅ Link novo no ar</span>'
     : estado === "virando" ? '<span class="ln-selo ln-virando">🟡 Endereço criado — virando</span>'
     : estado === "travado" ? '<span class="ln-selo ln-travado">🔒 Travado na Central</span>'
-    : '<span class="ln-selo ln-depois">⏰ Vira hoje às 18h</span>';
-  var icone = s.atual.replace(/\/?$/, "/") + "icon-192.png";
+    : '<span class="ln-selo ln-depois">🟡 Endereço atual</span>';
+  var icone = abre.replace(/\/?$/, "/") + "icon-192.png";
   return '<a class="ln-card" href="' + lnEsc(abre) + '" target="_blank" rel="noopener" aria-label="Abrir ' + lnEsc(s.nome) + '">' +
     '<div class="ln-topo"><div class="ln-cara">' + s.ico +
       '<img src="' + lnEsc(icone) + '" alt="" loading="lazy" onerror="this.remove()"></div>' +
