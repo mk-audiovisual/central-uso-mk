@@ -215,7 +215,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <h1>CENTRAL MK</h1>
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
   </div>
-  <div class="header-actions"><span class="selo-v">v36</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v37</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -664,7 +664,8 @@ var APPS = {
   "controle-de-experiencia": { nome: "Controle de Experiência", url: "https://mk-audiovisual.github.io/controle-de-experiencia/" },
   "almoxarifado": { nome: "Almoxarifado — SaneGestão Pro", url: "https://mk-audiovisual.github.io/almoxarifado/" },
   "controle-de-frota": { nome: "Controle de Frota", url: "https://mk-audiovisual.github.io/controle-de-frota/" },
-  "central-uso-mk": { nome: "Central de Uso", url: "https://central.mkaudiovisualoficial.com.br/" },"geosnap": { nome: "GeoSnap", url: "https://mk-audiovisual.github.io/GeoSnap-Fotos-Georreferenciadas/" },"foto-hora": { nome: "Foto Hora", url: "https://mk-audiovisual.github.io/foto-hora/" }
+  "central-uso-mk": { nome: "Central de Uso", url: "https://central.mkaudiovisualoficial.com.br/" },"geosnap": { nome: "GeoSnap", url: "https://mk-audiovisual.github.io/GeoSnap-Fotos-Georreferenciadas/" },"foto-hora": { nome: "Foto Hora", url: "https://mk-audiovisual.github.io/foto-hora/" },
+  "analise-perfil": { nome: "Análise de Perfil Comportamental", url: "https://contrato.mkaudiovisualoficial.com.br/analise-perfil/" }
 };
 var DATA = null;
 var ROWS = [];
@@ -3214,6 +3215,7 @@ var LN_CATALOGO = [
   {cat:"Trabalho — REP / Sabesp", codigo:"controle-de-ponto", nome:"Controle de Ponto", desc:"Batida pelo rosto e arquivo AFDT", ico:"🕐", sub:"ponto", estado:"ok", atual:"https://ponto.mkaudiovisualoficial.com.br/"},
   {cat:"Trabalho — REP / Sabesp", codigo:"refeicoes", nome:"Controle de Refeições", desc:"Marmitas, VR e pedido pelo link", ico:"🍱", sub:"refeicoes", estado:"ok", atual:"https://refeicoes.mkaudiovisualoficial.com.br/"},
   {cat:"Trabalho — REP / Sabesp", codigo:"treinamento-ead", nome:"Treinamento EAD", desc:"Vídeos, avaliação e certificado", ico:"🎓", sub:"ead", estado:"ok", atual:"https://ead.mkaudiovisualoficial.com.br/"},
+  {cat:"Trabalho — REP / Sabesp", codigo:"analise-perfil", nome:"Análise de Perfil Comportamental", desc:"Link do candidato e resultado no painel", ico:"🧠", sub:"analise-perfil", estado:"ok", direto:true, atual:"https://contrato.mkaudiovisualoficial.com.br/analise-perfil/"},
   {cat:"Trabalho — REP / Sabesp", codigo:"almoxarifado", nome:"Almoxarifado", desc:"Estoque, pedidos, EPI e ferramentas", ico:"📦", sub:"almoxarifado", estado:"ok", atual:"https://almoxarifado.mkaudiovisualoficial.com.br/"},
   {cat:"Trabalho — REP / Sabesp", codigo:"controle-de-experiencia", nome:"Controle de Experiência", desc:"Funcionários, EPI e certificados", ico:"🦺", sub:"experiencia", estado:"ok", atual:"https://experiencia.mkaudiovisualoficial.com.br/"},
   {cat:"Trabalho — REP / Sabesp", codigo:"holerite", nome:"Holerite", desc:"Contracheque e assinatura", ico:"🧾", sub:"holerite", estado:"ok", atual:"https://holerite.mkaudiovisualoficial.com.br/"},
@@ -3227,12 +3229,13 @@ var LN_CATALOGO = [
   {cat:"Outros", codigo:"gerador-aplicativos", nome:"Gerador de Aplicativos", desc:"Transforma link em aplicativo", ico:"🛠️", sub:"gerador", estado:"ok", atual:"https://gerador.mkaudiovisualoficial.com.br/"}
 ];
 var LN_REGISTRO = null; /* linhas da tabela sistemas, quando carregar */
-function lnNovo(s){ return "https://" + s.sub + "." + LN_DOMINIO + "/"; }
+function lnNovo(s){ if(s.direto && s.atual) return s.atual; return "https://" + s.sub + "." + LN_DOMINIO + "/"; }
 function lnAbre(s){
   /* Link novo no ar abre no novo (todos do catalogo, v36). Sistema
      futuro ainda fora do dominio abre no endereco atual, com selo
      neutro. Se o registro da Central ja apontar para o dominio novo,
      ele manda. */
+  if(s.direto && s.atual) return s.atual;
   if(s.estado === "ok") return lnNovo(s);
   if(LN_REGISTRO && LN_REGISTRO[s.codigo] && LN_REGISTRO[s.codigo].link &&
      LN_REGISTRO[s.codigo].link.indexOf(LN_DOMINIO) !== -1) return LN_REGISTRO[s.codigo].link;
