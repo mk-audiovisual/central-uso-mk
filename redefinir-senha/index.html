@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Redefinir senha do administrador — MK</title>
+<style>body{font-family:system-ui;background:#0b0b0b;color:#f5eeda;margin:0;padding:24px}main{max-width:480px;margin:auto;background:#171510;border:1px solid #8a6d2f;border-radius:18px;padding:24px}h1{color:#e8c766;font-size:24px}label{display:block;margin:16px 0 6px}input{width:100%;box-sizing:border-box;padding:14px;font-size:18px;border-radius:10px;border:1px solid #8a6d2f;background:#000;color:#fff}button{width:100%;margin-top:20px;padding:16px;font-size:18px;font-weight:700;border:0;border-radius:12px;background:#e8c766;color:#171510}#msg{margin-top:16px;font-size:17px;line-height:1.5}.ok{color:#8fe38f}.erro{color:#ff9a9a}small{color:#cbbd93}</style></head><body><main>
+<h1>Redefinir senha do administrador</h1>
+<p>Claudinho, digite a sua senha padrão duas vezes. Ela vai valer para o login <b>claudinho</b> e para as áreas de administrador de todos os sistemas.</p>
+<p><small>A senha não fica guardada nesta página e ninguém vê. Ela é transformada em código antes de salvar.</small></p>
+<label>Nova senha padrão</label><input id="s1" type="password" autocomplete="new-password">
+<label>Digite de novo</label><input id="s2" type="password" autocomplete="new-password">
+<button id="b">Salvar e liberar meu acesso</button><div id="msg"></div></main>
+<script>
+var U="https://pxgseazqbdsiqinrosio.supabase.co",K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB4Z3NlYXpxYmRzaXFpbnJvc2lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTMwNzksImV4cCI6MjExMjQ4OTA3OX0.D00byY4-gl_cq_DErYjOj2E335kQTkjDSz4e8VXgTPo";
+function H(p){var h={apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"};if(p)h.Prefer=p;return h}
+async function sha(t){var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
+document.getElementById("b").onclick=async function(){
+ var a=document.getElementById("s1").value,c=document.getElementById("s2").value,m=document.getElementById("msg");
+ if(!a||a.length<4){m.className="erro";m.textContent="Digite uma senha com pelo menos 4 caracteres.";return}
+ if(a!==c){m.className="erro";m.textContent="As duas senhas não são iguais. Confira e tente de novo.";return}
+ m.className="";m.textContent="Salvando...";
+ try{
+  var hLogin=await sha("claudinho|"+a),hAdmin=await sha("admin|"+a);
+  var r1=await fetch(U+"/rest/v1/logins?login=eq.claudinho",{method:"PATCH",headers:H("return=representation"),body:JSON.stringify({senha_hash:hLogin,admin:true,ativo:true})});
+  var rows=r1.ok?await r1.json():[];
+  if(!rows.length){ // login ainda nao existe: cria
+    var r1b=await fetch(U+"/rest/v1/logins",{method:"POST",headers:H("return=representation"),body:JSON.stringify({login:"claudinho",senha_hash:hLogin,admin:true,ativo:true})});
+    rows=r1b.ok?await r1b.json():[];
+    if(!rows.length)throw new Error("login");
+  }
+  var r2=await fetch(U+"/rest/v1/config?on_conflict=chave",{method:"POST",headers:H("resolution=merge-duplicates"),body:JSON.stringify({chave:"admin_hash",valor:hAdmin})});
+  if(!r2.ok)throw new Error("admin");
+  // confere lendo de volta os hashes
+  var v1=await (await fetch(U+"/rest/v1/logins?login=eq.claudinho&select=senha_hash,admin",{headers:H()})).json();
+  var v2=await (await fetch(U+"/rest/v1/config?chave=eq.admin_hash&select=valor",{headers:H()})).json();
+  document.getElementById("s1").value="";document.getElementById("s2").value="";
+  if(v1[0]&&v1[0].senha_hash===hLogin&&v2[0]&&v2[0].valor===hAdmin){
+    m.className="ok";m.innerHTML="Pronto! Senha salva e conferida. Agora entre na Central com o login <b>claudinho</b> e essa senha.<br><br><a style='color:#e8c766' href='https://central.mkaudiovisualoficial.com.br/'>Abrir a Central MK</a>";
+  }else{m.className="erro";m.textContent="Salvou, mas a conferência não bateu. Avise a Muse antes de tentar de novo."}
+ }catch(e){m.className="erro";m.textContent="Não consegui salvar agora. Confira a internet e tente de novo. Se continuar, avise a Muse."}
+};
+</script></body></html>
