@@ -215,7 +215,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <h1>CENTRAL MK</h1>
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
   </div>
-  <div class="header-actions"><span class="selo-v">v37</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v38</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -665,7 +665,9 @@ var APPS = {
   "almoxarifado": { nome: "Almoxarifado — SaneGestão Pro", url: "https://mk-audiovisual.github.io/almoxarifado/" },
   "controle-de-frota": { nome: "Controle de Frota", url: "https://mk-audiovisual.github.io/controle-de-frota/" },
   "central-uso-mk": { nome: "Central de Uso", url: "https://central.mkaudiovisualoficial.com.br/" },"geosnap": { nome: "GeoSnap", url: "https://mk-audiovisual.github.io/GeoSnap-Fotos-Georreferenciadas/" },"foto-hora": { nome: "Foto Hora", url: "https://mk-audiovisual.github.io/foto-hora/" },
-  "analise-perfil": { nome: "Análise de Perfil Comportamental", url: "https://contrato.mkaudiovisualoficial.com.br/analise-perfil/" }
+  "analise-perfil": { nome: "Análise de Perfil Comportamental", url: "https://contrato.mkaudiovisualoficial.com.br/analise-perfil/" },
+  "contratacao-mk": { nome: "Contratação MK — Admissão Digital", url: "https://contrato.mkaudiovisualoficial.com.br/contratacao-mk/" },
+  "mk-agenda": { nome: "MK Agenda — Barbearia, Salão e Unhas", url: "https://contrato.mkaudiovisualoficial.com.br/mk-agenda/" }
 };
 var DATA = null;
 var ROWS = [];
@@ -3216,6 +3218,8 @@ var LN_CATALOGO = [
   {cat:"Trabalho — REP / Sabesp", codigo:"refeicoes", nome:"Controle de Refeições", desc:"Marmitas, VR e pedido pelo link", ico:"🍱", sub:"refeicoes", estado:"ok", atual:"https://refeicoes.mkaudiovisualoficial.com.br/"},
   {cat:"Trabalho — REP / Sabesp", codigo:"treinamento-ead", nome:"Treinamento EAD", desc:"Vídeos, avaliação e certificado", ico:"🎓", sub:"ead", estado:"ok", atual:"https://ead.mkaudiovisualoficial.com.br/"},
   {cat:"Trabalho — REP / Sabesp", codigo:"analise-perfil", nome:"Análise de Perfil Comportamental", desc:"Link do candidato e resultado no painel", ico:"🧠", sub:"analise-perfil", estado:"ok", direto:true, atual:"https://contrato.mkaudiovisualoficial.com.br/analise-perfil/"},
+  {cat:"Trabalho — REP / Sabesp", codigo:"contratacao-mk", nome:"Contratação MK — Admissão Digital", desc:"Admissão pelo link: documentos, assinatura e crachá", ico:"🪪", sub:"contratacao-mk", estado:"ok", direto:true, atual:"https://contrato.mkaudiovisualoficial.com.br/contratacao-mk/"},
+  {cat:"Trabalho — REP / Sabesp", codigo:"mk-agenda", nome:"MK Agenda — Barbearia, Salão e Unhas", desc:"Agenda da barbearia e do salão, com Alexa e balcão", ico:"💈", sub:"mk-agenda", estado:"ok", direto:true, atual:"https://contrato.mkaudiovisualoficial.com.br/mk-agenda/"},
   {cat:"Trabalho — REP / Sabesp", codigo:"almoxarifado", nome:"Almoxarifado", desc:"Estoque, pedidos, EPI e ferramentas", ico:"📦", sub:"almoxarifado", estado:"ok", atual:"https://almoxarifado.mkaudiovisualoficial.com.br/"},
   {cat:"Trabalho — REP / Sabesp", codigo:"controle-de-experiencia", nome:"Controle de Experiência", desc:"Funcionários, EPI e certificados", ico:"🦺", sub:"experiencia", estado:"ok", atual:"https://experiencia.mkaudiovisualoficial.com.br/"},
   {cat:"Trabalho — REP / Sabesp", codigo:"holerite", nome:"Holerite", desc:"Contracheque e assinatura", ico:"🧾", sub:"holerite", estado:"ok", atual:"https://holerite.mkaudiovisualoficial.com.br/"},
@@ -3279,7 +3283,8 @@ function renderLinksNovos(){
       }
     });
   }
-  if(q) itens = itens.filter(function(s){ return (s.nome + " " + s.desc + " " + s.sub).toLowerCase().indexOf(q) !== -1; });
+  function semAcento(t){ return String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  if(q) itens = itens.filter(function(s){ return semAcento(s.nome + " " + s.desc + " " + s.sub + " " + s.codigo).indexOf(semAcento(q)) !== -1; });
   if(!itens.length){ lista.innerHTML = '<div class="ln-vazio">Nenhum sistema com esse nome. Apague a busca para ver todos.</div>'; return; }
   var html = "", catAtual = "";
   itens.forEach(function(s){
