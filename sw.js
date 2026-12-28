@@ -1,5 +1,5 @@
-/* Central MK — Service Worker v39 */
-var CACHE = "central-uso-v39";
+/* Central MK — Service Worker v40 */
+var CACHE = "central-uso-v40";
 var FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-180.png", "tutorial-central.mp4"];
 self.addEventListener("install", function (e) {
   e.waitUntil(
