@@ -215,7 +215,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <h1>CENTRAL MK</h1>
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
   </div>
-  <div class="header-actions"><span class="selo-v">v38</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v39</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -667,7 +667,8 @@ var APPS = {
   "central-uso-mk": { nome: "Central de Uso", url: "https://central.mkaudiovisualoficial.com.br/" },"geosnap": { nome: "GeoSnap", url: "https://mk-audiovisual.github.io/GeoSnap-Fotos-Georreferenciadas/" },"foto-hora": { nome: "Foto Hora", url: "https://mk-audiovisual.github.io/foto-hora/" },
   "analise-perfil": { nome: "Análise de Perfil Comportamental", url: "https://contrato.mkaudiovisualoficial.com.br/analise-perfil/" },
   "contratacao-mk": { nome: "Contratação MK — Admissão Digital", url: "https://contrato.mkaudiovisualoficial.com.br/contratacao-mk/" },
-  "mk-agenda": { nome: "MK Agenda — Barbearia, Salão e Unhas", url: "https://contrato.mkaudiovisualoficial.com.br/mk-agenda/" }
+  "mk-agenda": { nome: "MK Agenda — Barbearia, Salão e Unhas", url: "https://contrato.mkaudiovisualoficial.com.br/mk-agenda/" },
+  "mk-fiado": { nome: "MK Fiado — Cobrança no WhatsApp", url: "https://fiado.mkaudiovisualoficial.com.br/" }
 };
 var DATA = null;
 var ROWS = [];
@@ -3214,6 +3215,7 @@ var LN_CATALOGO = [
   {cat:"MK Audiovisual", codigo:"mk-links", nome:"MK Links", desc:"Links e aplicativos para baixar", ico:"🔗", sub:"links", estado:"ok", atual:"https://links.mkaudiovisualoficial.com.br/"},
   {cat:"MK Audiovisual", codigo:"mk-series", nome:"MK Séries", desc:"Séries em português", ico:"🍿", sub:"series", estado:"ok", atual:"https://series.mkaudiovisualoficial.com.br/"},
   {cat:"MK Audiovisual", codigo:"bingo", nome:"MK Bingos", desc:"Cartela automática, sem login", ico:"🎱", sub:"bingo", estado:"ok", atual:"https://bingo.mkaudiovisualoficial.com.br/"},
+  {cat:"MK Audiovisual", codigo:"mk-fiado", nome:"MK Fiado — Cobrança no WhatsApp", desc:"Fiado, cobrança diária e recibo em PDF", ico:"💸", sub:"fiado", estado:"ok", atual:"https://fiado.mkaudiovisualoficial.com.br/", extra:{rotulo:"Apresentação de venda", url:"https://fiado.mkaudiovisualoficial.com.br/apresentacao/"}},
   {cat:"Trabalho — REP / Sabesp", codigo:"controle-de-ponto", nome:"Controle de Ponto", desc:"Batida pelo rosto e arquivo AFDT", ico:"🕐", sub:"ponto", estado:"ok", atual:"https://ponto.mkaudiovisualoficial.com.br/"},
   {cat:"Trabalho — REP / Sabesp", codigo:"refeicoes", nome:"Controle de Refeições", desc:"Marmitas, VR e pedido pelo link", ico:"🍱", sub:"refeicoes", estado:"ok", atual:"https://refeicoes.mkaudiovisualoficial.com.br/"},
   {cat:"Trabalho — REP / Sabesp", codigo:"treinamento-ead", nome:"Treinamento EAD", desc:"Vídeos, avaliação e certificado", ico:"🎓", sub:"ead", estado:"ok", atual:"https://ead.mkaudiovisualoficial.com.br/"},
@@ -3265,6 +3267,7 @@ function lnCartao(s){
       '<div><div class="ln-nome">' + lnEsc(s.nome) + '</div><div class="ln-desc">' + lnEsc(s.desc) + '</div></div></div>' +
     '<div class="ln-link">' + lnEsc(novo.replace("https://","")) + '</div>' + selo +
     '<div class="ln-acoes"><span class="ln-abrir">Abrir</span>' +
+    (s.extra ? '<button type="button" class="ln-copiar" data-ln-extra="' + lnEsc(s.extra.url) + '">' + lnEsc(s.extra.rotulo) + '</button>' : '') +
     '<button type="button" class="ln-copiar" data-ln-copiar="' + lnEsc(abre) + '">Copiar link</button></div></a>';
 }
 function renderLinksNovos(){
@@ -3293,6 +3296,12 @@ function renderLinksNovos(){
   });
   html += "</div>";
   lista.innerHTML = html;
+  lista.querySelectorAll("[data-ln-extra]").forEach(function(b){
+    b.addEventListener("click", function(ev){
+      ev.preventDefault(); ev.stopPropagation();
+      window.open(b.getAttribute("data-ln-extra"), "_blank", "noopener");
+    });
+  });
   lista.querySelectorAll("[data-ln-copiar]").forEach(function(b){
     b.addEventListener("click", function(ev){
       ev.preventDefault(); ev.stopPropagation();
