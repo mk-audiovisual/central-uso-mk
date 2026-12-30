@@ -1,5 +1,5 @@
-/* Central MK — Service Worker v54 */
-var CACHE = "central-uso-v54";
+/* Central MK — Service Worker v55 */
+var CACHE = "central-uso-v55";
 var FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-180.png", "tutorial-central.mp4", "mk-push.js"];
 self.addEventListener("install", function (e) {
   e.waitUntil(
@@ -87,7 +87,7 @@ self.addEventListener("fetch", function (e) {
   );
 });
 
-/* v54 (dono 30/12 09:42): aviso mesmo com o aplicativo fechado */
+/* v55 (dono 30/12 09:42): aviso mesmo com o aplicativo fechado */
 // Trecho para colar no FIM do sw.js de cada sistema (trocar nome e endereço).
 // É ele que mostra o aviso com o aplicativo fechado e abre o sistema no toque.
 var MK_PUSH_NOME = 'Central MK';
