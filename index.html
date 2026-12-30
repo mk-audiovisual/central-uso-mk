@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v51 — Painel Corporativo</title>
+<title>Central MK v52 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -231,7 +231,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v51</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v52</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -4874,6 +4874,67 @@ html:fullscreen body,html:-webkit-full-screen body{min-height:100%;overflow-y:au
     setInterval(conferir,15*60*1000); /* Central aberta o dia todo no LG */
   }
   navigator.serviceWorker.register("/sw.js",{scope:"/",updateViaCache:"none"}).then(vigiar).catch(function(){});
+})();
+</script>
+
+<style id="v52-barra-topo-css">
+/* Central v52 — barra de cima (defeito do dono 30/12 09:35).
+   Investigacao: a v51 ao vivo ja serve manifest com
+   window-controls-overlay, mas isso so POSSIBILITA fundir a barra.
+   No Edge/Chrome o aplicativo instalado abre com a barra normal e a
+   setinha ^ no canto: e ela que liga/desliga a barra fundida (fica
+   guardado por aplicativo). Aplicativo instalado ANTES da ficha nova
+   tambem continua com a barra velha ate desinstalar/instalar de novo
+   (ou o navegador reler a ficha, o que pode demorar).
+   Mesmo com a barra fundida ligada, o navegador mantem no canto os
+   controles da janela (minimizar/maximizar/fechar, que o dono disse
+   que podem ficar) e pode manter o menu dele (pontinhos) — nenhum
+   codigo de site apaga botao do navegador/Windows. Desinstalar some
+   da barra fundida (fica dentro do menu do navegador).
+   Tela inteira sem nada em cima: botao Tela cheia (toque) ou atalho
+   quiosque. Abaixo: faixa arrastavel na area da barra fundida e aviso
+   nomeado, uma vez por aparelho, ensinando a setinha/reinstalar. */
+@media(display-mode:window-controls-overlay){
+  body{padding-top:env(titlebar-area-height,40px)}
+  header{padding-top:14px;padding-right:calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw) + 16px);-webkit-app-region:drag}
+  header button,header a,header input,header select{-webkit-app-region:no-drag}
+  #mkBarraTopoAviso{display:none!important}
+}
+#mkBarraTopoAviso{position:sticky;top:0;z-index:99990;background:#0b1220;color:#fff;border-bottom:2px solid #d4af37;padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-family:Inter,Arial,sans-serif}
+#mkBarraTopoAviso .txt{flex:1 1 260px;font-size:15px;line-height:1.45}
+#mkBarraTopoAviso button{border-radius:12px;padding:12px 16px;font-size:15px;font-weight:800;cursor:pointer;font-family:Inter,Arial,sans-serif}
+#mkBarraTopoAviso .cheia{background:#d4af37;color:#14100a;border:0}
+#mkBarraTopoAviso .entendi{background:transparent;color:#d8c690;border:1px solid rgba(212,175,55,.5)}
+</style>
+<script id="v52-barra-topo-js">
+/* Aviso nomeado da barra de cima: so no aplicativo instalado no
+   computador, com a barra ainda nao fundida, uma vez por aparelho
+   (Entendi guarda). Some sozinho se a barra fundir (geometrychange)
+   ou em tela cheia. No celular/navegador comum nao aparece. */
+(function(){
+  var CHAVE="mk-barra-topo-aviso-v52";
+  try{if(localStorage.getItem(CHAVE)==="1")return;}catch(e){}
+  function modo(m){try{return matchMedia("(display-mode: "+m+")").matches;}catch(e){return false;}}
+  function fundida(){return modo("window-controls-overlay")||!!(navigator.windowControlsOverlay&&navigator.windowControlsOverlay.visible);}
+  function instalado(){return modo("standalone")||modo("minimal-ui")||fundida();}
+  function mostrar(){
+    if(!instalado()||fundida()||modo("fullscreen"))return;
+    if(document.getElementById("mkBarraTopoAviso"))return;
+    var bar=document.createElement("div");bar.id="mkBarraTopoAviso";bar.setAttribute("role","note");
+    var txt=document.createElement("div");txt.className="txt";
+    txt.innerHTML="<b>⬆️ Tirar a barra de cima:</b> toque na <b>setinha ^</b> no canto de cima da janela, uma vez só — a barra funde com o sistema e o Desinstalar sai dela. Se não tiver setinha, desinstale e instale de novo uma vez. Minimizar/fechar são do Windows e ficam.";
+    var cheia=document.createElement("button");cheia.type="button";cheia.className="cheia";cheia.textContent="⛶ Tela cheia agora";
+    cheia.onclick=function(){var b=document.getElementById("mkTelaCheiaBtn");if(b)b.click();};
+    var ok=document.createElement("button");ok.type="button";ok.className="entendi";ok.textContent="Entendi, não mostrar de novo";
+    ok.onclick=function(){try{localStorage.setItem(CHAVE,"1");}catch(e){}bar.remove();};
+    bar.appendChild(txt);bar.appendChild(cheia);bar.appendChild(ok);
+    document.body.insertBefore(bar,document.body.firstChild);
+  }
+  function conferir(){var b=document.getElementById("mkBarraTopoAviso");
+    if(b&&(fundida()||modo("fullscreen")))b.remove();else mostrar();}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",conferir);else conferir();
+  try{if(navigator.windowControlsOverlay)navigator.windowControlsOverlay.addEventListener("geometrychange",conferir);}catch(e){}
+  document.addEventListener("fullscreenchange",conferir);
 })();
 </script>
 </body>
