@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v46 — Painel Corporativo</title>
+<title>Central MK v48 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -227,7 +227,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v46</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v48</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -4112,6 +4112,7 @@ function g46AbrirServidor(id){
     g46Botao('📋 Saúde do servidor',"g45IrTela('saude')")+
     g46Botao('🌐 Endereço e QR da chave',"g45IrTela('endereco')")+
     g46Botao('⚡ Energia: ligar, desligar, reiniciar e ver a tela',"g45IrTela('energia')")+
+    g46Botao('✅ Preparar pro evento: conferir tudo','g47Preflight()')+
     g46Botao('🔄 Conferir de novo','g46Servidores()')+'</div>';
   }else if(id==='csmm'){
     h='<div class="n">☁️ Servidor CSMM (online) — BASE DE APOIO</div>'+
@@ -4156,6 +4157,61 @@ async function g45AbrirScan(){g45El('g45Scan').style.display='flex';
         try{g45AplicarQr(texto);}catch(e){g45Msg('⚠️ '+e.message,1);}}}catch(e){}},350);
   }catch(e){g45ScanStatus('Câmera não liberou ('+e.message+'). Cole o texto abaixo ou preencha na mão.');}}
 function g45UsarTextoColado(){try{g45AplicarQr(g45El('g45ScanTexto').value);g45PararScan();}catch(e){g45ScanStatus('⚠️ '+e.message);}}
+
+/* Central v47 — preparar pro evento (preflight da ponte v17, so leitura). */
+async function g47Preflight(){
+  var d=g45El('g46DetalheServidor');if(!d)return;
+  d.innerHTML='<div class="n">✅ Preparar pro evento</div><div class="d" style="font-size:17px">Conferindo disco, banco, backup, túnel e pastas…</div>';
+  try{var j=await g45ApiJson('/api/evento/preflight');
+    var ic={ok:'✅',aviso:'⚠️',erro:'❌'};
+    d.innerHTML='<div class="n">✅ Preparar pro evento</div>'+
+      '<div class="d" style="font-size:18px;line-height:1.7"><b>'+g45Esc(j.veredito)+'</b><br>'+
+      (j.itens||[]).map(function(i){return (ic[i.estado]||'•')+' <b>'+g45Esc(i.nome)+'</b>: '+g45Esc(i.detalhe);}).join('<br>')+
+      '<br><span style="color:#d8c690">Conferido às '+new Date().toLocaleTimeString('pt-BR')+' — nada foi mudado, é só conferência.</span></div>'+
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">'+
+      g46Botao('🔄 Conferir de novo','g47Preflight()')+
+      g46Botao('⬅ Voltar aos servidores',"g46AbrirServidor('mk')")+'</div>';
+  }catch(e){d.innerHTML='<div class="n">✅ Preparar pro evento</div><div class="d" style="font-size:17px;line-height:1.7">❌ '+g45Esc(e.message)+
+    '<br>Se a ponte ainda não é a versão 17, atualize o Servidor MK primeiro.</div>';}
+}
 </script>
+
+<style id="v48-responsiva-css">
+/* Central v48 — responsiva de verdade (foto do dono 30/12 no LG):
+   o conteudo estava travado em 1180px no meio do monitor grande.
+   Agora preenche a largura (teto alto so pra ultrawide nao esticar
+   linha de texto sem fim), grades ganham colunas e o celular fica
+   exatamente como estava (regras novas so valem de 861px pra cima,
+   fora o conserto dos campos endereco/chave que vale em tudo). */
+header,main{width:100%;max-width:2200px;margin-left:auto;margin-right:auto;
+  padding-left:clamp(14px,2.2vw,44px);padding-right:clamp(14px,2.2vw,44px)}
+/* Campos endereco/chave da aba Servidor: eram inline e apertados
+   (foto), agora cada um na sua linha, largura cheia. */
+#viewServidormk .card>label{display:block;margin:14px 0 2px;font-weight:700;color:#fff}
+#smkUrl,#smkChave{display:block;width:100%;padding:13px 14px;border-radius:12px;
+  border:1px solid rgba(148,163,184,.35);background:rgba(2,6,17,.72);color:#fff;
+  font-size:16px;margin:4px 0 8px;outline:none;box-sizing:border-box}
+#smkUrl:focus,#smkChave:focus{border-color:#d4af37;box-shadow:0 0 0 3px rgba(212,175,55,.16)}
+@media(min-width:861px){
+  .tabs .tab{flex:1 1 170px}
+  .kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+  #viewAcessos .ma-grid,#viewLinksnovos .ln-grid{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+  #viewServidormk .g45-cards{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+  #viewServidormk .g45-grade{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+  #map{height:min(52vh,560px)}
+}
+@media(min-width:1400px){
+  body{font-size:16.5px}
+  .card{padding:24px}
+  .card .sub{font-size:14px}
+  .tabs{padding:18px;gap:12px}
+  .tabs .tab{flex:1 1 200px;min-height:58px;font-size:15.5px}
+  .v30-quick{gap:16px}
+  .kpi{padding:22px}.kpi b{font-size:42px}
+  #viewServidormk .g45-nav button{font-size:19px;padding:16px 22px}
+  #g45Modal .caixa{max-width:1200px}
+}
+</style>
 </body>
 </html>
