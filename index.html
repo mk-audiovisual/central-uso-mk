@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v68 — Painel Corporativo</title>
+<title>Central MK v69 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -534,7 +534,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v68</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v69</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -4784,7 +4784,9 @@ function g45Esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){re
 function g45Msg(t,erro){var st=g45El('smkStatus');if(st)st.innerHTML='<span style="color:'+(erro?'#ff9d8a':'#7ee787')+'">'+g45Esc(t)+'</span>';}
 async function g45ApiRaw(rota,op){op=op||{};op.headers=Object.assign({},op.headers||{},{'X-MK-Chave':String(smkCfg().chave||'')});
   var r=await fetch(smkBase()+rota,op);
-  if(!r.ok)throw new Error('servidor respondeu '+r.status+': '+(await r.text()).slice(0,160));
+  if(!r.ok){var t=await r.text(),msg='';
+    try{msg=(JSON.parse(t)||{}).erro||'';}catch(e){}
+    throw new Error(msg||('O Servidor MK respondeu '+r.status+'. Tentando de novo...'));}
   return r;}
 async function g45ApiJson(rota,op){return (await g45ApiRaw(rota,op)).json();}
 function g45NomeApp(s){return {'plataforma-360':'Plataforma 360','mk-360':'Plataforma 360','360':'Plataforma 360','galeria':'Galeria Virtual','galeria-virtual':'Galeria Virtual'}[s]||s;}
@@ -5228,7 +5230,7 @@ async function g46TelaEnergia(){g45El('g45Extra').innerHTML='';
     '<button id="g66BtnRemoto" style="font-size:20px;font-weight:800;padding:16px 22px" onclick="g66RemotoLigar()">🖥️ Abrir tela remota</button>'+
     '<button style="font-size:18px;padding:14px 20px" onclick="g46VerTela()">📸 Só ver a tela</button></div>'+
     '<div id="g66Remoto" style="display:none">'+
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0" id="g66Modos">'+
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0" id="g66Modos">'+
     '<button data-modo="clique" onclick="g66Modo(\'clique\')" style="font-size:17px;padding:12px 16px">👆 Clicar</button>'+
     '<button data-modo="duplo" onclick="g66Modo(\'duplo\')" style="font-size:17px;padding:12px 16px">👆👆 Clique duplo</button>'+
     '<button data-modo="direito" onclick="g66Modo(\'direito\')" style="font-size:17px;padding:12px 16px">🖱️ Botão direito</button>'+
@@ -5293,7 +5295,7 @@ function g67AbrirTelaRemota(){
     else if(tent>40)clearInterval(iv);
   },300);
 }
-/* Central v66 — tela remota (dono 30/12 19:34): ver, clicar, arrastar,
+/* Central v69 — tela remota sem erro cru (dono 30/12 20:20: 503 Add-Type na tela). Ponte v30 captura sem PowerShell. v66 — tela remota (dono 30/12 19:34): ver, clicar, arrastar,
    rolar e teclado no Servidor MK, pela ponte v29. Toque vira clique. */
 var G66={ligado:false,modo:'clique',buscando:false,inicio:null};
 function g66Modo(m){G66.modo=m;
