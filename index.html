@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v42 — Painel Corporativo</title>
+<title>Central MK v43 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -141,6 +141,15 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
 .card textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#e8f6ff;font-size:14px;margin:4px 0;font-family:Inter,Arial,sans-serif;min-height:90px;resize:vertical}
 .card textarea::placeholder{color:#9db8c9;opacity:1}
 </style>
+<style id="v43-css">
+.titulo-mk{display:flex;align-items:center;gap:14px}
+.icone-mk{width:54px;height:54px;border-radius:14px;border:1px solid rgba(212,175,55,.8);box-shadow:0 0 18px rgba(212,175,55,.35);background:#000;object-fit:cover;flex:0 0 auto}
+@media(max-width:640px){.icone-mk{width:46px;height:46px;border-radius:12px}header h1{font-size:24px}}
+.srv-linha{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px;line-height:1.5}
+.srv-linha:first-of-type{border-top:none}
+.srv-linha b{color:#fff}
+.srv-ok{color:#2bff88;font-weight:900}.srv-aviso{color:#ffb020;font-weight:900}.srv-erro{color:#ff5c5c;font-weight:900}
+</style>
 </head>
 <body>
 <script>/* MK login-digitavel: abertura NUNCA espera a Central e NUNCA rouba foco.
@@ -211,11 +220,14 @@ try{obs=new MutationObserver(function(){tentar()});
 </style>
 
 <header>
-  <div>
+  <div class="titulo-mk">
+    <img class="icone-mk" src="icon-192.png" alt="MK Audiovisual" width="54" height="54" onerror="this.style.display='none'">
+    <div>
     <h1>CENTRAL MK</h1>
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
+    </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v42</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v43</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -226,6 +238,12 @@ try{obs=new MutationObserver(function(){tentar()});
   </div>
 
   <div id="viewUso">
+    <div class="card" id="cardServidores">
+      <h2>🖥 MEUS SERVIDORES</h2>
+      <div class="sub">Estado de cada servidor, conferido agora neste aparelho.</div>
+      <div id="srvLista" style="font-size:14px;line-height:1.6">Conferindo os servidores...</div>
+      <button onclick="v43ConferirServidores()">CONFERIR DE NOVO</button>
+    </div>
     <div class="kpis">
       <div class="kpi"><b id="kHoje">0</b><span>usos hoje</span></div>
       <div class="kpi"><b id="k7">0</b><span>últimos 7 dias</span></div>
@@ -779,7 +797,7 @@ function loadStats(){
       document.getElementById("status").textContent = "Atualizado em " + new Date().toLocaleTimeString("pt-BR");
       render();
     })
-    .catch(function(){ document.getElementById("status").textContent = "Sem conexão — tente de novo."; });
+    .catch(function(e){ document.getElementById("status").textContent = (e&&/402|403/.test(e.message)) ? "⚠️ Banco online restrito no momento — os números podem ficar zerados até liberar. O resto da Central continua normal." : "Sem conexão — tente de novo."; });
 }
 function render(){
   if(!DATA) return;
@@ -1939,7 +1957,7 @@ async function loadArmazenamento(){
     }
     if(status) status.textContent = "Atualizado às " + new Date().toLocaleTimeString("pt-BR");
   }catch(e){
-    if(corpo) corpo.textContent = "Não consegui conferir o espaço agora (sem internet ou o serviço não respondeu). Toque em ATUALIZAR para tentar de novo — o resto da Central continua normal.";
+    if(corpo) corpo.textContent = "Não consegui conferir o espaço agora — o banco online pode estar restrito no momento. Toque em ATUALIZAR para tentar de novo; o resto da Central continua normal.";
     if(aviso) aviso.textContent = "";
     if(status) status.textContent = "";
   }
@@ -3602,6 +3620,53 @@ async function smkTrocarChave(){var n=document.getElementById("smkNova").value,n
   else setTimeout(tentar,0);
   window.addEventListener("load",function(){setTimeout(tentar,50);});
 })();
+</script>
+
+<script id="v43-servidores-js">
+/* Central v43 — cartao Meus servidores + icone MK no titulo.
+   So leitura: nao mexe em login, trava, dados nem na aba Servidor MK.
+   A chave nunca aparece na tela. */
+function v43Linha(icone,nome,estado,detalhe){
+  return '<div class="srv-linha"><span>'+icone+'</span><div><b>'+nome+'</b> — '+estado+(detalhe?'<br><span style="color:#9db8c9;font-size:13px">'+detalhe+'</span>':'')+'</div></div>';
+}
+async function v43ConferirServidores(){
+  var el=document.getElementById("srvLista"); if(!el) return;
+  el.textContent="Conferindo os servidores...";
+  var linhas=[];
+  linhas.push(v43Linha("✅","Central online",'<span class="srv-ok">funcionando</span>',"Você está nela agora — abas, menu e telas carregando."));
+  /* Servidor MK (computador) */
+  try{
+    var cfg={}; try{cfg=JSON.parse(localStorage.getItem("mk-casa-cfg-v1")||"{}");}catch(e){}
+    if(cfg.url){
+      var ctrl=("AbortController" in window)?new AbortController():null;
+      var t=ctrl?setTimeout(function(){ctrl.abort();},8000):null;
+      var r=await fetch(String(cfg.url).replace(/\/+$/,"")+"/api/saude",{headers:cfg.chave?{"X-MK-Chave":cfg.chave}:{},signal:ctrl?ctrl.signal:undefined});
+      if(t)clearTimeout(t);
+      if(r.ok){var s=await r.json().catch(function(){return{};});
+        linhas.push(v43Linha("✅","Servidor MK (computador)",'<span class="srv-ok">ligado</span>',"Versão "+(s.versao||"?")+(s.disco_livre_gb!=null?" · HD livre "+s.disco_livre_gb+" GB":"")+" · detalhes na aba 🖥 Servidor MK."));
+      }else{
+        linhas.push(v43Linha("⚠️","Servidor MK (computador)",'<span class="srv-aviso">respondeu '+r.status+'</span>',"Confira endereço e chave na aba 🖥 Servidor MK."));
+      }
+    }else{
+      linhas.push(v43Linha("⚠️","Servidor MK (computador)",'<span class="srv-aviso">não configurado neste aparelho</span>',"Escaneie o QR da chave na aba 🖥 Servidor MK para ligar aqui."));
+    }
+  }catch(e){
+    linhas.push(v43Linha("❌","Servidor MK (computador)",'<span class="srv-erro">não respondeu</span>',"Pode estar desligado, sem internet ou o endereço mudou. O vigia avisa e religa o que der sozinho."));
+  }
+  /* Banco online (Supabase MK) */
+  try{
+    var rb=await fetch(SUPABASE_URL+"/rest/v1/uso_mk?select=app&limit=1",{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
+    if(rb.ok) linhas.push(v43Linha("✅","Banco online",'<span class="srv-ok">funcionando</span>',"Números de uso, logins e travas sincronizando."));
+    else if(rb.status===402||rb.status===403) linhas.push(v43Linha("⚠️","Banco online",'<span class="srv-aviso">restrito no momento</span>',"Os números podem ficar zerados e a sincronização pausa até liberar. Sistemas e Servidor MK seguem funcionando."));
+    else linhas.push(v43Linha("⚠️","Banco online",'<span class="srv-aviso">respondeu '+rb.status+'</span>',"Tente conferir de novo daqui a pouco."));
+  }catch(e){
+    linhas.push(v43Linha("❌","Banco online",'<span class="srv-erro">sem resposta</span>',"Sem internet neste aparelho ou o serviço caiu."));
+  }
+  linhas.push(v43Linha("👁","Vigia",'<span class="srv-ok">ligado</span>',"Confere os sites e o Servidor MK de tempos em tempos; se cair, religa o que der sozinho e avisa."));
+  el.innerHTML=linhas.join("");
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(v43ConferirServidores,400);});
+else setTimeout(v43ConferirServidores,400);
 </script>
 </body>
 </html>
