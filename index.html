@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v55 — Painel Corporativo</title>
+<title>Central MK v56 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -245,14 +245,14 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v55</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v56</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
     <button class="tab active" onclick="showTab('uso',this)">USO</button>
     <button class="tab" onclick="showTab('sistemas',this)">SISTEMAS</button>
     <button class="tab" onclick="showTab('linksnovos',this)">🔗 MEUS SISTEMAS</button>
-    <button class="tab" onclick="showTab('logins',this)">LOGINS<span id="loginBadge"></span></button><button class="tab" onclick="showTab('alugueis',this)">ALUGUÉIS</button><button class="tab" onclick="showTab('backup',this)">BACKUP</button><button class="tab" onclick="showTab('acessos',this)">🔐 MEUS ACESSOS</button><button class="tab" onclick="showTab('exclusoes',this)">EXCLUSÕES</button><button class="tab" onclick="showTab('erros',this)">ERROS<span id="errosBadge"></span></button><button class="tab" onclick="showTab('dispositivos',this)">DISPOSITIVOS</button><button class="tab" onclick="showTab('documentos',this)">📁 MEUS DOCUMENTOS</button><button class="tab" onclick="showTab('servidormk',this)">🖥 SERVIDOR MK</button><button class="tab" onclick="showTab('muse',this)">🤖 MUSE — CRÉDITOS</button>
+    <button class="tab" onclick="showTab('logins',this)">LOGINS<span id="loginBadge"></span></button><button class="tab" onclick="showTab('alugueis',this)">ALUGUÉIS</button><button class="tab" onclick="showTab('backup',this)">BACKUP</button><button class="tab" onclick="showTab('acessos',this)">🔐 MEUS ACESSOS</button><button class="tab" onclick="showTab('exclusoes',this)">EXCLUSÕES</button><button class="tab" onclick="showTab('erros',this)">ERROS<span id="errosBadge"></span></button><button class="tab" onclick="showTab('dispositivos',this)">DISPOSITIVOS</button><button class="tab" onclick="showTab('documentos',this)">📁 MEUS DOCUMENTOS</button><button class="tab" onclick="showTab('servidormk',this)">🖥 SERVIDOR MK</button><button class="tab" onclick="showTab('muse',this)">🤖 MUSE — CRÉDITOS</button><button class="tab" onclick="showTab('codigos',this)">💻 CÓDIGOS</button>
   </div>
 
   <div id="viewUso">
@@ -672,6 +672,35 @@ try{obs=new MutationObserver(function(){tentar()});
     </div>
   </div>
 
+
+  <div id="viewCodigos" style="display:none">
+    <style>
+    #viewCodigos .cod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:12px 0}
+    #viewCodigos .cod-card{background:linear-gradient(160deg,rgba(30,41,59,.85),rgba(10,15,28,.88));border:1px solid rgba(212,175,55,.35);border-radius:16px;padding:16px;cursor:pointer;text-align:left;color:inherit;width:100%}
+    #viewCodigos .cod-card:hover{border-color:#ffd970}
+    #viewCodigos .cod-nome{font-size:18px;font-weight:900;color:#fff;word-break:break-word}
+    #viewCodigos .cod-d{color:#d8c690;font-size:13.5px;margin-top:6px;line-height:1.5}
+    #viewCodigos .cod-linha{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:11px 12px;border:1px solid rgba(212,175,55,.25);border-radius:12px;margin:8px 0;background:rgba(0,0,0,.25)}
+    #viewCodigos .cod-linha .nm{flex:1;min-width:180px;color:#fff;font-weight:700;word-break:break-all}
+    #viewCodigos .cod-linha .tm{color:#94a3b8;font-size:13px}
+    #viewCodigos pre.cod-view{white-space:pre-wrap;word-break:break-word;background:#05070d;border:1px solid rgba(212,175,55,.4);border-radius:14px;padding:16px;color:#e8f2ff;font-size:13.5px;line-height:1.55;max-height:70vh;overflow:auto}
+    #viewCodigos .cod-caminho{font-size:17px;margin:12px 0;color:#f5d67b}
+    #viewCodigos .cod-caminho button{margin:2px}
+    </style>
+    <div class="card">
+      <h2>💻 Meus códigos — cada projeto na sua pasta</h2>
+      <div class="sub">Todos os projetos guardados no <b>cofre do Servidor MK</b> (o teu computador), cada um na sua pasta com tudo certinho e o <b>index</b> dentro. Toque num projeto pra abrir a pasta, ver os arquivos e abrir o index. Fica atrás da senha da Central e da chave do servidor — <b>nunca público</b>. Só leitura aqui: nada é apagado nem alterado.</div>
+      <input type="text" id="codBusca" placeholder="🔎 Procurar projeto ou arquivo…" oninput="codFiltrar()" style="width:100%;box-sizing:border-box;padding:14px 16px;border-radius:14px;font-size:16px;margin:10px 0">
+      <div>
+        <button onclick="codListarProjetos()">🔄 Atualizar lista</button>
+        <span class="sub" id="codStatus"></span>
+      </div>
+      <div class="cod-caminho" id="codCaminho"></div>
+      <div id="codCorpo"><div class="sub">Toque em Atualizar lista (precisa do Servidor MK ligado neste aparelho, na aba 🖥 Servidor MK).</div></div>
+      <div id="codViewer"></div>
+    </div>
+  </div>
+
   <div id="viewServidormk" style="display:none">
     <style id="v45-gerenciador-css">
     #viewServidormk .g45-nav{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0 4px}
@@ -814,7 +843,7 @@ function museCreditosLer(){
   }catch(e){ if(st)st.textContent="Vale o número datado acima."; }
 }
 function showTab(which, btn){
-  ["uso", "sistemas", "linksnovos", "logins", "alugueis", "backup", "acessos", "exclusoes", "erros", "dispositivos", "documentos", "servidormk", "muse"].forEach(function(v){
+  ["uso", "sistemas", "linksnovos", "logins", "alugueis", "backup", "acessos", "exclusoes", "erros", "dispositivos", "documentos", "servidormk", "muse", "codigos"].forEach(function(v){
     var el = document.getElementById("view" + v.charAt(0).toUpperCase() + v.slice(1));
     if(el) el.style.display = which === v ? "" : "none";
   });
@@ -847,6 +876,7 @@ function showTab(which, btn){
   }
   if(which === "servidormk"){ smkAbrir(); }
   if(which === "muse"){ museCreditosLer(); }
+  if(which === "codigos"){ codAbrir(); }
   if(which === "erros"){
     var gate = document.getElementById("errGate"), cont = document.getElementById("errContent");
     if(ADMIN_OK){ gate.style.display = "none"; cont.style.display = ""; loadErros(); }
@@ -4081,7 +4111,7 @@ async function smkTrocarChave(){var n=document.getElementById("smkNova").value,n
   var ORDEM=[
     ["Principal","uso"],["Principal","sistemas"],["Principal","linksnovos"],
     ["Principal","logins"],["Principal","acessos"],["Principal","documentos"],
-    ["Principal","servidormk"],
+    ["Principal","servidormk"],["Principal","codigos"],
     ["Gestão","alugueis"],["Gestão","backup"],["Gestão","exclusoes"],
     ["Gestão","erros"],["Gestão","dispositivos"]
   ];
@@ -4468,6 +4498,115 @@ async function g45ImprimirFolhaQr(){
     var w=window.open('','_blank');if(!w){g45Msg('O navegador bloqueou a janela de impressão. Libere pop-up para esta página.',1);return;}
     w.document.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Servidor MK — QR de acesso</title><style>@page{size:A4;margin:12mm}body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#0a0a0a;color:#f5e9c8;-webkit-print-color-adjust:exact;print-color-adjust:exact}.folha{min-height:96vh;border:3px solid #b8912f;border-radius:18px;padding:28px;text-align:center}h1{color:#e8c15a;font-size:34px;margin:0}.sub{color:#d8c690;font-size:17px;margin:6px 0 18px}.qr{background:#fff;display:inline-block;padding:18px;border-radius:14px}.qr svg{width:120mm;height:120mm}ol{text-align:left;font-size:19px;line-height:1.55;max-width:150mm;margin:20px auto}.aviso{border:2px solid #c0392b;color:#ffb3a7;border-radius:12px;padding:14px;font-size:18px;max-width:150mm;margin:14px auto}.end{font-size:15px;color:#d8c690;word-break:break-all}.rodape{margin-top:16px;color:#e8c15a;font-weight:700}</style></head><body><div class="folha"><h1>Servidor MK</h1><div class="sub">QR de acesso ao servidor de casa · Mikael e Claudinho</div><div class="qr">'+svg+'</div><ol><li>Abra o aplicativo (Plataforma 360 ou Galeria) ou a Central MK.</li><li>Toque na <b>engrenagem ⚙ → Servidores → 🖥 Servidor MK</b> e depois em <b>📷 Escanear QR</b> (na Central: aba <b>🖥 Servidor MK</b>).</li><li>Aponte a câmera para este código: endereço + chave preenchem sozinhos e a ligação é testada.</li></ol><div class="aviso">⚠️ <b>Este papel é igual à senha do servidor: quem pegar, entra.</b> Guarde em lugar seguro, não fotografe para mandar a ninguém. Se trocar a chave, este QR perde a validade — imprima outro.</div><div class="end">Endereço dentro do QR: '+end+'<br>Impresso em '+hoje+'. Endereço de túnel muda ao reiniciar o computador; se mudar, imprima folha nova.</div><div class="rodape">MK Audiovisual — o seu sonho junto com a nossa tecnologia.</div></div><script>window.onload=()=>setTimeout(()=>window.print(),350)<\/script><script src="mk-push.js"></script>
 <script>if(window.MKPush){MKPush.botao({sistema:'central',nome:'Central MK',onde:document.getElementById('mkPushBotao')});}</script>
+
+<script id="v56-codigos-js">
+/* Central v56 (dono 30/12 10:07) — aba Codigos: cofre do Servidor MK
+   (nossos-projetos), cada projeto na sua pasta com index dentro.
+   Atras da senha da Central (gate) e da chave do servidor (X-MK-Chave).
+   Somente leitura. A chave nunca aparece na tela. */
+var COD={projetos:[],projeto:null,pasta:"",itens:[]};
+function codCfg(){try{var c=JSON.parse(localStorage.getItem("mk-casa-cfg-v1")||"{}");return (c.url&&c.chave)?c:null;}catch(e){return null;}}
+function codEsc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function codTam(b){b=+b||0;if(b<1024)return b+" B";if(b<1048576)return (b/1024).toFixed(1).replace(".",",")+" KB";return (b/1048576).toFixed(1).replace(".",",")+" MB";}
+function codStatus(t){var e=document.getElementById("codStatus");if(e)e.textContent=t||"";}
+async function codApi(rota){
+  var c=codCfg(); if(!c) throw new Error("Servidor MK não ligado neste aparelho: ligue na aba 🖥 Servidor MK (endereço + chave ou escanear o QR).");
+  var r=await fetch(String(c.url).replace(/\/+$/,"")+rota,{headers:{"X-MK-Chave":c.chave}});
+  if(r.status===404) throw new Error("A ponte do Servidor MK ainda não tem a aba Códigos (precisa da ponte v21 instalada e reiniciada).");
+  if(r.status===401||r.status===403) throw new Error("Chave do servidor recusada. Confira na aba 🖥 Servidor MK.");
+  if(!r.ok) throw new Error("Servidor respondeu "+r.status+".");
+  return r;
+}
+function codAbrir(){ if(!COD.projetos.length) codListarProjetos(); }
+async function codListarProjetos(){
+  var corpo=document.getElementById("codCorpo"); codStatus("Buscando no cofre…");
+  document.getElementById("codViewer").innerHTML=""; document.getElementById("codCaminho").innerHTML="";
+  COD.projeto=null; COD.pasta="";
+  try{
+    var d=await (await codApi("/api/codigos/projetos")).json();
+    COD.projetos=d.projetos||[];
+    codStatus(COD.projetos.length+" projeto(s) no cofre · "+codEsc(d.pasta||"nossos-projetos"));
+    codFiltrar();
+  }catch(e){ codStatus(""); corpo.innerHTML='<div class="sub">⚠️ '+codEsc(e.message||e)+'</div>'; }
+}
+function codFiltrar(){
+  if(COD.projeto){ codRenderItens(); return; }
+  var q=(document.getElementById("codBusca").value||"").toLowerCase();
+  var lista=COD.projetos.filter(function(p){return !q||p.nome.toLowerCase().indexOf(q)>=0;});
+  var corpo=document.getElementById("codCorpo");
+  if(!lista.length){ corpo.innerHTML='<div class="sub">Nenhum projeto com esse nome no cofre.</div>'; return; }
+  corpo.innerHTML='<div class="cod-grid">'+lista.map(function(p){
+    return '<button type="button" class="cod-card" onclick="codAbrirProjeto(\''+codEsc(p.nome).replace(/'/g,"\\'")+'\',\'\')">'
+      +'<div class="cod-nome">📁 '+codEsc(p.nome)+'</div>'
+      +'<div class="cod-d">'+(p.arquivos!=null?p.arquivos+" arquivo(s) · ":"")+codTam(p.tamanho)
+      +(p.tem_index?' · ✅ tem index.html':' · sem index na raiz')
+      +(p.atualizado_em?'<br>guardado em '+codEsc(new Date(p.atualizado_em).toLocaleString("pt-BR")):'')
+      +'</div></button>';
+  }).join("")+'</div>';
+}
+async function codAbrirProjeto(nome,pasta){
+  COD.projeto=nome; COD.pasta=pasta||"";
+  document.getElementById("codViewer").innerHTML="";
+  var corpo=document.getElementById("codCorpo"); corpo.innerHTML='<div class="sub">Abrindo a pasta…</div>';
+  try{
+    var d=await (await codApi("/api/codigos/pasta?projeto="+encodeURIComponent(nome)+"&pasta="+encodeURIComponent(COD.pasta))).json();
+    COD.itens=d.itens||[]; COD.pasta=d.pasta||"";
+    codCaminho(); codRenderItens();
+    codStatus(COD.itens.length+" item(ns) nesta pasta");
+  }catch(e){ corpo.innerHTML='<div class="sub">⚠️ '+codEsc(e.message||e)+'</div>'; }
+}
+function codCaminho(){
+  var el=document.getElementById("codCaminho"); if(!COD.projeto){el.innerHTML="";return;}
+  var partes=COD.pasta?COD.pasta.split("/").filter(Boolean):[];
+  var h='<button onclick="codListarProjetos()">💻 Todos os projetos</button> › <button onclick="codAbrirProjeto(\''+codEsc(COD.projeto).replace(/'/g,"\\'")+'\',\'\')">📁 '+codEsc(COD.projeto)+'</button>';
+  var acc="";
+  partes.forEach(function(p){ acc+=(acc?"/":"")+p; var a=acc;
+    h+=' › <button onclick="codAbrirProjeto(\''+codEsc(COD.projeto).replace(/'/g,"\\'")+'\',\''+codEsc(a).replace(/'/g,"\\'")+'\')">'+codEsc(p)+'</button>'; });
+  h+=' &nbsp; <button onclick="codBaixar(\'/api/codigos/baixar-projeto?projeto=\'+encodeURIComponent(COD.projeto),COD.projeto+\'.zip\')">⬇️ Baixar projeto inteiro (.zip)</button>';
+  var idx=COD.itens.filter(function(i){return i.tipo==="arquivo"&&/^index\.html?$/i.test(i.nome);})[0];
+  if(!COD.pasta&&idx) h+=' <button onclick="codVerArquivo(\''+codEsc(idx.caminho).replace(/'/g,"\\'")+'\')">▶ Abrir o index.html</button>';
+  el.innerHTML=h;
+}
+function codRenderItens(){
+  var q=(document.getElementById("codBusca").value||"").toLowerCase();
+  var lista=COD.itens.filter(function(i){return !q||i.nome.toLowerCase().indexOf(q)>=0;});
+  var corpo=document.getElementById("codCorpo");
+  if(!lista.length){ corpo.innerHTML='<div class="sub">Pasta vazia (ou nada com esse nome).</div>'; return; }
+  corpo.innerHTML=lista.map(function(i){
+    if(i.tipo==="pasta") return '<div class="cod-linha"><span class="nm">📁 '+codEsc(i.nome)+'</span><button onclick="codAbrirProjeto(\''+codEsc(COD.projeto).replace(/'/g,"\\'")+'\',\''+codEsc(i.caminho).replace(/'/g,"\\'")+'\')">Abrir pasta</button></div>';
+    var ehIndex=/^index\.html?$/i.test(i.nome);
+    return '<div class="cod-linha"><span class="nm">'+(ehIndex?"▶ ":"📄 ")+codEsc(i.nome)+'</span><span class="tm">'+codTam(i.tamanho)+'</span>'
+      +'<button onclick="codVerArquivo(\''+codEsc(i.caminho).replace(/'/g,"\\'")+'\')">Ver código</button>'
+      +'<button onclick="codBaixarArquivo(\''+codEsc(i.caminho).replace(/'/g,"\\'")+'\')">⬇️ Baixar</button></div>';
+  }).join("");
+}
+async function codVerArquivo(caminho){
+  var v=document.getElementById("codViewer"); v.innerHTML='<div class="sub">Abrindo '+codEsc(caminho)+'…</div>';
+  try{
+    var d=await (await codApi("/api/codigos/arquivo?projeto="+encodeURIComponent(COD.projeto)+"&caminho="+encodeURIComponent(caminho))).json();
+    if(d.binario){ v.innerHTML='<div class="sub">📄 <b>'+codEsc(caminho)+'</b> ('+codTam(d.tamanho)+') é arquivo binário (imagem/vídeo/etc.) — não dá pra mostrar como código. Use ⬇️ Baixar.</div>'; return; }
+    v.innerHTML='<h3 style="color:#f5d67b">📄 '+codEsc(caminho)+' <span style="color:#94a3b8;font-size:13px">('+codTam(d.tamanho)+(d.cortado?" · mostrando o começo":"")+')</span></h3>'
+      +'<div><button onclick="codCopiar()">📋 Copiar código</button> <button onclick="codBaixarArquivo(\''+codEsc(caminho).replace(/'/g,"\\'")+'\')">⬇️ Baixar arquivo</button></div>'
+      +'<pre class="cod-view" id="codPre">'+codEsc(d.texto||"")+'</pre>';
+    v.scrollIntoView({behavior:"smooth",block:"start"});
+  }catch(e){ v.innerHTML='<div class="sub">⚠️ '+codEsc(e.message||e)+'</div>'; }
+}
+function codCopiar(){ var p=document.getElementById("codPre"); if(p&&navigator.clipboard) navigator.clipboard.writeText(p.textContent); codStatus("Código copiado."); }
+async function codBaixar(rota,nome){
+  codStatus("Preparando download…");
+  try{
+    var r=await codApi(rota); var blob=await r.blob();
+    var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=nome;
+    document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);
+    codStatus("Download iniciado: "+nome);
+  }catch(e){ codStatus("⚠️ "+(e.message||e)); }
+}
+function codBaixarArquivo(caminho){
+  var nome=caminho.split("/").pop()||"arquivo";
+  codBaixar("/api/codigos/baixar-arquivo?projeto="+encodeURIComponent(COD.projeto)+"&caminho="+encodeURIComponent(caminho),nome);
+}
+</script>
+
 </body></html>');
     w.document.close();
   }catch(e){g45Msg('Não consegui montar a folha: '+e.message,1);}}
