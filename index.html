@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v61 — Painel Corporativo</title>
+<title>Central MK v62 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -245,7 +245,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v61</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v62</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -534,7 +534,13 @@ try{obs=new MutationObserver(function(){tentar()});
         <button class="copy" onclick="document.getElementById('editSisCard').style.display='none'">Cancelar</button>
       </div>
       <div class="card">
-        <h2>LOGINS CRIADOS</h2>
+        <div class="card" id="syncCard" style="margin:14px 0;padding:14px;border:1px solid #b8860b;border-radius:14px">
+<h3 style="margin:0 0 6px">🔄 Sincronização automática entre servidores</h3>
+<div class="sub">Logins, senhas (só o código embaralhado) e sistemas liberados do servidor online ficam espelhados no Servidor MK local, sozinhos, a cada 5 minutos. Login criado com o banco fora entra na fila e sobe sozinho quando ele voltar.</div>
+<div id="syncEstado" style="margin:8px 0">Conferindo a sincronização...</div>
+<button type="button" onclick="syncAgora()">🔄 Sincronizar agora</button>
+</div>
+<h2>LOGINS CRIADOS</h2>
         <table><thead><tr><th>Pessoa</th><th>Sistemas</th><th>Estado</th><th></th></tr></thead><tbody id="loginsBody"><tr><td colspan="4" class="empty">Carregando...</td></tr></tbody></table>
       </div>
     </div>
@@ -855,7 +861,7 @@ function showTab(which, btn){
   if(which === "linksnovos") loadLinksNovos();
   if(which === "acessos") maMostrarAcessos();
   if(which === "exclusoes") loadExclusoes();
-  if(which === "logins"){ checkAdmin(); montarSistemasCheckboxes(); loadResets(); loadLoginsList(); }
+  if(which === "logins"){ checkAdmin(); montarSistemasCheckboxes(); loadResets(); loadLoginsList(); if(typeof syncEstadoLoad==="function") syncEstadoLoad(); }
   if(which === "backup"){
     var gate = document.getElementById("bkGate"), cont = document.getElementById("bkContent");
     if(ADMIN_OK){ gate.style.display = "none"; cont.style.display = ""; loadBackupCounts(); }
@@ -1556,10 +1562,27 @@ async function criarLogin(){
   if(ehAdmin || abas) tentativas.push(montarCorpo(false, false));
   var corpoSalvo = null;
   for(var ti = 0; ti < tentativas.length; ti++){
-    var r = await fetch(SUPABASE_URL + "/rest/v1/logins", { method: "POST", headers: sbH(), body: JSON.stringify(tentativas[ti]) });
-    if(r.ok){ corpoSalvo = tentativas[ti]; break; }
+    try{
+      var r = await fetch(SUPABASE_URL + "/rest/v1/logins", { method: "POST", headers: sbH(), body: JSON.stringify(tentativas[ti]) });
+      if(r.ok){ corpoSalvo = tentativas[ti]; break; }
+      if(r.status === 402) break; /* banco restrito: vai pra fila local */
+    }catch(e){ break; }
   }
-  if(!corpoSalvo){ alert("Não consegui criar. O login já existe?"); return; }
+  if(!corpoSalvo){
+    /* v62: banco fora/restrito nao perde o login: fila no Servidor MK
+       (so o hash) e a sincronizacao sobe sozinha quando o banco voltar. */
+    var enfileirou = false;
+    try{
+      var rq = await g45ApiRaw("/api/sincronizacao/fila-login", { method:"POST",
+        headers:{ "Content-Type":"application/json" }, body: JSON.stringify(montarCorpo(true, true)) });
+      enfileirou = rq.ok;
+    }catch(e){}
+    if(enfileirou){
+      alert("Banco online fora agora: o login ficou na fila do Servidor MK e sobe sozinho quando o banco voltar. Nada se perde.");
+      syncEstadoLoad(); return;
+    }
+    alert("Não consegui criar. O login já existe?"); return;
+  }
   if(ehAdmin && !("admin" in corpoSalvo)){ alert("Login criado, mas ele ainda NÃO ficou como administrador: a coluna de administrador ainda não foi criada no banco. Rode a migração (schema-admin-mestre.sql) e marque o administrador na lista de logins."); }
   if(abas && !corpoSalvo.abas){ alert("Login criado, mas as abas não foram salvas: a coluna de abas ainda não existe no banco. Rode a migração (schema-permissoes.sql) e edite as abas depois."); }
   await criarAlugueisDoLogin(login);
@@ -5546,6 +5569,27 @@ smkAbrir=function(){_smkAbrirV58();
 (function(){function tentar(){if(smkCfg().chave||smkCfg().url||smkCfg().urlUso)mk59Achar();}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(tentar,600);});
   else setTimeout(tentar,600);})();
+</script>
+<script>
+/* v62: sincronizacao automatica entre servidores (estado + rodada manual) */
+async function syncEstadoLoad(){
+  var el=document.getElementById("syncEstado"); if(!el) return;
+  try{
+    var s=await g45ApiJson("/api/sincronizacao/estado");
+    var c=s.contagens_espelho||{};
+    el.textContent=(s.mensagem||"Sincronizacao ligada.")+
+      " Espelho local: "+(c.logins==null?"logins ainda nao trazidos":c.logins+" login(s)")+
+      ", "+(c.sistemas==null?"sistemas ainda nao trazidos":c.sistemas+" sistema(s)")+
+      ". Fila aguardando: "+(s.fila_pendentes||0)+
+      (s.ultima_sincronizacao?". Ultima sincronizacao: "+s.ultima_sincronizacao:"")+
+      (s.ultima_tentativa?". Ultima tentativa: "+s.ultima_tentativa:"");
+  }catch(e){ el.textContent="Servidor MK nao respondeu neste aparelho agora; a sincronizacao automatica roda nele a cada 5 minutos."; }
+}
+async function syncAgora(){
+  var el=document.getElementById("syncEstado"); if(el) el.textContent="Sincronizando...";
+  try{ await g45ApiJson("/api/sincronizacao/agora",{method:"POST"}); }catch(e){}
+  syncEstadoLoad();
+}
 </script>
 </body>
 </html>
