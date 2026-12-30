@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v63 — Painel Corporativo</title>
+<title>Central MK v64 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -29,6 +29,295 @@ try{fetch("/manifest.json",{cache:"no-store"}).then(function(r){window.__mkDiag.
 window.__mkDeferredInstall=null;
 addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__mkDeferredInstall=e;window.__mkDiag.prompt=true;try{localStorage.removeItem("mk-pwa-installed-central")}catch(err){}dispatchEvent(new Event("mk-install-available"))});
 addEventListener("appinstalled",function(){window.__mkDeferredInstall=null;try{localStorage.setItem("mk-pwa-installed-central","1")}catch(e){}var b=document.getElementById("mkInstallBar");if(b)b.remove()});
+</script>
+<script id="v64-chave-salva-js">
+/* Central v64 — chave do Servidor MK salva de verdade (dono 30/12 18:50):
+   logou uma vez na Central e a chave validou uma vez, nao pede de novo.
+   Como fica:
+   - A chave sai do texto puro (mk-casa-cfg-v1) e vai CIFRADA pro
+     IndexedDB deste aparelho (AES-GCM 256, chave do aparelho nao
+     exportavel, igual ao cofre do rosto). No localStorage fica so o
+     endereco e o aviso "tem chave salva" — nunca a chave.
+   - Ao abrir, restaura sozinha (endereco + chave + sessao de 30 dias
+     renovavel). Sair encerra a sessao, mas a chave continua salva
+     cifrada: no proximo login (senha ou rosto) ela volta sem pedir.
+   - Salvar com o campo da chave VAZIO mantem a chave salva. O campo
+     nunca vem preenchido: a chave nao aparece na tela nem em log.
+   - Entre aparelhos: pacote cifrado com a SENHA de administrador
+     (PBKDF2 600 mil + AES-GCM, mesmo padrao do cofre Meus Acessos)
+     sobe pro apoio (config central_chave_salva_v1) e uma copia vai pro
+     Servidor MK atras da chave; aparelho novo, ao logar com a senha,
+     baixa, decifra aqui dentro e salva no cofre dele. Sem internet /
+     apoio restrito / LG desligado: o pacote cifrado fica em FILA neste
+     aparelho e tenta de novo ao abrir e quando a internet voltar.
+   Limites honestos: aparelho novo so com rosto nao decifra o pacote
+   (rosto nao entrega a senha) — na primeira vez dele e senha uma vez
+   ou o QR; senha de administrador curta (menos de 10) nao gera pacote
+   de sincronizacao, por seguranca — neste aparelho a chave salva
+   funciona do mesmo jeito. */
+(function(){
+"use strict";
+var LS_META="mk-casa-meta-v64",LS_LEGADO="mk-casa-cfg-v1",
+    LS_FILA="mk64-fila-sync-v1",LS_BLOB_FILA="mk64-fila-blob-v1",
+    DB_NOME="mk-central-v64",STORE="cofre",SESSAO_DIAS=30,
+    SYNC_CHAVE="central_chave_salva_v1";
+var E={cfg:{url:"",urlUso:"",chave:""},pronto:false,temChave:false,
+  validadaEm:"",salvoEm:"",sessaoExp:0,migrado:false,erro:"",
+  syncAviso:"",ultimoSync:"",_syncKey:null,_syncSalt:null,_cadeia:Promise.resolve()};
+window.MK64=E;
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+function agoraISO(){return new Date().toISOString()}
+function b64(buf){var b=new Uint8Array(buf),s="";for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s)}
+function unb64(s){var bin=atob(s),b=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b}
+function temCrypto(){return !!(window.crypto&&crypto.subtle&&window.indexedDB)}
+/* Endereco (sem segredo) disponivel ja no primeiro instante. */
+try{var meta=JSON.parse(lsGet(LS_META)||"{}");
+  if(meta.url)E.cfg.url=meta.url; if(meta.urlUso)E.cfg.urlUso=meta.urlUso;
+  E.temChave=!!meta.temChave; E.salvoEm=meta.salvoEm||""; E.validadaEm=meta.validadaEm||"";
+}catch(e){}
+window.mk64Cfg=function(){return{url:E.cfg.url||"",urlUso:E.cfg.urlUso||"",chave:E.cfg.chave||""}};
+function gravarMeta(){lsSet(LS_META,JSON.stringify({url:E.cfg.url||"",urlUso:E.cfg.urlUso||"",
+  temChave:!!E.cfg.chave,salvoEm:E.salvoEm,validadaEm:E.validadaEm}))}
+/* ---- IndexedDB minimo ---- */
+function dbAbrir(){return new Promise(function(res,rej){
+  var req=indexedDB.open(DB_NOME,1);
+  req.onupgradeneeded=function(){var db=req.result;
+    if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE,{keyPath:"id"})};
+  req.onsuccess=function(){res(req.result)};
+  req.onerror=function(){rej(req.error||new Error("IndexedDB"))};})}
+function dbOp(modo,fn){return dbAbrir().then(function(db){return new Promise(function(res,rej){
+  var tx=db.transaction(STORE,modo),st=tx.objectStore(STORE),req=fn(st);
+  req.onsuccess=function(){res(req.result)};
+  req.onerror=function(){rej(req.error||new Error("IndexedDB"))};})})}
+function dbGet(id){return dbOp("readonly",function(st){return st.get(id)})}
+function dbPut(rec){return dbOp("readwrite",function(st){return st.put(rec)})}
+function dbDel(id){return dbOp("readwrite",function(st){return st.delete(id)})}
+async function chaveAparelho(){
+  var rec=await dbGet("chave-aparelho");
+  if(rec&&rec.key)return rec.key;
+  var key=await crypto.subtle.generateKey({name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+  await dbPut({id:"chave-aparelho",key:key,criadoEm:agoraISO()});
+  var conf=await dbGet("chave-aparelho");
+  if(!conf||!conf.key)throw new Error("nao guardou a chave do aparelho");
+  return conf.key;
+}
+async function persistirAgora(){
+  gravarMeta();
+  if(!temCrypto()){E.erro="Este navegador nao tem cofre seguro (criptografia/IndexedDB). A chave nao foi guardada em texto puro; use um navegador atualizado.";
+    return false}
+  var key=await chaveAparelho();
+  var iv=crypto.getRandomValues(new Uint8Array(12));
+  var dados=JSON.stringify({cfg:mk64Cfg(),sessaoExp:E.sessaoExp,
+    salvoEm:E.salvoEm,validadaEm:E.validadaEm});
+  var ct=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},key,new TextEncoder().encode(dados));
+  await dbPut({id:"cfg",iv:b64(iv),ct:b64(ct),atualizadoEm:agoraISO()});
+  /* Confere lendo de volta ANTES de apagar o texto puro antigo. */
+  var rec=await dbGet("cfg");
+  var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(rec.iv)},key,unb64(rec.ct));
+  var lido=JSON.parse(new TextDecoder().decode(pt));
+  if(!lido||!lido.cfg)throw new Error("cofre nao conferiu");
+  lsDel(LS_LEGADO); /* texto puro some so depois do cofre conferido */
+  E.erro=""; return true;
+}
+function persistir(){E._cadeia=E._cadeia.then(persistirAgora).catch(function(e){
+  E.erro="Nao consegui guardar a chave cifrada neste aparelho agora.";mk64Status();});
+  return E._cadeia}
+/* Salvar configuracao: chave vazia NUNCA apaga a chave salva (o
+   endereco de uso muda sozinho na procura do servidor, v59). */
+window.mk64SalvarCfg=function(c){
+  c=c||{};
+  if(c.url!=null&&String(c.url).trim())E.cfg.url=String(c.url).trim().replace(/\/+$/,"");
+  if(c.urlUso!=null&&String(c.urlUso).trim())E.cfg.urlUso=String(c.urlUso).trim().replace(/\/+$/,"");
+  if(c.chave!=null&&String(c.chave).trim()){
+    if(String(c.chave).trim()!==E.cfg.chave){E.cfg.chave=String(c.chave).trim();E.validadaEm=""}
+    E.salvoEm=agoraISO();
+  }
+  E.temChave=!!E.cfg.chave; gravarMeta(); persistir(); mk64Campo(); mk64Status();
+  return mk64Cfg();
+};
+window.mk64MarcarValidada=function(){
+  var recente=E.validadaEm&&(Date.now()-Date.parse(E.validadaEm)<6*3600*1000);
+  E.validadaEm=agoraISO(); gravarMeta(); persistir(); mk64Status();
+  if(!recente)registrarAparelho();
+};
+window.mk64SessaoIniciar=function(){
+  E.sessaoExp=Date.now()+SESSAO_DIAS*24*3600*1000;
+  try{sessionStorage.setItem("mk-admin","1")}catch(e){}
+  persistir(); mk64Status();
+};
+window.mk64Sair=function(){ /* sessao encerra; chave salva fica cifrada */
+  E.sessaoExp=0; try{sessionStorage.removeItem("mk-admin")}catch(e){}
+  persistir();
+};
+window.mk64Esquecer=async function(){
+  E.cfg={url:E.cfg.url||"",urlUso:"",chave:""};E.temChave=false;
+  E.validadaEm="";E.salvoEm="";E.sessaoExp=0;E._syncKey=null;E._syncSalt=null;
+  lsDel(LS_META);lsDel(LS_LEGADO);lsDel(LS_FILA);lsDel(LS_BLOB_FILA);
+  try{await dbDel("cfg")}catch(e){}
+  gravarMeta(); mk64Campo(); mk64Status();
+};
+/* ---- Restaurar ao abrir (+ migrar o texto puro antigo) ---- */
+async function restaurar(){
+  try{
+    if(temCrypto()){
+      var rec=await dbGet("cfg");
+      if(rec&&rec.ct){
+        var key=await chaveAparelho();
+        var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(rec.iv)},key,unb64(rec.ct));
+        var dados=JSON.parse(new TextDecoder().decode(pt));
+        if(dados&&dados.cfg){E.cfg={url:dados.cfg.url||"",urlUso:dados.cfg.urlUso||"",chave:dados.cfg.chave||""};
+          E.sessaoExp=dados.sessaoExp||0;E.salvoEm=dados.salvoEm||E.salvoEm;
+          E.validadaEm=dados.validadaEm||E.validadaEm;}
+        lsDel(LS_LEGADO);
+      }
+    }
+    if(!E.cfg.chave){
+      var legado=null; try{legado=JSON.parse(lsGet(LS_LEGADO)||"null")}catch(e){}
+      if(legado&&(legado.chave||legado.url)){
+        E.cfg={url:legado.url||E.cfg.url||"",urlUso:legado.urlUso||E.cfg.urlUso||"",chave:legado.chave||""};
+        E.migrado=true; if(E.cfg.chave&&!E.salvoEm)E.salvoEm=agoraISO();
+        await persistir(); /* cifra, confere e apaga o texto puro */
+      }
+    }
+  }catch(e){E.erro="Nao consegui abrir o cofre da chave neste aparelho. Se pedir a chave, confira uma vez que ela volta a ficar salva."}
+  E.temChave=!!E.cfg.chave; gravarMeta();
+  if(E.sessaoExp>Date.now()){try{sessionStorage.setItem("mk-admin","1")}catch(e){}}
+  E.pronto=true; mk64Campo(); mk64Status();
+  try{dispatchEvent(new Event("mk64-pronto"))}catch(e){}
+  processarFila();
+}
+E.prontoPromise=restaurar();
+/* ---- Tela: campo nunca preenchido, status sem a chave ---- */
+window.mk64Campo=function(){
+  var f=document.getElementById("smkChave"); if(!f)return;
+  f.value="";
+  f.placeholder=E.temChave?"🔒 Chave salva neste aparelho — deixe vazio para manter":"Chave do Servidor MK";
+};
+window.mk64Status=function(){
+  var el=document.getElementById("mk64Status"); if(!el)return;
+  var fila=!!lsGet(LS_BLOB_FILA)||!!lsGet(LS_FILA);
+  var t;
+  if(E.erro)t="⚠️ "+E.erro;
+  else if(E.temChave)t="🔒 <b>Chave salva neste aparelho</b> (cifrada, nunca aparece na tela)"+
+    (E.validadaEm?" · conferida e aceita pelo Servidor MK":" · aguardando a primeira conferência")+
+    ". Não precisa digitar de novo — campo vazio mantém a salva."+
+    (E.sessaoExp>Date.now()?" Sessão guardada: abre logado neste aparelho (Sair encerra).":"");
+  else t="🔓 Ainda sem chave salva neste aparelho: confira uma vez (ou logue com a senha de administrador num aparelho novo para baixar a salva) e ela fica guardada cifrada aqui.";
+  if(fila)t+=" ⏳ Sincronização entre aparelhos na fila: tenta sozinha quando o servidor/apoio responder.";
+  if(E.syncAviso)t+=" "+E.syncAviso;
+  if(E.ultimoSync)t+=" Última sincronização: "+E.ultimoSync+".";
+  el.innerHTML=t;
+};
+/* ---- Sincronizacao entre aparelhos ---- */
+function aparelhoId(){var id=lsGet("mk-device-id");
+  if(!id){id="d"+Math.random().toString(36).slice(2)+Date.now().toString(36);lsSet("mk-device-id",id)}
+  return id}
+function baseUso(){return String(E.cfg.urlUso||E.cfg.url||"").replace(/\/+$/,"")}
+async function registrarAparelho(){ /* registro no Servidor MK, SEM a chave */
+  if(!E.cfg.chave||!baseUso())return false;
+  try{
+    var r=await fetch(baseUso()+"/api/documentos",{method:"POST",
+      headers:{"Content-Type":"application/json","X-MK-Chave":E.cfg.chave},
+      body:JSON.stringify({sistema:"central-chave-salva",chave:"aparelho:"+aparelhoId(),
+        dados:{aparelho:aparelhoId(),url:E.cfg.url||"",urlUso:E.cfg.urlUso||"",
+          salvoEm:E.salvoEm,validadaEm:E.validadaEm,versao:"v64"}})});
+    if(!r.ok)throw new Error("http "+r.status);
+    lsDel(LS_FILA); return true;
+  }catch(e){lsSet(LS_FILA,JSON.stringify({tipo:"registro",desde:agoraISO()}));return false}
+}
+function sbBase(){return (typeof SUPABASE_URL!=="undefined")?SUPABASE_URL:(window.SUPABASE_URL||"")}
+function sbCab(){return (typeof sbH==="function")?sbH():{"apikey":window.SUPABASE_KEY||"",
+  "Authorization":"Bearer "+(window.SUPABASE_KEY||""),"Content-Type":"application/json"}}
+async function derivarSync(senha,salt){
+  var base=await crypto.subtle.importKey("raw",new TextEncoder().encode(senha),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:600000,hash:"SHA-256"},
+    base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+async function baixarBlob(){
+  var base=sbBase(); if(!base)return null;
+  var r=await fetch(base+"/rest/v1/config?chave=eq."+SYNC_CHAVE+"&select=valor",
+    {headers:sbCab(),cache:"no-store"});
+  if(!r.ok)throw new Error("http "+r.status);
+  var rows=await r.json();
+  if(rows&&rows[0]&&rows[0].valor)return JSON.parse(rows[0].valor);
+  return null;
+}
+async function subirBlob(blob){
+  var ok=false,ultimoErro=null;
+  var base=sbBase();
+  if(base){try{
+    var r=await fetch(base+"/rest/v1/config?on_conflict=chave",{method:"POST",
+      headers:Object.assign(sbCab(),{"Prefer":"resolution=merge-duplicates"}),
+      body:JSON.stringify({chave:SYNC_CHAVE,valor:JSON.stringify(blob)})});
+    if(!r.ok)throw new Error("http "+r.status); ok=true;
+  }catch(e){ultimoErro=e}}
+  if(E.cfg.chave&&baseUso()){try{ /* copia atras da chave, no Servidor MK */
+    var r2=await fetch(baseUso()+"/api/documentos",{method:"POST",
+      headers:{"Content-Type":"application/json","X-MK-Chave":E.cfg.chave},
+      body:JSON.stringify({sistema:"central-chave-salva",chave:"cofre",dados:blob})});
+    if(r2.ok)ok=true;
+  }catch(e){ultimoErro=e}}
+  if(ok){lsDel(LS_BLOB_FILA);E.ultimoSync=new Date().toLocaleString("pt-BR");E.syncAviso=""}
+  else lsSet(LS_BLOB_FILA,JSON.stringify(blob)); /* so o pacote CIFRADO entra na fila */
+  mk64Status(); return ok;
+}
+async function gerarESubirBlob(){
+  if(!E._syncKey||!E.cfg.chave)return false;
+  var iv=crypto.getRandomValues(new Uint8Array(12));
+  var ct=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},E._syncKey,
+    new TextEncoder().encode(JSON.stringify({cfg:mk64Cfg(),salvoEm:E.salvoEm})));
+  return subirBlob({v:1,kdf:"PBKDF2-SHA256-600k",salt:b64(E._syncSalt),
+    iv:b64(iv),ct:b64(ct),atualizado_em:agoraISO()});
+}
+window.mk64TrocarChaveSync=function(){ /* chave trocada: pacote novo pros outros */
+  if(E._syncKey)return gerarESubirBlob();
+  E.syncAviso="Chave trocada aqui; os outros aparelhos recebem a nova no próximo login com a senha de administrador neste aparelho.";
+  lsSet(LS_FILA,JSON.stringify({tipo:"relogin",desde:agoraISO()})); mk64Status();
+  return Promise.resolve(false);
+};
+/* Chamado logo apos o login com SENHA (a senha so vive nesta chamada). */
+window.mk64AposLoginSenha=async function(senha){
+  if(!senha||!temCrypto())return false;
+  if(String(senha).length<10){
+    E.syncAviso="Sincronização entre aparelhos desligada: a senha de administrador tem menos de 10 caracteres. Neste aparelho a chave salva funciona normal; para os outros baixarem sozinhos, use uma senha de administrador mais longa.";
+    mk64Status(); return false;
+  }
+  try{
+    var blob=null; try{blob=await baixarBlob()}catch(e){blob=null}
+    var salt=(blob&&blob.salt)?unb64(blob.salt):crypto.getRandomValues(new Uint8Array(16));
+    E._syncSalt=salt; E._syncKey=await derivarSync(String(senha),salt);
+    senha=null;
+    if(E.cfg.chave){await gerarESubirBlob(); registrarAparelho(); return true}
+    if(blob&&blob.ct){ /* aparelho novo: baixa, decifra aqui e salva */
+      var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(blob.iv)},E._syncKey,unb64(blob.ct));
+      var dados=JSON.parse(new TextDecoder().decode(pt));
+      if(dados&&dados.cfg&&dados.cfg.chave){
+        mk64SalvarCfg(dados.cfg); await E._cadeia;
+        E.syncAviso="Chave baixada e salva cifrada neste aparelho — não pede de novo.";
+        mk64Status(); registrarAparelho();
+        try{dispatchEvent(new Event("mk64-pronto"))}catch(e){}
+        return true;
+      }
+    }
+    E.syncAviso="Ainda não há chave sincronizada para baixar: confira a chave uma vez neste aparelho (ou no outro, logado com a senha) que ela passa a valer para todos.";
+    mk64Status(); return false;
+  }catch(e){
+    senha=null;
+    E.syncAviso="Não consegui sincronizar a chave agora (servidor/apoio sem responder). Neste aparelho ela continua salva; tento de novo no próximo login.";
+    mk64Status(); return false;
+  }
+};
+async function processarFila(){
+  var blobFila=lsGet(LS_BLOB_FILA);
+  if(blobFila){try{await subirBlob(JSON.parse(blobFila))}catch(e){}}
+  if(lsGet(LS_FILA)&&E.cfg.chave)registrarAparelho();
+  mk64Status();
+}
+window.mk64ProcessarFila=processarFila;
+try{addEventListener("online",function(){processarFila()})}catch(e){}
+})();
 </script>
 
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -245,7 +534,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v63</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v64</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -750,7 +1039,7 @@ try{obs=new MutationObserver(function(){tentar()});
     </style>
     <div class="card">
       <h2>🖥 Servidor MK — tudo aqui na Central</h2>
-      <div class="sub">Aplicativos e projetos, dados, mídias, backups e HD, saúde, QR de acesso e trocar a chave — o gerenciador inteiro, sem sair da Central. O endereço e a chave ficam só neste aparelho; a chave nunca aparece na tela.</div>
+      <div class="sub">Aplicativos e projetos, dados, mídias, backups e HD, saúde, QR de acesso e trocar a chave — o gerenciador inteiro, sem sair da Central. A chave fica <b>salva cifrada neste aparelho</b> depois da primeira conferência — não pede de novo, nunca aparece na tela e sincroniza cifrada entre os teus aparelhos no login com a senha.</div>
       <label>Endereço do servidor (de fora: https; em casa: rede local)</label>
       <input id="smkUrl" placeholder="https://casa.mkaudiovisualoficial.com.br">
       <label>Chave do servidor</label>
@@ -758,6 +1047,8 @@ try{obs=new MutationObserver(function(){tentar()});
       <button onclick="g45SalvarTestar()">Salvar e conferir agora</button>
       <button onclick="g45IrTela('endereco')" style="background:#f5c542;color:#111;font-weight:800">📷 Mostrar QR pros outros aparelhos</button>
       <div id="smkStatus" style="margin:12px 0;line-height:1.6"></div>
+      <div id="mk64Status" style="margin:12px 0;line-height:1.6"></div>
+      <button onclick="mk64EsquecerConfirm()" style="background:rgba(255,46,166,.15);color:#ff9ecb;border:1px solid rgba(255,46,166,.5)">🗑️ Esquecer chave salva neste aparelho</button>
       <div id="g45QrPrincipal"></div>
       <div id="mkPushBotao"></div>
       <div id="g46Servidores"></div><div id="g46DetalheServidor"></div>
@@ -843,7 +1134,7 @@ function copiar(id){
 function museCreditosLer(){
   var st=document.getElementById("museCreditosStatus"), tx=document.getElementById("museCreditosTxt");
   try{
-    var c=JSON.parse(localStorage.getItem("mk-casa-cfg-v1")||"{}");
+    var c=mk64Cfg();
     if(!c.url||!c.chave){ if(st)st.textContent="Servidor MK não ligado neste aparelho: vale o número datado acima."; return; }
     fetch(c.url.replace(/\/$/,"")+"/api/documentos/muse/creditos",{headers:{"X-MK-Chave":c.chave}})
       .then(function(r){ if(!r.ok) throw 0; return r.json(); })
@@ -1057,7 +1348,7 @@ function travaStatus(txt){ var el=document.getElementById("travaStatus"); if(el)
    aparelho, nao grava nada e avisa. */
 async function gravarTravaServidorMK(chave, dados){
   try{
-    var c = JSON.parse(localStorage.getItem("mk-casa-cfg-v1") || "{}");
+    var c = mk64Cfg();
     if(!c.url || !c.chave) return false;
     var r = await fetch(String(c.url).replace(/\/+$/, "") + "/api/documentos", {
       method: "POST",
@@ -1376,7 +1667,7 @@ function montarSistemasCheckboxes(){
       if(rows && rows.length){ sisLoginMesclar(rows.map(function(s){ return [s.codigo, s.nome]; }), "tabela de sistemas da Central"); sisLoginRender(); }
     }).catch(function(){});
   try{
-    var cfg = JSON.parse(localStorage.getItem("mk-casa-cfg-v1") || "{}");
+    var cfg = mk64Cfg();
     var base = cfg.urlUso || cfg.url;
     if(base && cfg.chave){
       sisLoginFetch(String(base).replace(/\/+$/, "") + "/api/codigos/projetos", { headers: { "X-MK-Chave": cfg.chave } })
@@ -2137,7 +2428,7 @@ function mapaInit(){
   MAPA.timer=setInterval(function(){ mapaAtualizar(false); }, 15000);
   mapaPresencaAutomaticaSePermitida();
 }
-function mapaCfgOk(){ try{ var c=JSON.parse(localStorage.getItem("mk-casa-cfg-v1")||"{}"); return !!(c.url&&c.chave); }catch(e){ return false; } }
+function mapaCfgOk(){ try{ var c=mk64Cfg(); return !!(c.url&&c.chave); }catch(e){ return false; } }
 async function mapaAtualizar(manual){
   if(!MAPA.map) return;
   if(!mapaCfgOk()){
@@ -2234,7 +2525,7 @@ async function mapaEnviarPresenca(pos){
 }
 function mapaApagarPresenca(){
   try{
-    var c=JSON.parse(localStorage.getItem("mk-casa-cfg-v1")||"{}"); if(!c.url||!c.chave) return;
+    var c=mk64Cfg(); if(!c.url||!c.chave) return;
     fetch(String(c.url).replace(/\/+$/,"")+"/api/documentos/presenca-mapa/"+encodeURIComponent(mapaAparelhoId()+":central"),
       {method:"DELETE",headers:{"X-MK-Chave":c.chave},keepalive:true}).catch(function(){});
   }catch(e){}
@@ -2966,7 +3257,7 @@ async function excluirDocumento(id){
      sensivel: so no computador dele, nunca em nuvem de terceiros. */
   var syncPromise = null, ultimaSync = 0;
   function cfgServidor(){
-    try { var c = JSON.parse(localStorage.getItem("mk-casa-cfg-v1") || "{}"); return (c.url && c.chave) ? c : null; }
+    try { var c = mk64Cfg(); return (c.url && c.chave) ? c : null; }
     catch(e){ return null; }
   }
   async function apiServidor(rota, op){
@@ -4225,9 +4516,9 @@ function loadLinksNovos(){
 
 <script id="v41-servidor-mk">
 /* Central v41 — aba Servidor MK. Endereço+chave só neste aparelho
-   (mesma gaveta mk-casa-cfg-v1 dos aplicativos). Nada é apagado. */
-function smkCfg(){try{return JSON.parse(localStorage.getItem("mk-casa-cfg-v1")||"{}");}catch(e){return{};}}
-function smkSalvar(c){try{localStorage.setItem("mk-casa-cfg-v1",JSON.stringify(c));}catch(e){}}
+   (v64: chave cifrada no cofre do aparelho, mk64Cfg). Nada é apagado. */
+function smkCfg(){return mk64Cfg();}
+function smkSalvar(c){return mk64SalvarCfg(c);}
 function smkBase(){return String(smkCfg().url||"").trim().replace(/\/+$/,"");}
 function smkEsc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 async function smkApi(rota,op){op=op||{};op.headers=Object.assign({},op.headers||{},{"X-MK-Chave":String(smkCfg().chave||"")});
@@ -4236,12 +4527,12 @@ async function smkApi(rota,op){op=op||{};op.headers=Object.assign({},op.headers|
   try{return JSON.parse(t);}catch(e){return t;}}
 function smkAbrir(){var c=smkCfg();
   document.getElementById("smkUrl").value=c.url||"https://casa.mkaudiovisualoficial.com.br";
-  document.getElementById("smkChave").value=c.chave||"";
+  mk64Campo();
   if(c.url&&c.chave)smkConferir();
   else document.getElementById("smkStatus").innerHTML="Preencha endereço e chave e toque em <b>Salvar e conferir agora</b>.";}
 function smkSalvarTestar(){var c=smkCfg();
   c.url=document.getElementById("smkUrl").value.trim().replace(/\/+$/,"");
-  c.chave=document.getElementById("smkChave").value.trim();smkSalvar(c);smkConferir();}
+  var _ch64=document.getElementById("smkChave").value.trim();if(_ch64)c.chave=_ch64;mk64Campo();smkSalvar(c);smkConferir();}
 async function smkConferir(){var st=document.getElementById("smkStatus");
   st.textContent="Conferindo o computador de casa…";
   try{var s=await smkApi("/api/saude");
@@ -4269,7 +4560,7 @@ async function smkTrocarChave(){var n=document.getElementById("smkNova").value,n
   if(!confirm("Trocar a chave agora? O QR antigo para de valer e os aparelhos vão precisar da chave nova."))return;
   try{await smkApi("/api/gerenciador/trocar-chave",{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({atual:String(smkCfg().chave||""),nova:n})});
-    var c=smkCfg();c.chave=n;smkSalvar(c);document.getElementById("smkChave").value=n;
+    var c=smkCfg();c.chave=n;smkSalvar(c);mk64Campo();if(window.mk64TrocarChaveSync)mk64TrocarChaveSync();
     document.getElementById("smkNova").value="";document.getElementById("smkNova2").value="";
     st.innerHTML="✅ Chave trocada e já valendo neste aparelho. Imprima/mostre o QR novo e atualize os outros aparelhos.";
   }catch(e){st.textContent="Não trocou: "+e.message;}}
@@ -4418,7 +4709,7 @@ async function v44ConferirServidores(){
   linhas.push(v44Linha("✅","Central online",'<span class="srv-ok">funcionando</span>',"Você está nela agora — abas, menu e telas carregando."));
   /* Servidor MK (computador) */
   try{
-    var cfg={}; try{cfg=JSON.parse(localStorage.getItem("mk-casa-cfg-v1")||"{}");}catch(e){}
+    var cfg={}; try{cfg=mk64Cfg();}catch(e){}
     if(cfg.url){
       var ctrl=("AbortController" in window)?new AbortController():null;
       var t=ctrl?setTimeout(function(){ctrl.abort();},8000):null;
@@ -4457,7 +4748,7 @@ async function v44ConferirServidores(){
  var d=document.getElementById("srvDetalhe"); if(!d)return; d.innerHTML="Conferindo todos os servidores...";
  var linhas=[];
  // MK principal
- try{var cfg=JSON.parse(localStorage.getItem("mk-casa-cfg-v1")||"{}");
+ try{var cfg=mk64Cfg();
   if(cfg.url){var r=await fetch(String(cfg.url).replace(/\/+$/,"")+"/api/saude",{headers:cfg.chave?{"X-MK-Chave":cfg.chave}:{}});var s=r.ok?await r.json().catch(function(){return{}}):{};
    linhas.push(v43Linha(r.ok?"✅":"⚠️","1º Servidor MK (computador) — PRINCIPAL",r.ok?'<span class="srv-ok">funcionando</span>':'<span class="srv-aviso">respondeu '+r.status+'</span>',"Recebe tudo: projetos, fotos e vídeos. "+(s.versao?"Versão "+s.versao+". ":"")+(s.disco_livre_gb!=null?"HD livre "+s.disco_livre_gb+" GB.":"")));
   }else linhas.push(v43Linha("⚠️","1º Servidor MK (computador) — PRINCIPAL",'<span class="srv-aviso">não configurado neste aparelho</span>',"Preencha endereço e chave na aba Servidor MK. Enquanto isso, a base de apoio segura."));
@@ -4477,7 +4768,7 @@ async function v44ConferirServidores(){
 /* Central v45 — gerenciador do Servidor MK inteiro dentro da Central
    (decisão do dono 30/12: tudo num lugar só). Fala direto com as rotas
    /api/* da ponte usando endereço+chave guardados neste aparelho
-   (mk-casa-cfg-v1). A chave nunca é escrita na tela nem em log.
+   (cofre v64). A chave nunca é escrita na tela nem em log.
    O gerenciador antigo do computador continua existindo como porta;
    excluir de vez só depois do teste do dono na Central. */
 var G45={resumo:null,app:null,proj:null,docs:[],midias:[],tela:'dados',endCasa:'',endFora:'',qrTipo:'',scanStream:null,scanTimer:null};
@@ -4496,14 +4787,14 @@ function g45FmtB(b){if(b>1073741824)return (b/1073741824).toFixed(2)+' GB';if(b>
 var _smkAbrirV41=smkAbrir;
 smkAbrir=function(){var c=smkCfg();
   g45El('smkUrl').value=c.url||'https://casa.mkaudiovisualoficial.com.br';
-  g45El('smkChave').value=c.chave||'';
+  mk64Campo();
   if(typeof g46Servidores==='function')g46Servidores();
   g45QrPrincipal();
   if(c.url&&c.chave)g45Carregar();
   else g45Msg('Preencha endereço e chave e toque em Salvar e conferir agora. O QR da Central é pros outros aparelhos escanearem.',1);g45QrPrincipal();};
 function g45SalvarTestar(){var c=smkCfg();
   c.url=g45El('smkUrl').value.trim().replace(/\/+$/,'');
-  c.chave=g45El('smkChave').value.trim();smkSalvar(c);g45QrPrincipal();g45Carregar();}
+  var _ch64=g45El('smkChave').value.trim();if(_ch64)c.chave=_ch64;mk64Campo();smkSalvar(c);g45QrPrincipal();g45Carregar();}
 async function g45Carregar(){
   if(!smkBase()||!smkCfg().chave){g45Msg('Falta endereço ou chave neste aparelho.',1);return;}
   g45Msg('Conferindo o computador de casa…');
@@ -4793,7 +5084,7 @@ async function g45TrocarChave(){var atual=g45El('g45ChaveAtual').value,nova=g45E
   if(!confirm('Trocar a chave agora? Aparelhos ligados vão precisar da chave nova e o QR impresso antigo para de valer.'))return;
   try{await g45ApiJson('/api/gerenciador/trocar-chave',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({atual:atual,nova:nova})});
-    var c=smkCfg();c.chave=nova;smkSalvar(c);g45El('smkChave').value=nova;
+    var c=smkCfg();c.chave=nova;smkSalvar(c);mk64Campo();if(window.mk64TrocarChaveSync)mk64TrocarChaveSync();
     g45El('g45ChaveAtual').value='';g45El('g45ChaveNova').value='';g45El('g45ChaveNova2').value='';g45MostrarQr();
     g45Msg('✅ Chave trocada e já valendo. Imprima a folha nova do QR e atualize os aparelhos.');
   }catch(e){g45Msg('Não trocou: '+e.message,1);}}
@@ -5117,6 +5408,7 @@ img,video,canvas,svg{max-width:100%}
     if(!confirm("Sair da Central neste aparelho? Para voltar, vai pedir a senha."))return;
     try{sessionStorage.removeItem("mk-admin")}catch(e){}
     try{localStorage.removeItem("mk-sessao-central-uso-mk")}catch(e){}
+    if(window.mk64Sair)mk64Sair();
     window.ADMIN_OK=false;try{ADMIN_OK=false}catch(e){}
     location.reload();
   };
@@ -5336,7 +5628,7 @@ html:fullscreen body,html:-webkit-full-screen body{min-height:100%;overflow-y:au
    Atras da senha da Central (gate) e da chave do servidor (X-MK-Chave).
    Somente leitura. A chave nunca aparece na tela. */
 var COD={projetos:[],projeto:null,pasta:"",itens:[]};
-function codCfg(){try{var c=JSON.parse(localStorage.getItem("mk-casa-cfg-v1")||"{}");return (c.url&&c.chave)?c:null;}catch(e){return null;}}
+function codCfg(){try{var c=mk64Cfg();return (c.url&&c.chave)?c:null;}catch(e){return null;}}
 function codEsc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function codTam(b){b=+b||0;if(b<1024)return b+" B";if(b<1048576)return (b/1024).toFixed(1).replace(".",",")+" KB";return (b/1048576).toFixed(1).replace(".",",")+" MB";}
 function codStatus(t){var e=document.getElementById("codStatus");if(e)e.textContent=t||"";}
@@ -6016,6 +6308,94 @@ loadArmazenamento=function(){
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(iniciar,500);});
   else setTimeout(iniciar,500);
+})();
+</script>
+
+<!-- Central v64: ligacoes da chave salva (login, conferir, sair) -->
+<script id="v64-chave-salva-ligacoes-js">
+/* Central v64 — liga o cofre (script no head) nos fluxos que ja existem:
+   sessao restaurada abre logado; conferir aceito marca a chave como
+   validada; login com senha sincroniza/baixa a chave entre aparelhos;
+   rosto inicia a sessao guardada (a chave local volta sozinha). */
+(function(){
+"use strict";
+var senhaTemp=null,syncFeito=false;
+function logado(){return !!(window.ADMIN_OK||(function(){try{return sessionStorage.getItem("mk-admin")==="1"}catch(e){return false}})())}
+function aplicarSessao(){
+  if(window.MK64&&MK64.sessaoExp>Date.now()){
+    window.ADMIN_OK=true; try{ADMIN_OK=true}catch(e){}
+    var gate=document.getElementById("mkGate49");
+    if(gate){gate.style.display="none";document.body.style.overflow=""}
+    if(typeof checkAdmin==="function")try{checkAdmin()}catch(e){}
+  }
+  if(typeof mk64Status==="function")mk64Status();
+  if(typeof mk64Campo==="function")mk64Campo();
+  /* Se a aba abriu antes do cofre restaurar, nao manda preencher a
+     chave que ja esta salva. */
+  var st=document.getElementById("smkStatus");
+  if(st&&window.MK64&&MK64.temChave&&st.innerHTML.indexOf("Preencha")>=0)
+    st.innerHTML="🔒 Chave salva neste aparelho — toque em <b>Salvar e conferir agora</b> com o campo vazio para conferir, sem digitar a chave de novo.";
+}
+addEventListener("mk64-pronto",function(){
+  aplicarSessao();
+  /* Chave restaurada depois da abertura: procura o servidor sozinha
+     de novo, ja com a chave, sem o dono tocar em nada. */
+  if(window.MK64&&MK64.temChave&&typeof mk59Achar==="function"){
+    mk59Achar(true).then(function(base){
+      if(base&&typeof g46Servidores==="function")g46Servidores();
+      if(typeof g45QrPrincipal==="function")g45QrPrincipal();
+    }).catch(function(){});
+  }
+});
+/* Conferir aceito pelo servidor = chave validada uma vez. */
+if(typeof g45Carregar==="function"){
+  var _g45CarregarV64=g45Carregar;
+  g45Carregar=async function(){
+    await _g45CarregarV64();
+    var st=document.getElementById("smkStatus");
+    if(st&&st.innerHTML.indexOf("Ligado")>=0&&window.MK64&&MK64.temChave)mk64MarcarValidada();
+  };
+}
+if(typeof mk59Guardar==="function"){
+  var _mk59GuardarV64=mk59Guardar;
+  mk59Guardar=async function(achado){
+    var r=await _mk59GuardarV64(achado);
+    if(window.MK64&&MK64.temChave&&!MK59.chaveRecusada)mk64MarcarValidada();
+    return r;
+  };
+}
+/* Captura a senha SO no instante do login (memoria, nunca guardada)
+   para cifrar/baixar o pacote entre aparelhos. */
+function capturarSenha(){
+  var s=document.getElementById("mkGate49Senha");
+  if(s&&s.value)senhaTemp=s.value;
+}
+var btn=document.getElementById("mkGate49Entrar");
+if(btn)btn.addEventListener("click",capturarSenha,true);
+var campoSenha=document.getElementById("mkGate49Senha");
+if(campoSenha)campoSenha.addEventListener("keydown",function(ev){
+  if(ev.key==="Enter")capturarSenha()},true);
+/* Vigia leve: login feito (senha ou rosto) inicia/renova a sessao
+   guardada; com senha capturada, sincroniza uma vez por abertura. */
+setInterval(function(){
+  if(!logado())return;
+  if(window.MK64&&!(MK64.sessaoExp>Date.now()))mk64SessaoIniciar();
+  if(senhaTemp&&!syncFeito){
+    syncFeito=true; var s=senhaTemp; senhaTemp=null;
+    if(window.MK64&&MK64.prontoPromise)MK64.prontoPromise.then(function(){mk64AposLoginSenha(s)});
+    else mk64AposLoginSenha(s);
+  }
+},800);
+window.mk64EsquecerConfirm=function(){
+  if(!confirm("Esquecer a chave salva NESTE aparelho? A sessão encerra e, para ligar de novo aqui, vai precisar da chave (ou logar com a senha para baixar a sincronizada). Os outros aparelhos não são afetados."))return;
+  mk64Esquecer().then(function(){
+    var st=document.getElementById("smkStatus");
+    if(st)st.innerHTML="Chave esquecida neste aparelho.";
+    if(typeof g45QrPrincipal==="function")g45QrPrincipal();
+  });
+};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",aplicarSessao);
+else aplicarSessao();
 })();
 </script>
 
