@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v60 — Painel Corporativo</title>
+<title>Central MK v61 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -245,7 +245,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v60</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v61</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -468,17 +468,18 @@ try{obs=new MutationObserver(function(){tentar()});
       </div>
       <div class="card">
         <h2>CRIAR LOGIN</h2>
+        <div class="sub">O login vale para <b>todos os sistemas</b>: a lista abaixo traz todos, inclusive os novos — sistema novo publicado cai aqui sozinho, sem precisar cadastrar na mão. Marque os sistemas que essa pessoa pode entrar. Sistema que você não criar login continua abrindo sem login, do jeito que está; criou login para ele, ele passa a pedir login e senha.</div>
         <input type="text" id="lgNome" placeholder="Nome da pessoa (ex: Mayara)">
         <input type="text" id="lgLogin" placeholder="Login (ex: mayara)">
         <input type="password" id="lgSenha" placeholder="Senha">
-        <div id="lgSisBox" style="margin:8px 0">
-          <span class="chk"><input type="checkbox" class="lgSis" value="mk-contratos"> MK Contratos</span>
-          <span class="chk"><input type="checkbox" class="lgSis" value="mk-360"> MK 360</span>
-          <span class="chk"><input type="checkbox" class="lgSis" value="refeicoes"> Refeições</span>
-          <span class="chk"><input type="checkbox" class="lgSis" value="certificados-nr33"> Certificados</span>
-          <span class="chk"><input type="checkbox" class="lgSis" value="abastecimento"> Abastecimento</span>
-          <span class="chk"><input type="checkbox" class="lgSis" value="controle-de-experiencia"> Experiência</span>
+        <div style="margin:8px 0 2px;font-size:13px;color:#9db8c9">Sistemas que essa pessoa pode entrar:</div>
+        <input type="text" id="lgSisBusca" placeholder="🔎 Procurar sistema..." oninput="sisLoginRender()" style="margin:4px 0">
+        <div style="margin:4px 0">
+          <button type="button" class="copy" onclick="marcarTodosSistemasLogin(true)">Marcar todos</button>
+          <button type="button" class="copy" onclick="marcarTodosSistemasLogin(false)">Desmarcar todos</button>
+          <span id="lgSisStatus" style="font-size:12px;color:#9db8c9"></span>
         </div>
+        <div id="lgSisBox" style="margin:8px 0"></div>
         <div id="lgAluguelBox" style="display:none;margin:8px 0;padding:10px;border:1px solid #1e3a52;border-radius:10px">
           <div style="font-size:13px;color:#9db8c9;margin-bottom:6px">Sistema pago (aluguel) — marque os sistemas que a pessoa vai <b style="color:#e8f6ff">pagar para usar</b>. Sem marcar, o acesso é livre como hoje.</div>
           <div id="lgAluguelList"></div>
@@ -519,6 +520,18 @@ try{obs=new MutationObserver(function(){tentar()});
         </div>
         <button onclick="salvarEditarAbas()">Salvar abas</button>
         <button class="copy" onclick="document.getElementById('editAbasCard').style.display='none'">Cancelar</button>
+      </div>
+      <div class="card" id="editSisCard" style="display:none">
+        <h2>EDITAR SISTEMAS — <span id="editSisNome"></span></h2>
+        <div class="sub">Marque todos os sistemas que essa pessoa pode entrar, inclusive os novos. Salvar troca a lista dela na hora, sem recriar o login.</div>
+        <input type="text" id="editSisBusca" placeholder="🔎 Procurar sistema..." oninput="sisLoginRender()" style="margin:4px 0">
+        <div style="margin:4px 0">
+          <button type="button" class="copy" onclick="marcarTodosEditSis(true)">Marcar todos</button>
+          <button type="button" class="copy" onclick="marcarTodosEditSis(false)">Desmarcar todos</button>
+        </div>
+        <div id="editSisBox" style="margin:8px 0"></div>
+        <button onclick="salvarEditarSistemas()">Salvar sistemas</button>
+        <button class="copy" onclick="document.getElementById('editSisCard').style.display='none'">Cancelar</button>
       </div>
       <div class="card">
         <h2>LOGINS CRIADOS</h2>
@@ -1206,25 +1219,173 @@ function montarAbasCheckboxes(elId, classe, lista){
   var L = lista || ABAS_EXP;
   el.innerHTML = L.map(function(a){ return '<span class="chk"><input type="checkbox" class="' + classe + '" value="' + a[0] + '"> ' + a[1] + '</span>'; }).join("");
 }
-/* Sistemas do formulário CRIAR LOGIN — montados da tabela `sistemas` (inclui o Almoxarifado). Fallback offline: lista fixa de 6 sistemas. */
-var SISTEMAS_LOGIN_FIXOS = [["mk-contratos", "MK Contratos"], ["mk-360", "MK 360"], ["refeicoes", "Refeições"], ["certificados-nr33", "Certificados"], ["abastecimento", "Abastecimento"], ["controle-de-experiencia", "Experiência"]];
+/* Sistemas do formulario CRIAR LOGIN — TODOS os sistemas, inclusive os
+   novos (ordem do dono 30/12 10:58). A lista nasce do catalogo completo
+   embutido abaixo (funciona mesmo com o banco MK restrito) e se completa
+   sozinha de tres fontes: tabela `sistemas` da Central, cofre de codigos
+   do Servidor MK e repositorios da conta mk-audiovisual no GitHub.
+   Sistema novo publicado em qualquer uma delas cai aqui sem cadastro na
+   mao. Convencao do codigo: o mesmo codigo que o sistema usa para
+   conferir o login na Central (sistema novo usa o nome da pasta/repo).
+   Terceiro item 1 = hoje abre sem login por regra do dono: fica na lista
+   como opcao, desmarcado; so passa a pedir login se ele criar. */
+var SISTEMAS_LOGIN_CATALOGO = [
+  ["central-uso-mk", "Central de Uso MK"], ["mk-contratos", "MK Contratos"],
+  ["mk-360", "MK Captura 360", 1], ["galeria-virtual", "Galeria Virtual MK"],
+  ["mk-links", "MK Links"], ["mk-series", "MK Séries"],
+  ["bingo", "MK Bingos", 1], ["mk-fiado", "MK Fiado — Cobrança no WhatsApp"],
+  ["controle-de-ponto", "Controle de Ponto"], ["refeicoes", "Controle de Refeições", 1],
+  ["treinamento-ead", "Treinamento EAD"], ["analise-perfil", "Análise de Perfil Comportamental", 1],
+  ["contratacao-mk", "Contratação MK — Admissão Digital"], ["mk-agenda", "MK Agenda — Barbearia, Salão e Unhas"],
+  ["almoxarifado", "Almoxarifado"], ["controle-de-experiencia", "Controle de Experiência"],
+  ["holerite", "Holerite"], ["abastecimento", "Abastecimento — REP"],
+  ["controle-de-frota", "Controle de Frota"], ["mapa-redes", "Mapa de Redes"],
+  ["permissoes-sst", "Permissões SST"], ["foto-hora", "Foto com Hora", 1],
+  ["geosnap", "GeoSnap"], ["meus-aplicativos", "Meus Aplicativos"],
+  ["gerador-aplicativos", "Gerador de Aplicativos"], ["certificados-nr33", "Certificados NR-33"],
+  ["friends-garage", "Friends Garage", 1], ["mk-karaoke", "MK Karaokê", 1],
+  ["mk-video-propaganda", "MK Vídeo Propaganda", 1], ["mk360-servidor", "MK360 Servidor", 1],
+  ["catalogo-mk-apps", "MK APPs (catálogo)"], ["contrato-compra-venda-maquina", "Contrato Compra e Venda de Máquina"],
+  ["cartao-gratidao", "Cartão de Gratidão"], ["demo-sistemas-mk", "Demo Sistemas MK"]
+];
+/* Repo/pasta com nome diferente do codigo que o sistema ja usa no login. */
+var SISTEMAS_LOGIN_ALIAS = {
+  "mk-captura-360": "mk-360", "galeria-virtual-mk": "galeria-virtual",
+  "bingo-2.0": "bingo", "refeicoes-novo": "refeicoes", "refeicoes-novo-v9": "refeicoes",
+  "controle-de-refeicoes": "refeicoes", "geosnap-fotos-georreferenciadas": "geosnap",
+  "mk-audiovisual.github.io": "mk-contratos"
+};
+/* Fora de proposito (MA Viana bloqueada pelo dono): nunca entram na lista. */
+var SISTEMAS_LOGIN_FORA = { "controle-de-medicao-ma-viana": 1, "proposta-ma-viana": 1,
+  "controle-ma-viana": 1, "bota-fora-ma-viana": 1, "pdf-ma-viana": 1 };
+var SISTEMAS_LOGIN_ATUAL = [];
+var SISTEMAS_LOGIN_FONTES = [];
+var SISTEMAS_LOGIN_MARCADOS = {};
+var EDIT_SIS_ID = null;
+var EDIT_SIS_MARCADOS = {};
+function sisLoginNorm(c){ return String(c || "").trim().toLowerCase(); }
+function sisLoginCodigo(bruto){
+  var c = sisLoginNorm(bruto);
+  return SISTEMAS_LOGIN_ALIAS[c] || c;
+}
+function sisLoginNomeBonito(repo){
+  return String(repo || "").replace(/[-_]+/g, " ").replace(/\b\w/g, function(l){ return l.toUpperCase(); }).replace(/\bMk\b/g, "MK");
+}
+function sisLoginMesclar(itens, fonte){
+  var porCodigo = {};
+  SISTEMAS_LOGIN_ATUAL.forEach(function(s){ porCodigo[s[0]] = s; });
+  var entrou = false;
+  (itens || []).forEach(function(it){
+    var codigo = sisLoginCodigo(it[0]);
+    if(!codigo || SISTEMAS_LOGIN_FORA[codigo] || SISTEMAS_LOGIN_FORA[sisLoginNorm(it[0])]) return;
+    if(!porCodigo[codigo]){
+      var novo = [codigo, it[1] || sisLoginNomeBonito(codigo), it[2] ? 1 : 0];
+      SISTEMAS_LOGIN_ATUAL.push(novo); porCodigo[codigo] = novo; entrou = true;
+    } else if(it[2] && !porCodigo[codigo][2]){ porCodigo[codigo][2] = 1; }
+  });
+  SISTEMAS_LOGIN_ATUAL.sort(function(a, b){ return a[1].localeCompare(b[1], "pt-BR"); });
+  if(fonte && SISTEMAS_LOGIN_FONTES.indexOf(fonte) === -1) SISTEMAS_LOGIN_FONTES.push(fonte);
+  try{ localStorage.setItem("mk-sistemas-login-v1", JSON.stringify(SISTEMAS_LOGIN_ATUAL)); }catch(e){}
+  return entrou;
+}
+function sisLoginEsc(t){ return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function sisLoginRenderBox(boxId, classe, buscaId, marcados){
+  var box = document.getElementById(boxId);
+  if(!box) return;
+  var buscaEl = document.getElementById(buscaId);
+  var q = buscaEl ? sisLoginNorm(buscaEl.value) : "";
+  var lista = SISTEMAS_LOGIN_ATUAL.filter(function(s){
+    return !q || sisLoginNorm(s[1]).indexOf(q) !== -1 || s[0].indexOf(q) !== -1;
+  });
+  box.innerHTML = lista.length ? lista.map(function(s){
+    return '<span class="chk"><input type="checkbox" class="' + classe + '" value="' + sisLoginEsc(s[0]) + '"' +
+      (marcados[s[0]] ? " checked" : "") + '> ' + sisLoginEsc(s[1]) +
+      (s[2] ? ' <span style="font-size:11px;color:#9db8c9">(hoje abre sem login)</span>' : "") + '</span>';
+  }).join("") : '<span class="sub">Nenhum sistema com esse nome.</span>';
+}
+function sisLoginRender(){
+  sisLoginRenderBox("lgSisBox", "lgSis", "lgSisBusca", SISTEMAS_LOGIN_MARCADOS);
+  var editCard = document.getElementById("editSisCard");
+  if(editCard && editCard.style.display !== "none") sisLoginRenderBox("editSisBox", "editSis", "editSisBusca", EDIT_SIS_MARCADOS);
+  var st = document.getElementById("lgSisStatus");
+  if(st){
+    var nMarc = Object.keys(SISTEMAS_LOGIN_MARCADOS).filter(function(k){ return SISTEMAS_LOGIN_MARCADOS[k]; }).length;
+    st.textContent = SISTEMAS_LOGIN_ATUAL.length + " sistemas na lista · " + nMarc + " marcado(s)" +
+      (SISTEMAS_LOGIN_FONTES.length ? " · conferido em: " + SISTEMAS_LOGIN_FONTES.join(", ") : "");
+  }
+  toggleAbasBox();
+}
+function marcarTodosSistemasLogin(marcar){
+  SISTEMAS_LOGIN_MARCADOS = {};
+  if(marcar) SISTEMAS_LOGIN_ATUAL.forEach(function(s){ SISTEMAS_LOGIN_MARCADOS[s[0]] = true; });
+  sisLoginRender();
+}
+function marcarTodosEditSis(marcar){
+  EDIT_SIS_MARCADOS = {};
+  if(marcar) SISTEMAS_LOGIN_ATUAL.forEach(function(s){ EDIT_SIS_MARCADOS[s[0]] = true; });
+  sisLoginRender();
+}
+function sisLoginFetch(url, opts){
+  opts = opts || {};
+  if(typeof AbortController !== "undefined"){
+    var ctl = new AbortController();
+    opts.signal = ctl.signal;
+    setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, 7000);
+  }
+  return fetch(url, opts).then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); });
+}
 function montarSistemasCheckboxes(){
   var box = document.getElementById("lgSisBox");
   if(!box) return;
-  function render(list){
-    var marcados = {};
-    box.querySelectorAll(".lgSis:checked").forEach(function(c){ marcados[c.value] = true; });
-    box.innerHTML = list.map(function(s){ return '<span class="chk"><input type="checkbox" class="lgSis" value="' + s[0] + '"> ' + s[1] + '</span>'; }).join("");
-    box.querySelectorAll(".lgSis").forEach(function(c){ if(marcados[c.value]) c.checked = true; });
-    toggleAbasBox();
+  if(!box.getAttribute("data-ligado")){
+    box.setAttribute("data-ligado", "1");
+    box.addEventListener("change", function(e){
+      if(e.target && e.target.classList && e.target.classList.contains("lgSis")){
+        SISTEMAS_LOGIN_MARCADOS[e.target.value] = e.target.checked;
+        sisLoginRender();
+      }
+    });
+    var editBox = document.getElementById("editSisBox");
+    if(editBox) editBox.addEventListener("change", function(e){
+      if(e.target && e.target.classList && e.target.classList.contains("editSis")){
+        EDIT_SIS_MARCADOS[e.target.value] = e.target.checked;
+      }
+    });
   }
-  fetch(SUPABASE_URL + "/rest/v1/sistemas?select=codigo,nome&order=nome", { headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY } })
-    .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); })
+  /* Base imediata: catalogo completo + APPS + catalogo de links + ultima
+     lista guardada neste aparelho. Nao espera rede nenhuma. */
+  sisLoginMesclar(SISTEMAS_LOGIN_CATALOGO, null);
+  if(typeof APPS !== "undefined") sisLoginMesclar(Object.keys(APPS).map(function(c){ return [c, APPS[c].nome]; }), null);
+  if(typeof LN_CATALOGO !== "undefined") sisLoginMesclar(LN_CATALOGO.map(function(s){ return [s.codigo, s.nome]; }), null);
+  try{
+    var guardada = JSON.parse(localStorage.getItem("mk-sistemas-login-v1") || "[]");
+    if(guardada && guardada.length) sisLoginMesclar(guardada, null);
+  }catch(e){}
+  sisLoginRender();
+  /* Fontes automaticas: sistema novo em qualquer uma cai na lista. */
+  sisLoginFetch(SUPABASE_URL + "/rest/v1/sistemas?select=codigo,nome&order=nome",
+      { headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY } })
     .then(function(rows){
-      if(!rows || !rows.length) throw new Error("vazio");
-      render(rows.map(function(s){ return [s.codigo, s.nome]; }));
-    })
-    .catch(function(){ render(SISTEMAS_LOGIN_FIXOS); });
+      if(rows && rows.length){ sisLoginMesclar(rows.map(function(s){ return [s.codigo, s.nome]; }), "tabela de sistemas da Central"); sisLoginRender(); }
+    }).catch(function(){});
+  try{
+    var cfg = JSON.parse(localStorage.getItem("mk-casa-cfg-v1") || "{}");
+    var base = cfg.urlUso || cfg.url;
+    if(base && cfg.chave){
+      sisLoginFetch(String(base).replace(/\/+$/, "") + "/api/codigos/projetos", { headers: { "X-MK-Chave": cfg.chave } })
+        .then(function(d){
+          var projetos = (d && d.projetos) || [];
+          if(projetos.length){ sisLoginMesclar(projetos.map(function(p){ return [p.nome, null]; }), "cofre do Servidor MK"); sisLoginRender(); }
+        }).catch(function(){});
+    }
+  }catch(e){}
+  sisLoginFetch("https://api.github.com/users/mk-audiovisual/repos?per_page=100&sort=updated", { headers: { "Accept": "application/vnd.github+json" } })
+    .then(function(repos){
+      if(repos && repos.length){
+        sisLoginMesclar(repos.filter(function(r){ return r && !r.archived; }).map(function(r){ return [r.name, null]; }), "GitHub da MK");
+        sisLoginRender();
+      }
+    }).catch(function(){});
 }
 function toggleAbasBox(){
   var exp = document.querySelector('.lgSis[value="controle-de-experiencia"]');
@@ -1317,9 +1478,10 @@ function renderAluguelBox(){
     var valorEl = list.querySelector('.lgValor[data-sistema="' + s + '"]');
     atual[s] = { pago: c.checked, plano: planoEl ? planoEl.value : "30d", inicio: inicioEl ? inicioEl.value : "", valor: valorEl ? valorEl.value : "" };
   });
-  var marcados = Array.from(document.querySelectorAll(".lgSis:checked")).map(function(c){
-    var nome = c.parentElement ? c.parentElement.textContent.trim() : c.value;
-    return { codigo: c.value, nome: nome };
+  var marcados = Object.keys(SISTEMAS_LOGIN_MARCADOS).filter(function(k){ return SISTEMAS_LOGIN_MARCADOS[k]; }).map(function(codigo){
+    var nome = codigo;
+    for(var i3 = 0; i3 < SISTEMAS_LOGIN_ATUAL.length; i3++){ if(SISTEMAS_LOGIN_ATUAL[i3][0] === codigo) nome = SISTEMAS_LOGIN_ATUAL[i3][1]; }
+    return { codigo: codigo, nome: nome };
   });
   if(!marcados.length){ box.style.display = "none"; list.innerHTML = ""; return; }
   var hoje = hojeLocal();
@@ -1361,9 +1523,11 @@ async function criarLogin(){
   var nome = document.getElementById("lgNome").value.trim();
   var login = document.getElementById("lgLogin").value.trim().toLowerCase();
   var senha = document.getElementById("lgSenha").value;
-  var sistemas = Array.from(document.querySelectorAll(".lgSis:checked")).map(function(c){ return c.value; }).join(",");
+  var sistemas = Object.keys(SISTEMAS_LOGIN_MARCADOS).filter(function(k){ return SISTEMAS_LOGIN_MARCADOS[k]; }).join(",");
+  var adminMarcado = !!(document.getElementById("lgAdmin") && document.getElementById("lgAdmin").checked);
+  if(!sistemas && adminMarcado) sistemas = SISTEMAS_LOGIN_ATUAL.map(function(s){ return s[0]; }).join(",");
   if(!nome || !login || !senha){ alert("Preencha nome, login e senha."); return; }
-  if(!sistemas){ alert("Marque ao menos um sistema."); return; }
+  if(!sistemas){ alert("Marque ao menos um sistema (ou marque Administrador para entrar em todos)."); return; }
   var guardarCofre = !!(document.getElementById("lgCofre") && document.getElementById("lgCofre").checked);
   if(guardarCofre && !(typeof maKey !== "undefined" && maKey)){
     if(!confirm("O cofre de senhas está fechado, então esta senha NÃO vai ser guardada nele.\n\nPara guardar: abra MEUS ACESSOS, abra o cofre com a senha-mestra e crie o login de novo.\n\nCriar o login mesmo assim, sem guardar no cofre?")) return;
@@ -1404,7 +1568,7 @@ async function criarLogin(){
     catch(e){ alert("Login criado, mas não consegui guardar a senha no cofre agora."); }
   }
   document.getElementById("lgNome").value = ""; document.getElementById("lgLogin").value = ""; document.getElementById("lgSenha").value = "";
-  document.querySelectorAll(".lgSis").forEach(function(c){ c.checked = false; });
+  SISTEMAS_LOGIN_MARCADOS = {}; sisLoginRender();
   document.querySelectorAll(".lgAba").forEach(function(c){ c.checked = false; });
   document.querySelectorAll(".lgAbaAlmox").forEach(function(c){ c.checked = false; });
   document.querySelectorAll(".lgAbaFrota").forEach(function(c){ c.checked = false; });
@@ -1432,15 +1596,20 @@ async function loadLoginsList(){
   LOGINS_ROWS = rows || [];
   if(!rows || !rows.length){ tb.innerHTML = '<tr><td colspan="4" class="empty">Nenhum login criado ainda.</td></tr>'; return; }
   tb.innerHTML = rows.map(function(l){
-    var sis = (l.sistemas || "").split(",").filter(Boolean).map(function(c){ return APPS[c] ? APPS[c].nome : c; }).join(", ");
+    var sis = (l.sistemas || "").split(",").filter(Boolean).map(function(c){
+      if(APPS[c]) return APPS[c].nome;
+      for(var i2 = 0; i2 < SISTEMAS_LOGIN_ATUAL.length; i2++){ if(SISTEMAS_LOGIN_ATUAL[i2][0] === c) return SISTEMAS_LOGIN_ATUAL[i2][1]; }
+      return c;
+    }).join(", ");
     var temExp = (l.sistemas || "").split(",").indexOf("controle-de-experiencia") !== -1;
     var temAlmox = (l.sistemas || "").split(",").indexOf("almoxarifado") !== -1;
     var temFrota = (l.sistemas || "").split(",").indexOf("controle-de-frota") !== -1;
     var abasTxt = (temExp || temAlmox || temFrota) ? '<br><span style="font-size:12px;color:#9db8c9">' + abasResumo(l.abas) + '</span>' : '';
     var btnAbas = (temExp || temAlmox || temFrota) ? ' <button class="copy" onclick="abrirEditarAbas(' + l.id + ')">Abas</button>' : '';
     var seloAdmin = l.admin ? ' <span class="selo-admin">Administrador</span>' : '';
+    var btnSis = ' <button class="copy" onclick="abrirEditarSistemas(' + l.id + ')">Sistemas</button>';
     var btnAdmin = ' <button class="copy" onclick="toggleAdmin(' + l.id + ',' + (!l.admin) + ')">' + (l.admin ? "Tirar administrador" : "Tornar administrador") + '</button>';
-    return '<tr><td>' + l.nome + ' (' + l.login + ')' + seloAdmin + '</td><td>' + sis + abasTxt + '</td><td>' + (l.ativo ? "Ativo" : "Desativado") + '</td><td><button class="copy" onclick="toggleLogin(' + l.id + ',' + (!l.ativo) + ')">' + (l.ativo ? "Desativar" : "Ativar") + '</button> <button class="copy" onclick="trocarSenhaLogin(' + l.id + ')">Nova senha</button>' + btnAbas + btnAdmin + ' <button class="copy" onclick="excluirLogin(' + l.id + ')">Excluir</button></td></tr>';
+    return '<tr><td>' + l.nome + ' (' + l.login + ')' + seloAdmin + '</td><td>' + sis + abasTxt + '</td><td>' + (l.ativo ? "Ativo" : "Desativado") + '</td><td><button class="copy" onclick="toggleLogin(' + l.id + ',' + (!l.ativo) + ')">' + (l.ativo ? "Desativar" : "Ativar") + '</button> <button class="copy" onclick="trocarSenhaLogin(' + l.id + ')">Nova senha</button>' + btnSis + btnAbas + btnAdmin + ' <button class="copy" onclick="excluirLogin(' + l.id + ')">Excluir</button></td></tr>';
   }).join("");
 }
 /* ============ ABA ALUGUÉIS ============ */
@@ -1539,6 +1708,29 @@ async function salvarEditarAbas(){
   if(!r.ok){ alert("Não consegui salvar as abas. Se a coluna de abas ainda não existe no banco, rode a migração (schema-permissoes.sql) e tente de novo."); return; }
   document.getElementById("editAbasCard").style.display = "none";
   EDIT_ABAS_ID = null;
+  loadLoginsList();
+}
+function abrirEditarSistemas(id){
+  var row = null;
+  for(var i = 0; i < LOGINS_ROWS.length; i++){ if(LOGINS_ROWS[i].id === id) row = LOGINS_ROWS[i]; }
+  if(!row) return;
+  EDIT_SIS_ID = id;
+  EDIT_SIS_MARCADOS = {};
+  (row.sistemas || "").split(",").filter(Boolean).forEach(function(c){ EDIT_SIS_MARCADOS[sisLoginCodigo(c)] = true; });
+  document.getElementById("editSisNome").textContent = row.nome + " (" + row.login + ")";
+  document.getElementById("editSisCard").style.display = "";
+  montarSistemasCheckboxes();
+  sisLoginRender();
+  document.getElementById("editSisCard").scrollIntoView({ behavior: "smooth" });
+}
+async function salvarEditarSistemas(){
+  if(EDIT_SIS_ID == null) return;
+  var sistemas = Object.keys(EDIT_SIS_MARCADOS).filter(function(k){ return EDIT_SIS_MARCADOS[k]; }).join(",");
+  if(!sistemas){ alert("Marque ao menos um sistema."); return; }
+  var r = await fetch(SUPABASE_URL + "/rest/v1/logins?id=eq." + EDIT_SIS_ID, { method: "PATCH", headers: sbH(), body: JSON.stringify({ sistemas: sistemas }) });
+  if(!r.ok){ alert("Não consegui salvar os sistemas. Confira a conexão e tente de novo."); return; }
+  document.getElementById("editSisCard").style.display = "none";
+  EDIT_SIS_ID = null;
   loadLoginsList();
 }
 async function toggleLogin(id, ativo){ await fetch(SUPABASE_URL + "/rest/v1/logins?id=eq." + id, { method: "PATCH", headers: sbH(), body: JSON.stringify({ ativo: ativo }) }); loadLoginsList(); }
