@@ -1,5 +1,5 @@
 /* Central MK — Service Worker v59 */
-var CACHE = "central-uso-v59";
+var CACHE = "central-uso-v60";
 var FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-180.png", "tutorial-central.mp4", "mk-push.js"];
 self.addEventListener("install", function (e) {
   e.waitUntil(
@@ -87,19 +87,34 @@ self.addEventListener("fetch", function (e) {
   );
 });
 
-/* v56 (dono 30/12 09:42): aviso mesmo com o aplicativo fechado */
+/* v56/v59: aviso mesmo com o aplicativo fechado; v59 le o texto do servidor */
 // Trecho para colar no FIM do sw.js de cada sistema (trocar nome e endereço).
 // É ele que mostra o aviso com o aplicativo fechado e abre o sistema no toque.
 var MK_PUSH_NOME = 'Central MK';
 var MK_PUSH_URL = './';
 self.addEventListener('push', function (event) {
-  event.waitUntil(self.registration.showNotification('🔄 Atualização nova — ' + MK_PUSH_NOME, {
-    body: 'Saiu versão nova. Toque para abrir e atualizar.',
+  /* v59: o Servidor MK manda o texto cifrado (disco, backup, tunel, erro,
+     volta). Sem texto (toque vazio), continua o aviso de atualizacao. */
+  var titulo = '🔄 Atualização nova — ' + MK_PUSH_NOME;
+  var corpo = 'Saiu versão nova. Toque para abrir e atualizar.';
+  var tag = 'mk-atualizacao';
+  var url = MK_PUSH_URL;
+  try {
+    if (event.data) {
+      var d = event.data.json();
+      if (d && d.titulo) titulo = String(d.titulo).slice(0, 120);
+      if (d && d.mensagem) corpo = String(d.mensagem).slice(0, 300);
+      if (d && d.tag) tag = String(d.tag).slice(0, 40);
+      if (d && d.url && String(d.url).indexOf('://') === -1) url = String(d.url);
+    }
+  } catch (e) {}
+  event.waitUntil(self.registration.showNotification(titulo, {
+    body: corpo,
     icon: 'icon-192.png',
     badge: 'icon-192.png',
-    tag: 'mk-atualizacao',
+    tag: tag,
     renotify: true,
-    data: { url: MK_PUSH_URL }
+    data: { url: url }
   }));
 });
 self.addEventListener('notificationclick', function (event) {

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v59 — Painel Corporativo</title>
+<title>Central MK v60 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -245,7 +245,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v59</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v60</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -4330,7 +4330,7 @@ async function g45AbrirApp(i){G45.app=G45.resumo.aplicativos[i].sistema;G45.proj
 function g45ProjetoDoDoc(d){var x=d.dados||{};return x.projeto||x.projeto_id||x.nome_projeto||x.evento||x.evento_id||
   (String(d.chave).indexOf(':')>=0?String(d.chave).split(':')[0]:null)||'Sem projeto';}
 function g45NomesEventos(){var mapa={};G45.docs.forEach(function(d){((d.dados||{}).eventos||[]).forEach(function(ev){if(ev&&ev.id&&ev.name)mapa[ev.id]=ev.name;});});return mapa;}
-function g45ProjetoDaMidia(m){var n=m.nome||'';if(n.indexOf('progresso__')===0)return null;
+function g45ProjetoDaMidia(m){if(m.projeto)return g45NomesEventos()[m.projeto]||m.projeto;var n=m.nome||'';if(n.indexOf('progresso__')===0)return null;
   var cod=n.indexOf('__')>=0?n.split('__')[0]:'Sem projeto';return g45NomesEventos()[cod]||cod;}
 function g45Projetos(){var mapa={};
   G45.docs.forEach(function(d){var p=g45ProjetoDoDoc(d);(mapa[p]=mapa[p]||{nome:p,docs:0,midias:0}).docs++;});
@@ -4351,26 +4351,67 @@ function g45Colunas(docs){var conta={};docs.forEach(function(d){Object.entries(d
   return Object.keys(conta).sort(function(a,b){return conta[b]-conta[a];}).slice(0,6);}
 function g45TelaProjeto(){
   g45El('g45Caminho').innerHTML='<a href="#" onclick="g45TelaApps();return false">Aplicativos</a> › '+
-    '<a href="#" onclick="g45TelaProjetos();return false">'+g45Esc(g45NomeApp(G45.app))+'</a> › <b>'+g45Esc(G45.proj)+'</b>';
+    '<a href="#" onclick="g45TelaProjetos();return false">'+g45Esc(g45NomeApp(G45.app))+'</a> › <b>📁 '+g45Esc(G45.proj)+'</b>';
   var docs=G45.docs.filter(function(d){return g45ProjetoDoDoc(d)===G45.proj;}),cols=g45Colunas(docs);
-  var h='<h3>Dados em tabela</h3>';
-  if(!docs.length)h+='<div class="g45-vazio">Nenhum registro neste projeto.</div>';
-  else{h+='<div style="overflow-x:auto"><table><tr><th>Registro</th>'+cols.map(function(c){return '<th>'+g45Esc(c)+'</th>';}).join('')+'<th>Atualizado</th><th>Ações</th></tr>';
-    docs.forEach(function(d,i){h+='<tr><td>'+g45Esc(d.chave)+'</td>'+cols.map(function(c){return '<td>'+g45Esc((d.dados||{})[c]==null?'':(d.dados||{})[c])+'</td>';}).join('')+
-      '<td>'+g45Esc(String(d.atualizado_em||'').slice(0,19).replace('T',' '))+'</td>'+
-      '<td><button onclick="g45VerDoc('+i+')">Ver</button> <button onclick="g45BaixarDoc('+i+')">Baixar</button> '+
-      '<button class="perigo" onclick="g45ApagarDoc('+i+')">Apagar</button></td></tr>';});
-    h+='</table></div>';}
   var mids=G45.midias.filter(function(m){return g45ProjetoDaMidia(m)===G45.proj;});
-  h+='<h3>Fotos e vídeos</h3>';
+  var ultima=docs.map(function(d){return String(d.atualizado_em||'');}).sort().pop()||'—';
+  var bytes=mids.reduce(function(t,m){return t+(m.tamanho||0);},0);
+  var h='<div class="g45-cards">'+
+    '<div class="g45-card" style="cursor:default"><div class="n">📋 '+docs.length+' registro(s)</div><div class="d">cadastro deste projeto</div></div>'+
+    '<div class="g45-card" style="cursor:default"><div class="n">📷 '+mids.length+' mídia(s)</div><div class="d">'+(bytes/1048576).toFixed(1)+' MB nesta pasta</div></div>'+
+    '<div class="g45-card" style="cursor:default"><div class="n">🕐 Última alteração</div><div class="d">'+g45Esc(ultima.slice(0,19).replace('T',' '))+'</div></div></div>';
+  h+='<h3>Dados em grade (tipo Excel) — filtrar, ver, consertar, editar, apagar</h3>'+
+    '<div style="display:flex;gap:9px;flex-wrap:wrap;margin:10px 0;align-items:center">'+
+    '<input id="g45Filtro" placeholder="🔎 Filtrar nesta pasta…" oninput="g45FiltrarGrade()" style="flex:1;min-width:220px;padding:12px;font-size:16px">'+
+    '<label>Quem está mexendo <input id="g45Quem" value="'+g45Esc(g45Quem())+'" onchange="localStorage.setItem(\'mkQuem\',this.value)" style="padding:10px"></label>'+
+    '<button onclick="g45ExportarCsv()">⬇️ Baixar Excel (CSV)</button>'+
+    '<button onclick="g45Auditoria()">🕵️ Auditoria: quem mexeu</button></div><div id="g45AuditoriaBox"></div>';
+  if(!docs.length)h+='<div class="g45-vazio">Nenhum registro neste projeto.</div>';
+  else{h+='<div style="overflow-x:auto"><table id="g45Grade"><tr><th>Registro</th>'+cols.map(function(c){return '<th>'+g45Esc(c)+'</th>';}).join('')+'<th>Atualizado</th><th>Ações</th></tr>';
+    docs.forEach(function(d,i){h+='<tr data-busca="'+g45Esc((d.chave+' '+JSON.stringify(d.dados||{})).toLowerCase())+'"><td>'+g45Esc(d.chave)+'</td>'+
+      cols.map(function(c){var v=(d.dados||{})[c];return '<td><input data-doc="'+i+'" data-campo="'+g45Esc(c)+'" value="'+g45Esc(v==null?'':v)+'" style="width:100%;min-width:110px;padding:8px" onchange="this.style.outline=\'2px solid #e8c15a\'"></td>';}).join('')+
+      '<td>'+g45Esc(String(d.atualizado_em||'').slice(0,19).replace('T',' '))+'</td>'+
+      '<td><button onclick="g45SalvarLinha('+i+')">💾 Salvar</button> <button onclick="g45VerDoc('+i+')">Ver</button> '+
+      '<button onclick="g45BaixarDoc('+i+')">Baixar</button> <button class="perigo" onclick="g45ApagarDoc('+i+')">Apagar</button></td></tr>';});
+    h+='</table></div><div class="g45-vazio">Editou uma célula, toque em 💾 Salvar na linha. Fica registrado na auditoria quem mexeu, quando e o que mudou.</div>';}
+  h+='<h3>Fotos e vídeos desta pasta</h3>';
   if(!mids.length)h+='<div class="g45-vazio">Nenhuma mídia neste projeto.</div>';
   else h+='<div class="g45-grade">'+mids.map(function(m,i){
     return '<div class="g45-item"><div id="g45prev-'+i+'"></div>'+
       '<div class="nome">'+g45Esc(m.nome)+'<br>'+(m.tamanho/1048576).toFixed(2)+' MB · '+(m.publico?'pública (QR)':'privada')+'</div>'+
       '<div class="g45-acoes"><button onclick="g45AbrirMidia('+i+')">Abrir</button><button onclick="g45BaixarMidia('+i+')">Baixar</button>'+
       '<button class="perigo" onclick="g45ApagarMidia('+i+')">Apagar</button></div></div>';}).join('')+'</div>';
-  g45El('g45Tela').innerHTML=h;window._g45docsProj=docs;window._g45midsProj=mids;
+  g45El('g45Tela').innerHTML=h;window._g45docsProj=docs;window._g45midsProj=mids;window._g45colsProj=cols;
   mids.forEach(function(m,i){g45Previa(m,i);});}
+function g45FiltrarGrade(){var q=(g45El('g45Filtro').value||'').toLowerCase();
+  Array.prototype.forEach.call(document.querySelectorAll('#g45Grade tr[data-busca]'),function(tr){
+    tr.style.display=(!q||tr.getAttribute('data-busca').indexOf(q)>=0)?'':'none';});}
+async function g45SalvarLinha(i){var d=window._g45docsProj[i];var dados=Object.assign({},d.dados||{});
+  document.querySelectorAll('input[data-doc="'+i+'"]').forEach(function(inp){
+    var v=inp.value;var antigo=dados[inp.getAttribute('data-campo')];
+    if(typeof antigo==='number'&&v!==''&&!isNaN(Number(v)))v=Number(v);
+    if(antigo===true||antigo===false)v=(v==='true');
+    dados[inp.getAttribute('data-campo')]=v;});
+  try{await g45ApiJson('/api/documentos',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({sistema:d.sistema,chave:d.chave,dados:dados,quem:g45Quem()})});
+    d.dados=dados;g45Msg('Registro salvo. Auditoria anotou quem mexeu e o que mudou.');g45TelaProjeto();
+  }catch(e){g45Msg('Erro ao salvar: '+e.message,1);}}
+function g45ExportarCsv(){var docs=window._g45docsProj||[],cols=window._g45colsProj||[];
+  var linhas=[['registro'].concat(cols).concat(['atualizado'])];
+  docs.forEach(function(d){linhas.push([d.chave].concat(cols.map(function(c){return (d.dados||{})[c]==null?'':(d.dados||{})[c];})).concat([d.atualizado_em||'']));});
+  var csv='\ufeff'+linhas.map(function(l){return l.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(';');}).join('\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download=(G45.app+'-'+G45.proj).replace(/[^\w.-]+/g,'-')+'.csv';a.click();}
+async function g45Auditoria(){var box=g45El('g45AuditoriaBox');box.innerHTML='<div class="g45-vazio">Buscando auditoria…</div>';
+  try{var j=await g45ApiJson('/api/auditoria?sistema='+encodeURIComponent(G45.app));
+    var lista=(j.auditoria||[]).filter(function(x){return !x.projeto||x.projeto===G45.proj||
+      (window._g45docsProj||[]).some(function(d){return d.chave===x.chave;});});
+    box.innerHTML='<h3>🕵️ Auditoria — quem mexeu, quando, o que mudou</h3>'+(lista.length?
+      '<div style="overflow-x:auto"><table><tr><th>Quando</th><th>Quem</th><th>O que fez</th><th>Registro</th><th>O que mudou</th></tr>'+
+      lista.map(function(x){return '<tr><td>'+g45Esc(String(x.quando||'').slice(0,19).replace('T',' '))+'</td><td>'+g45Esc(x.quem)+'</td><td>'+g45Esc(x.acao)+'</td><td>'+g45Esc(x.chave)+'</td><td>'+
+        (x.mudancas||[]).map(function(m){return g45Esc(m.campo)+': '+g45Esc(m.de)+' → '+g45Esc(m.para);}).join('<br>')+'</td></tr>';}).join('')+'</table></div>'
+      :'<div class="g45-vazio">Nada registrado ainda neste projeto. Editar, apagar ou enviar mídia passa a anotar aqui.</div>');
+  }catch(e){box.innerHTML='<div class="g45-vazio">Auditoria aparece com a ponte v23 instalada no servidor. ('+g45Esc(e.message)+')</div>';}}
 async function g45UrlMidia(m){if(m.publico)return smkBase()+m.url;
   var r=await g45ApiRaw(m.url);return URL.createObjectURL(await r.blob());}
 async function g45Previa(m,i){var el=g45El('g45prev-'+i);if(!el)return;
@@ -4385,7 +4426,7 @@ async function g45BaixarMidia(i){var m=window._g45midsProj[i];var a=document.cre
   a.href=m._url||await g45UrlMidia(m);a.download=m.nome;a.click();}
 async function g45ApagarMidia(i){var m=window._g45midsProj[i];
   if(!confirm('Apagar esta mídia de vez?\n'+m.nome))return;
-  try{await g45ApiJson('/api/midia/'+encodeURIComponent(m._app||G45.app)+'/'+encodeURIComponent(m.nome)+'?publico='+(m.publico?1:0),{method:'DELETE'});
+  try{await g45ApiJson('/api/midia/'+encodeURIComponent(m._app||G45.app)+'/'+encodeURIComponent(m.nome)+'?publico='+(m.publico?1:0)+'&projeto='+encodeURIComponent(m.projeto||''),{method:'DELETE',headers:{'X-MK-Quem':g45Quem()}});
     G45.midias=G45.midias.filter(function(x){return x!==m;});g45Msg('Mídia apagada.');
     if(G45.tela==='midias')g45TelaMidias();else g45TelaProjeto();
   }catch(e){g45Msg('Erro ao apagar: '+e.message,1);}}
@@ -4397,26 +4438,40 @@ function g45BaixarDoc(i){var d=window._g45docsProj[i];var a=document.createEleme
   a.download=(d.sistema+'-'+d.chave).replace(/[^\w.-]+/g,'-')+'.json';a.click();}
 async function g45ApagarDoc(i){var d=window._g45docsProj[i];
   if(!confirm('Apagar este registro de vez?\n'+d.chave))return;
-  try{await g45ApiJson('/api/documentos/'+encodeURIComponent(d.sistema)+'/'+encodeURIComponent(d.chave),{method:'DELETE'});
+  try{await g45ApiJson('/api/documentos/'+encodeURIComponent(d.sistema)+'/'+encodeURIComponent(d.chave),{method:'DELETE',headers:{'X-MK-Quem':g45Quem()}});
     G45.docs=G45.docs.filter(function(x){return x!==d;});g45Msg('Registro apagado.');g45TelaProjeto();
   }catch(e){g45Msg('Erro ao apagar: '+e.message,1);}}
 
-/* Mídias de todos os aplicativos */
+/* Mídias: cada projeto/evento na sua pasta (regra do dono 30/12 10:52).
+   Nada de todas as mídias misturadas num lugar só. */
+function g45Quem(){return localStorage.getItem('mkQuem')||'Administrador (Central)';}
 async function g45TelaMidias(){g45El('g45Extra').innerHTML='';
-  g45El('g45Caminho').innerHTML='<b>Mídias, fotos e vídeos</b>';
-  g45El('g45Tela').innerHTML='<div class="g45-vazio">Buscando mídias de todos os aplicativos…</div>';
+  g45El('g45Caminho').innerHTML='<b>Mídias — cada projeto na sua pasta</b>';
+  g45El('g45Tela').innerHTML='<div class="g45-vazio">Buscando as pastas de projeto…</div>';
   var todas=[];
   for(var a of ((G45.resumo&&G45.resumo.aplicativos)||[])){
     try{var m=await g45ApiJson('/api/midia/'+encodeURIComponent(a.sistema));
       (m.midia||[]).forEach(function(x){x._app=a.sistema;todas.push(x);});}catch(e){}}
   todas=todas.filter(function(m){return String(m.nome).indexOf('progresso__')!==0;});
-  window._g45midsProj=todas;
-  if(!todas.length){g45El('g45Tela').innerHTML='<div class="g45-vazio">Nenhuma foto ou vídeo no servidor ainda. Quando um sistema enviar, aparece aqui em grade.</div>';return;}
-  g45El('g45Tela').innerHTML='<div class="g45-grade">'+todas.map(function(m,i){
-    return '<div class="g45-item"><div id="g45prev-'+i+'"></div><div class="nome">'+g45Esc(g45NomeApp(m._app))+' · '+g45Esc(m.nome)+'</div>'+
-      '<div class="g45-acoes"><button onclick="g45AbrirMidia('+i+')">Abrir</button><button onclick="g45BaixarMidia('+i+')">Baixar</button>'+
-      '<button class="perigo" onclick="g45ApagarMidia('+i+')">Apagar</button></div></div>';}).join('')+'</div>';
-  todas.forEach(function(m,i){g45Previa(m,i);});}
+  window._g45todasMidias=todas;
+  if(!todas.length){g45El('g45Tela').innerHTML='<div class="g45-vazio">Nenhuma foto ou vídeo no servidor ainda.</div>';return;}
+  var pastas={};
+  todas.forEach(function(m){var proj=g45ProjetoDaMidia(m)||'Sem projeto';var k=m._app+'|'+proj;
+    var p=pastas[k]=pastas[k]||{app:m._app,proj:proj,n:0,bytes:0};p.n++;p.bytes+=m.tamanho||0;});
+  window._g45pastasMidias=Object.values(pastas).sort(function(a,b){return b.n-a.n;});
+  g45El('g45Tela').innerHTML='<div class="g45-vazio">Toque numa pasta: foto e vídeo daquele projeto/evento ficam só dentro dela, no servidor em <b>midia/&lt;sistema&gt;/projetos/&lt;projeto&gt;</b>.</div>'+
+    '<div class="g45-cards">'+window._g45pastasMidias.map(function(p,i){
+      return '<div class="g45-card" onclick="g45TelaMidiasProjeto('+i+')"><div class="n">📁 '+g45Esc(g45NomeApp(p.app))+' › '+g45Esc(p.proj)+'</div>'+
+        '<div class="d">'+p.n+' mídia(s) · '+(p.bytes/1048576).toFixed(1)+' MB</div></div>';}).join('')+'</div>';}
+function g45TelaMidiasProjeto(i){var p=window._g45pastasMidias[i];
+  var mids=window._g45todasMidias.filter(function(m){return m._app===p.app&&(g45ProjetoDaMidia(m)||'Sem projeto')===p.proj;});
+  window._g45midsProj=mids;
+  g45El('g45Caminho').innerHTML='<a href="#" onclick="g45TelaMidias();return false">Mídias</a> › <b>'+g45Esc(g45NomeApp(p.app))+' › '+g45Esc(p.proj)+'</b>';
+  g45El('g45Tela').innerHTML='<div class="g45-grade">'+mids.map(function(m,j){
+    return '<div class="g45-item"><div id="g45prev-'+j+'"></div><div class="nome">'+g45Esc(m.nome)+'<br>'+(m.tamanho/1048576).toFixed(2)+' MB · '+(m.publico?'pública (QR)':'privada')+'</div>'+
+      '<div class="g45-acoes"><button onclick="g45AbrirMidia('+j+')">Abrir</button><button onclick="g45BaixarMidia('+j+')">Baixar</button>'+
+      '<button class="perigo" onclick="g45ApagarMidia('+j+')">Apagar</button></div></div>';}).join('')+'</div>';
+  mids.forEach(function(m,j){g45Previa(m,j);});}
 
 /* Saúde + alertas */
 async function g45TelaSaude(){g45El('g45Extra').innerHTML='';

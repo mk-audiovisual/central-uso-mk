@@ -1,4 +1,4 @@
-// mk-push.js — aviso de atualização MESMO COM O APLICATIVO FECHADO (30/12/2026)
+// mk-push.js — avisos do servidor e de atualização MESMO COM O APLICATIVO FECHADO
 // Uso no sistema (2 linhas, depois de ligado ao Servidor MK):
 //   <script src="mk-push.js"></script>
 //   <script>MKPush.botao({sistema:'central', nome:'Central MK'})</script>
@@ -53,6 +53,26 @@
     if (!r2.ok) throw new Error('Servidor MK recusou a inscrição (' + r2.status + ').');
     return true;
   }
+  async function sincronizar(sistema) {
+    /* Inscricao antiga (antes da v22 da ponte) nao tinha as chaves do
+       aparelho guardadas no servidor; sem elas o pop-up nao leva texto.
+       Abrir o sistema uma vez reenvia a inscricao completa, sem pedir
+       permissao de novo. */
+    try {
+      var cfg = cfgServidor();
+      if (!cfg || !('serviceWorker' in navigator) || !('PushManager' in window)) return false;
+      if (Notification.permission !== 'granted') return false;
+      var reg = await navigator.serviceWorker.ready;
+      var sub = await reg.pushManager.getSubscription();
+      if (!sub) return false;
+      var r = await fetch(cfg.endereco.replace(/\/$/, '') + '/api/push/inscrever', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-MK-Chave': cfg.chave },
+        body: JSON.stringify({ sistema: sistema, inscricao: sub.toJSON() })
+      });
+      return r.ok;
+    } catch (e) { return false; }
+  }
   async function desligar(sistema) {
     var reg = await navigator.serviceWorker.ready;
     var sub = await reg.pushManager.getSubscription();
@@ -76,9 +96,10 @@
     b.style.cssText = 'display:block;width:100%;margin:10px 0;padding:14px;border-radius:14px;' +
       'border:1px solid #d4af37;background:#141414;color:#f5e6b8;font-size:16px;font-weight:700;cursor:pointer';
     function pintar(txt) { b.textContent = txt; }
-    pintar('🔔 Avisos mesmo com o aplicativo fechado');
+    pintar('🔔 Avisos do servidor mesmo com o aplicativo fechado');
     estado().then(function (e) {
-      if (e === 'ligado') pintar('🔔 Avisos ligados neste aparelho — tocar para desligar');
+      if (e === 'ligado') sincronizar(sistema);
+      if (e === 'ligado') pintar('🔔 Avisos do servidor ligados neste aparelho — tocar para desligar');
       if (e === 'negado') pintar('🔕 Avisos bloqueados neste aparelho (libere nas configurações)');
       if (e === 'sem-suporte') pintar('🔕 Este aparelho não aceita aviso com o aplicativo fechado');
     }).catch(function () {});
@@ -86,15 +107,39 @@
       b.disabled = true;
       try {
         var e = await estado();
-        if (e === 'ligado') { await desligar(sistema); pintar('🔔 Avisos mesmo com o aplicativo fechado'); }
-        else { await ligar(sistema); pintar('🔔 Avisos ligados neste aparelho — tocar para desligar'); }
+        if (e === 'ligado') { await desligar(sistema); pintar('🔔 Avisos do servidor mesmo com o aplicativo fechado'); }
+        else { await ligar(sistema); pintar('🔔 Avisos do servidor ligados neste aparelho — tocar para desligar'); }
       } catch (err) {
         alert(err.message || String(err));
       }
       b.disabled = false;
     });
     (op.onde || document.body).appendChild(b);
+    if (sistema === 'central') {
+      var t = document.createElement('button');
+      t.type = 'button';
+      t.style.cssText = b.style.cssText;
+      t.textContent = '🔔 Testar aviso do servidor agora';
+      t.addEventListener('click', async function () {
+        t.disabled = true;
+        try {
+          await sincronizar(sistema);
+          var cfg = cfgServidor();
+          if (!cfg) throw new Error('Este aparelho ainda não está ligado ao Servidor MK.');
+          var r = await fetch(cfg.endereco.replace(/\/$/, '') + '/api/avisos-servidor/testar', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-MK-Chave': cfg.chave },
+            body: '{}'
+          });
+          var d = await r.json().catch(function () { return {}; });
+          if (!r.ok || !d.enviados) throw new Error('O servidor não conseguiu empurrar o teste. Confira se os avisos estão ligados neste aparelho.');
+          t.textContent = '✅ Teste empurrado — olhe a notificação';
+        } catch (err) { alert(err.message || String(err)); }
+        t.disabled = false;
+      });
+      (op.onde || document.body).appendChild(t);
+    }
     return b;
   }
-  window.MKPush = { botao: botao, ligar: ligar, desligar: desligar, estado: estado };
+  window.MKPush = { botao: botao, ligar: ligar, desligar: desligar, estado: estado, sincronizar: sincronizar };
 })();
