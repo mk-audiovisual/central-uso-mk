@@ -1,6 +1,6 @@
-/* Central MK — Service Worker v53 */
-var CACHE = "central-uso-v53";
-var FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-180.png", "tutorial-central.mp4"];
+/* Central MK — Service Worker v54 */
+var CACHE = "central-uso-v54";
+var FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-180.png", "tutorial-central.mp4", "mk-push.js"];
 self.addEventListener("install", function (e) {
   e.waitUntil(
     caches.open(CACHE)
@@ -85,4 +85,30 @@ self.addEventListener("fetch", function (e) {
       });
     })
   );
+});
+
+/* v54 (dono 30/12 09:42): aviso mesmo com o aplicativo fechado */
+// Trecho para colar no FIM do sw.js de cada sistema (trocar nome e endereço).
+// É ele que mostra o aviso com o aplicativo fechado e abre o sistema no toque.
+var MK_PUSH_NOME = 'Central MK';
+var MK_PUSH_URL = './';
+self.addEventListener('push', function (event) {
+  event.waitUntil(self.registration.showNotification('🔄 Atualização nova — ' + MK_PUSH_NOME, {
+    body: 'Saiu versão nova. Toque para abrir e atualizar.',
+    icon: 'icon-192.png',
+    badge: 'icon-192.png',
+    tag: 'mk-atualizacao',
+    renotify: true,
+    data: { url: MK_PUSH_URL }
+  }));
+});
+self.addEventListener('notificationclick', function (event) {
+  event.notification.close();
+  var url = (event.notification.data && event.notification.data.url) || './';
+  event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (lista) {
+    for (var i = 0; i < lista.length; i++) {
+      if ('focus' in lista[i]) { lista[i].navigate(url); return lista[i].focus(); }
+    }
+    return clients.openWindow(url);
+  }));
 });
