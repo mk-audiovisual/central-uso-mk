@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v44 — Painel Corporativo</title>
+<title>Central MK v45 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -227,7 +227,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v44</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v45</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -633,26 +633,67 @@ try{obs=new MutationObserver(function(){tentar()});
 
 
   <div id="viewServidormk" style="display:none">
+    <style id="v45-gerenciador-css">
+    #viewServidormk .g45-nav{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0 4px}
+    #viewServidormk .g45-nav button{font-size:18px;padding:14px 18px}
+    #viewServidormk .g45-nav button.g45-ativa{background:#f5c542;color:#111;font-weight:800}
+    #viewServidormk .g45-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:12px 0}
+    #viewServidormk .g45-card{background:rgba(21,19,14,.85);border:2px solid #6b5518;border-radius:16px;padding:18px;cursor:pointer}
+    #viewServidormk .g45-card:hover{border-color:#ffd970}
+    #viewServidormk .g45-card .n{font-size:21px;font-weight:700;color:#fff}
+    #viewServidormk .g45-card .d{color:#d8c690;margin-top:6px;line-height:1.45}
+    #viewServidormk .g45-caminho{font-size:18px;margin:14px 0}
+    #viewServidormk .g45-caminho a{color:#e8c15a}
+    #viewServidormk table{width:100%;border-collapse:collapse;margin:12px 0 24px}
+    #viewServidormk th,#viewServidormk td{border:1px solid #3a331f;padding:9px 11px;text-align:left;font-size:15px;vertical-align:top;max-width:320px;overflow:hidden;text-overflow:ellipsis}
+    #viewServidormk th{background:#241f12;color:#e8c15a}
+    #viewServidormk .g45-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin:12px 0 24px}
+    #viewServidormk .g45-item{background:rgba(21,19,14,.85);border:1px solid #6b5518;border-radius:14px;padding:10px}
+    #viewServidormk .g45-item img,#viewServidormk .g45-item video{width:100%;height:160px;object-fit:cover;border-radius:9px;background:#000}
+    #viewServidormk .g45-item .nome{font-size:14px;word-break:break-all;margin:8px 0;color:#fff}
+    #viewServidormk .g45-acoes{display:flex;gap:7px;flex-wrap:wrap}
+    #viewServidormk .g45-acoes button{font-size:14px;padding:7px 10px}
+    #viewServidormk .perigo{border-color:#c0392b;color:#ffb3a7}
+    #viewServidormk .g45-vazio{color:#d8c690;font-size:17px;padding:14px 0;line-height:1.6}
+    #g45Modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:20px;z-index:99990}
+    #g45Modal .caixa{background:#151515;border:2px solid #b8912f;border-radius:16px;max-width:900px;width:100%;max-height:88vh;overflow:auto;padding:20px}
+    #g45Modal pre{white-space:pre-wrap;word-break:break-word;color:#fff;font-size:14px}
+    #g45Scan{position:fixed;inset:0;z-index:99992;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;padding:14px}
+    </style>
     <div class="card">
-      <h2>🖥 Servidor MK (computador de casa)</h2>
-      <div class="sub">Estado do computador, espaço do HD, QR de acesso, trocar a chave e o que tem guardado por aplicativo/projeto. O endereço e a chave ficam só neste aparelho.</div>
+      <h2>🖥 Servidor MK — tudo aqui na Central</h2>
+      <div class="sub">Aplicativos e projetos, dados, mídias, backups e HD, saúde, QR de acesso e trocar a chave — o gerenciador inteiro, sem sair da Central. O endereço e a chave ficam só neste aparelho; a chave nunca aparece na tela.</div>
       <label>Endereço do servidor (de fora: https; em casa: rede local)</label>
       <input id="smkUrl" placeholder="https://casa.mkaudiovisualoficial.com.br">
       <label>Chave do servidor</label>
       <input id="smkChave" type="password" autocomplete="off" placeholder="Chave do Servidor MK">
-      <button onclick="smkSalvarTestar()">Salvar e conferir agora</button>
-      <button onclick="smkMostrarQr()">Mostrar QR de acesso</button>
+      <button onclick="g45SalvarTestar()">Salvar e conferir agora</button>
+      <button onclick="g45AbrirScan()" style="background:#f5c542;color:#111;font-weight:800">📷 Escanear QR de acesso</button>
       <div id="smkStatus" style="margin:12px 0;line-height:1.6"></div>
-      <div id="smkQr" style="background:#fff;display:inline-block;padding:12px;border-radius:14px"></div>
-      <div id="smkApps" style="margin-top:14px;line-height:1.6"></div>
-      <h3>Trocar a chave</h3>
-      <div class="sub">12 caracteres ou mais, letras e números. Ao trocar, o QR antigo para de valer e os aparelhos precisam da chave nova.</div>
-      <input id="smkNova" type="password" autocomplete="off" placeholder="Chave nova">
-      <input id="smkNova2" type="password" autocomplete="off" placeholder="Repita a chave nova">
-      <button onclick="smkTrocarChave()">Trocar a chave agora</button>
-      <h3>Alerta no celular se cair</h3>
-      <div class="sub" id="smkAlerta">Confira acima: se disser “alertas ligados”, o servidor avisa no celular ao religar e em problema. Se estiver desligado, falta configurar o aviso no computador (pasta Servidor) — peça para configurar com o computador ligado.</div>
+      <div class="g45-nav" id="g45Nav">
+        <button data-tela="dados" onclick="g45IrTela('dados')">🗄️ Dados</button>
+        <button data-tela="midias" onclick="g45IrTela('midias')">📷 Mídias, fotos e vídeos</button>
+        <button data-tela="backups" onclick="g45IrTela('backups')">💾 Backups e espaço do HD</button>
+        <button data-tela="saude" onclick="g45IrTela('saude')">📋 Saúde do servidor</button>
+        <button data-tela="endereco" onclick="g45IrTela('endereco')">🌐 Endereço e QR da chave</button>
+        <button data-tela="ajuda" onclick="g45IrTela('ajuda')">❓ Como usar</button>
+      </div>
+      <div class="g45-caminho" id="g45Caminho"></div>
+      <div id="g45Tela"><div class="g45-vazio">Toque em <b>Salvar e conferir agora</b> (ou escaneie o QR) para ligar no Servidor MK.</div></div>
+      <div id="g45Extra"></div>
     </div>
+    <div id="g45Modal"><div class="caixa"><button onclick="g45FecharModal()" style="float:right">Fechar</button><h2 id="g45ModalTitulo"></h2><pre id="g45ModalTexto"></pre></div></div>
+    <div id="g45Scan"><div style="background:#141414;color:#f3ead2;border:1px solid #f5c542;border-radius:16px;max-width:520px;width:100%;padding:18px">
+      <h2 style="margin:0 0 8px;color:#f5c542;font-size:22px">📷 Escanear QR de acesso</h2>
+      <video id="g45ScanVideo" playsinline muted style="width:100%;border-radius:12px;background:#000;min-height:220px"></video>
+      <div id="g45ScanStatus" style="margin:10px 0;min-height:24px">Abrindo a câmera…</div>
+      <label>Sem câmera ou não leu? Cole aqui o texto do QR/arquivo de configuração<br>
+      <textarea id="g45ScanTexto" rows="3" style="width:100%;box-sizing:border-box;padding:11px;border-radius:10px;border:1px solid #555;background:#000;color:#fff"></textarea></label>
+      <div style="display:grid;gap:9px;margin-top:10px">
+        <button onclick="g45UsarTextoColado()" style="padding:14px;border-radius:11px;border:0;background:#f5c542;color:#111;font-weight:800;font-size:17px">Usar texto colado</button>
+        <button onclick="g45PararScan()" style="padding:12px;border-radius:11px;border:0;background:#333;color:#fff">Cancelar</button>
+      </div>
+    </div></div>
   </div>
   <div id="viewLinksnovos" style="display:none">
   <style id="v33-links-css">
@@ -3690,6 +3731,287 @@ async function v44ConferirServidores(){
  linhas.push(v43Linha("🚫","Google Drive",'<span class="srv-aviso">fora do sistema</span>',"Removido por decisão sua — não recebe mais nada."));
  d.innerHTML=linhas.join("");
 }
+</script>
+<script id="v45-gerenciador-js">
+/* Central v45 — gerenciador do Servidor MK inteiro dentro da Central
+   (decisão do dono 30/12: tudo num lugar só). Fala direto com as rotas
+   /api/* da ponte usando endereço+chave guardados neste aparelho
+   (mk-casa-cfg-v1). A chave nunca é escrita na tela nem em log.
+   O gerenciador antigo do computador continua existindo como porta;
+   excluir de vez só depois do teste do dono na Central. */
+var G45={resumo:null,app:null,proj:null,docs:[],midias:[],tela:'dados',endCasa:'',endFora:'',qrTipo:'',scanStream:null,scanTimer:null};
+function g45El(id){return document.getElementById(id);}
+function g45Esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function g45Msg(t,erro){var st=g45El('smkStatus');if(st)st.innerHTML='<span style="color:'+(erro?'#ff9d8a':'#7ee787')+'">'+g45Esc(t)+'</span>';}
+async function g45ApiRaw(rota,op){op=op||{};op.headers=Object.assign({},op.headers||{},{'X-MK-Chave':String(smkCfg().chave||'')});
+  var r=await fetch(smkBase()+rota,op);
+  if(!r.ok)throw new Error('servidor respondeu '+r.status+': '+(await r.text()).slice(0,160));
+  return r;}
+async function g45ApiJson(rota,op){return (await g45ApiRaw(rota,op)).json();}
+function g45NomeApp(s){return {'plataforma-360':'Plataforma 360','mk-360':'Plataforma 360','360':'Plataforma 360','galeria':'Galeria Virtual','galeria-virtual':'Galeria Virtual'}[s]||s;}
+function g45FmtB(b){if(b>1073741824)return (b/1073741824).toFixed(2)+' GB';if(b>1048576)return (b/1048576).toFixed(1)+' MB';return Math.round(b/1024)+' KB';}
+
+/* Entrada na aba (showTab chama smkAbrir) */
+var _smkAbrirV41=smkAbrir;
+smkAbrir=function(){var c=smkCfg();
+  g45El('smkUrl').value=c.url||'https://casa.mkaudiovisualoficial.com.br';
+  g45El('smkChave').value=c.chave||'';
+  if(c.url&&c.chave)g45Carregar();
+  else g45Msg('Preencha endereço e chave (ou escaneie o QR de acesso) e toque em Salvar e conferir agora.',1);};
+function g45SalvarTestar(){var c=smkCfg();
+  c.url=g45El('smkUrl').value.trim().replace(/\/+$/,'');
+  c.chave=g45El('smkChave').value.trim();smkSalvar(c);g45Carregar();}
+async function g45Carregar(){
+  if(!smkBase()||!smkCfg().chave){g45Msg('Falta endereço ou chave neste aparelho.',1);return;}
+  g45Msg('Conferindo o computador de casa…');
+  try{
+    var s=await g45ApiJson('/api/saude');
+    g45El('smkStatus').innerHTML='✅ <b>Ligado</b> · versão '+g45Esc(s.versao)+' · ligado há '+g45Esc(s.ligado_ha)+
+      '<br>💾 HD livre: <b>'+g45Esc(s.disco_livre_gb)+' GB</b> · registros: '+g45Esc(s.documentos)+
+      ' · vídeos: '+g45Esc(s.videos)+' ('+g45Esc(s.videos_mb)+' MB)'+
+      '<br>Último backup: '+g45Esc(s.ultimo_backup||'nenhum ainda')+
+      ' · Alertas no celular: '+(s.alertas?'ligados':'<b>desligados</b>');
+    G45.resumo=await g45ApiJson('/api/gerenciador/resumo');
+    G45.app=null;G45.proj=null;g45MostrarTela(G45.tela);
+  }catch(e){g45Msg('❌ Não respondeu. O computador pode estar desligado, sem internet ou o endereço mudou (túnel temporário muda ao reiniciar). '+e.message,1);}
+}
+function g45MarcarNav(){var nav=g45El('g45Nav');if(!nav)return;
+  Array.prototype.forEach.call(nav.querySelectorAll('button'),function(b){b.classList.toggle('g45-ativa',b.getAttribute('data-tela')===G45.tela);});}
+function g45IrTela(t){G45.tela=t;if(!G45.resumo){g45Carregar();return;}g45MostrarTela(t);}
+function g45MostrarTela(t){G45.tela=t;G45.app=null;G45.proj=null;g45MarcarNav();
+  if(t==='midias')return g45TelaMidias();
+  if(t==='backups'){g45El('g45Caminho').innerHTML='<b>Backups e espaço do HD</b>';return g45TelaExtra('backups');}
+  if(t==='endereco'){g45El('g45Caminho').innerHTML='<b>Endereço de fora e QR da chave</b>';return g45TelaExtra('endereco');}
+  if(t==='ajuda')return g45TelaAjuda();
+  if(t==='saude')return g45TelaSaude();
+  return g45TelaApps();}
+
+/* Dados: aplicativos -> projetos -> tabela + grade */
+function g45TelaApps(){g45El('g45Extra').innerHTML='';
+  g45El('g45Caminho').innerHTML='<b>Dados que chegaram — Aplicativos</b>';
+  var apps=(G45.resumo&&G45.resumo.aplicativos)||[];
+  g45El('g45Tela').innerHTML='<div class="g45-cards">'+apps.map(function(a,i){
+    return '<div class="g45-card" onclick="g45AbrirApp('+i+')"><div class="n">📱 '+g45Esc(g45NomeApp(a.sistema))+'</div>'+
+      '<div class="d">'+a.projetos.length+' projeto(s)<br>'+a.documentos+' registro(s) em tabela<br>'+a.midias+' mídia(s) · '+a.videos+' vídeo(s)</div></div>';
+  }).join('')+'</div>'+(apps.length?'':'<div class="g45-vazio">Ainda não caiu nada no servidor. Envie pelo botão Servidor MK de um sistema e toque em Salvar e conferir agora.</div>');}
+async function g45AbrirApp(i){G45.app=G45.resumo.aplicativos[i].sistema;G45.proj=null;g45Msg('Carregando '+g45NomeApp(G45.app)+'…');
+  try{var d=await g45ApiJson('/api/documentos?sistema='+encodeURIComponent(G45.app)+'&limite=1000');G45.docs=d.documentos||[];
+    G45.midias=[];try{var m=await g45ApiJson('/api/midia/'+encodeURIComponent(G45.app));G45.midias=m.midia||[];}catch(e){}
+    g45Msg('Ligado ao servidor.');g45TelaProjetos();
+  }catch(e){g45Msg('Erro: '+e.message,1);}}
+function g45ProjetoDoDoc(d){var x=d.dados||{};return x.projeto||x.projeto_id||x.nome_projeto||x.evento||x.evento_id||
+  (String(d.chave).indexOf(':')>=0?String(d.chave).split(':')[0]:null)||'Sem projeto';}
+function g45NomesEventos(){var mapa={};G45.docs.forEach(function(d){((d.dados||{}).eventos||[]).forEach(function(ev){if(ev&&ev.id&&ev.name)mapa[ev.id]=ev.name;});});return mapa;}
+function g45ProjetoDaMidia(m){var n=m.nome||'';if(n.indexOf('progresso__')===0)return null;
+  var cod=n.indexOf('__')>=0?n.split('__')[0]:'Sem projeto';return g45NomesEventos()[cod]||cod;}
+function g45Projetos(){var mapa={};
+  G45.docs.forEach(function(d){var p=g45ProjetoDoDoc(d);(mapa[p]=mapa[p]||{nome:p,docs:0,midias:0}).docs++;});
+  G45.midias.forEach(function(m){var p=g45ProjetoDaMidia(m);if(!p)return;(mapa[p]=mapa[p]||{nome:p,docs:0,midias:0}).midias++;});
+  var app=((G45.resumo&&G45.resumo.aplicativos)||[]).filter(function(a){return a.sistema===G45.app;})[0];
+  (app?app.projetos:[]).forEach(function(p){if(!mapa[p.nome])mapa[p.nome]={nome:p.nome,docs:p.documentos||0,midias:p.midias||0};});
+  return Object.values(mapa).sort(function(a,b){return (b.docs+b.midias)-(a.docs+a.midias);});}
+function g45TelaProjetos(){
+  g45El('g45Caminho').innerHTML='<a href="#" onclick="g45TelaApps();return false">Aplicativos</a> › <b>'+g45Esc(g45NomeApp(G45.app))+'</b> › Projetos';
+  var ps=g45Projetos();window._g45projs=ps;
+  g45El('g45Tela').innerHTML='<div class="g45-cards">'+ps.map(function(p,i){
+    return '<div class="g45-card" onclick="g45AbrirProjeto('+i+')"><div class="n">📁 '+g45Esc(p.nome)+'</div>'+
+      '<div class="d">'+p.docs+' registro(s)<br>'+p.midias+' mídia(s)</div></div>';
+  }).join('')+'</div>'+(ps.length?'':'<div class="g45-vazio">Nenhum projeto ainda neste aplicativo.</div>');}
+function g45AbrirProjeto(i){G45.proj=window._g45projs[i].nome;g45TelaProjeto();}
+function g45Colunas(docs){var conta={};docs.forEach(function(d){Object.entries(d.dados||{}).forEach(function(par){
+    var v=par[1];if(v===null||['string','number','boolean'].indexOf(typeof v)>=0)conta[par[0]]=(conta[par[0]]||0)+1;});});
+  return Object.keys(conta).sort(function(a,b){return conta[b]-conta[a];}).slice(0,6);}
+function g45TelaProjeto(){
+  g45El('g45Caminho').innerHTML='<a href="#" onclick="g45TelaApps();return false">Aplicativos</a> › '+
+    '<a href="#" onclick="g45TelaProjetos();return false">'+g45Esc(g45NomeApp(G45.app))+'</a> › <b>'+g45Esc(G45.proj)+'</b>';
+  var docs=G45.docs.filter(function(d){return g45ProjetoDoDoc(d)===G45.proj;}),cols=g45Colunas(docs);
+  var h='<h3>Dados em tabela</h3>';
+  if(!docs.length)h+='<div class="g45-vazio">Nenhum registro neste projeto.</div>';
+  else{h+='<div style="overflow-x:auto"><table><tr><th>Registro</th>'+cols.map(function(c){return '<th>'+g45Esc(c)+'</th>';}).join('')+'<th>Atualizado</th><th>Ações</th></tr>';
+    docs.forEach(function(d,i){h+='<tr><td>'+g45Esc(d.chave)+'</td>'+cols.map(function(c){return '<td>'+g45Esc((d.dados||{})[c]==null?'':(d.dados||{})[c])+'</td>';}).join('')+
+      '<td>'+g45Esc(String(d.atualizado_em||'').slice(0,19).replace('T',' '))+'</td>'+
+      '<td><button onclick="g45VerDoc('+i+')">Ver</button> <button onclick="g45BaixarDoc('+i+')">Baixar</button> '+
+      '<button class="perigo" onclick="g45ApagarDoc('+i+')">Apagar</button></td></tr>';});
+    h+='</table></div>';}
+  var mids=G45.midias.filter(function(m){return g45ProjetoDaMidia(m)===G45.proj;});
+  h+='<h3>Fotos e vídeos</h3>';
+  if(!mids.length)h+='<div class="g45-vazio">Nenhuma mídia neste projeto.</div>';
+  else h+='<div class="g45-grade">'+mids.map(function(m,i){
+    return '<div class="g45-item"><div id="g45prev-'+i+'"></div>'+
+      '<div class="nome">'+g45Esc(m.nome)+'<br>'+(m.tamanho/1048576).toFixed(2)+' MB · '+(m.publico?'pública (QR)':'privada')+'</div>'+
+      '<div class="g45-acoes"><button onclick="g45AbrirMidia('+i+')">Abrir</button><button onclick="g45BaixarMidia('+i+')">Baixar</button>'+
+      '<button class="perigo" onclick="g45ApagarMidia('+i+')">Apagar</button></div></div>';}).join('')+'</div>';
+  g45El('g45Tela').innerHTML=h;window._g45docsProj=docs;window._g45midsProj=mids;
+  mids.forEach(function(m,i){g45Previa(m,i);});}
+async function g45UrlMidia(m){if(m.publico)return smkBase()+m.url;
+  var r=await g45ApiRaw(m.url);return URL.createObjectURL(await r.blob());}
+async function g45Previa(m,i){var el=g45El('g45prev-'+i);if(!el)return;
+  var ext=(m.nome.split('.').pop()||'').toLowerCase();
+  try{var u=await g45UrlMidia(m);m._url=u;
+    el.innerHTML=['jpg','jpeg','png','webp','gif'].indexOf(ext)>=0?'<img src="'+u+'">':
+      ['mp4','webm','mov'].indexOf(ext)>=0?'<video src="'+u+'" muted preload="metadata"></video>':
+      '<div style="height:160px;display:flex;align-items:center;justify-content:center;font-size:52px">📄</div>';
+  }catch(e){el.innerHTML='<div class="g45-vazio">Sem prévia</div>';}}
+async function g45AbrirMidia(i){var m=window._g45midsProj[i];window.open(m._url||await g45UrlMidia(m),'_blank');}
+async function g45BaixarMidia(i){var m=window._g45midsProj[i];var a=document.createElement('a');
+  a.href=m._url||await g45UrlMidia(m);a.download=m.nome;a.click();}
+async function g45ApagarMidia(i){var m=window._g45midsProj[i];
+  if(!confirm('Apagar esta mídia de vez?\n'+m.nome))return;
+  try{await g45ApiJson('/api/midia/'+encodeURIComponent(m._app||G45.app)+'/'+encodeURIComponent(m.nome)+'?publico='+(m.publico?1:0),{method:'DELETE'});
+    G45.midias=G45.midias.filter(function(x){return x!==m;});g45Msg('Mídia apagada.');
+    if(G45.tela==='midias')g45TelaMidias();else g45TelaProjeto();
+  }catch(e){g45Msg('Erro ao apagar: '+e.message,1);}}
+function g45VerDoc(i){var d=window._g45docsProj[i];g45El('g45ModalTitulo').textContent=d.sistema+' / '+d.chave;
+  g45El('g45ModalTexto').textContent=JSON.stringify(d.dados,null,2);g45El('g45Modal').style.display='flex';}
+function g45FecharModal(){g45El('g45Modal').style.display='none';}
+function g45BaixarDoc(i){var d=window._g45docsProj[i];var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));
+  a.download=(d.sistema+'-'+d.chave).replace(/[^\w.-]+/g,'-')+'.json';a.click();}
+async function g45ApagarDoc(i){var d=window._g45docsProj[i];
+  if(!confirm('Apagar este registro de vez?\n'+d.chave))return;
+  try{await g45ApiJson('/api/documentos/'+encodeURIComponent(d.sistema)+'/'+encodeURIComponent(d.chave),{method:'DELETE'});
+    G45.docs=G45.docs.filter(function(x){return x!==d;});g45Msg('Registro apagado.');g45TelaProjeto();
+  }catch(e){g45Msg('Erro ao apagar: '+e.message,1);}}
+
+/* Mídias de todos os aplicativos */
+async function g45TelaMidias(){g45El('g45Extra').innerHTML='';
+  g45El('g45Caminho').innerHTML='<b>Mídias, fotos e vídeos</b>';
+  g45El('g45Tela').innerHTML='<div class="g45-vazio">Buscando mídias de todos os aplicativos…</div>';
+  var todas=[];
+  for(var a of ((G45.resumo&&G45.resumo.aplicativos)||[])){
+    try{var m=await g45ApiJson('/api/midia/'+encodeURIComponent(a.sistema));
+      (m.midia||[]).forEach(function(x){x._app=a.sistema;todas.push(x);});}catch(e){}}
+  todas=todas.filter(function(m){return String(m.nome).indexOf('progresso__')!==0;});
+  window._g45midsProj=todas;
+  if(!todas.length){g45El('g45Tela').innerHTML='<div class="g45-vazio">Nenhuma foto ou vídeo no servidor ainda. Quando um sistema enviar, aparece aqui em grade.</div>';return;}
+  g45El('g45Tela').innerHTML='<div class="g45-grade">'+todas.map(function(m,i){
+    return '<div class="g45-item"><div id="g45prev-'+i+'"></div><div class="nome">'+g45Esc(g45NomeApp(m._app))+' · '+g45Esc(m.nome)+'</div>'+
+      '<div class="g45-acoes"><button onclick="g45AbrirMidia('+i+')">Abrir</button><button onclick="g45BaixarMidia('+i+')">Baixar</button>'+
+      '<button class="perigo" onclick="g45ApagarMidia('+i+')">Apagar</button></div></div>';}).join('')+'</div>';
+  todas.forEach(function(m,i){g45Previa(m,i);});}
+
+/* Saúde + alertas */
+async function g45TelaSaude(){g45El('g45Extra').innerHTML='';
+  g45El('g45Caminho').innerHTML='<b>Saúde do servidor</b>';
+  g45El('g45Tela').innerHTML='<div class="g45-vazio">Conferindo…</div>';
+  try{var j=await g45ApiJson('/api/saude');
+    g45El('g45Tela').innerHTML='<div class="g45-card" style="cursor:default"><div class="n">📋 Saúde do servidor</div><div class="d" style="font-size:17px;line-height:1.7">'+
+      Object.entries(j).map(function(par){return '<b>'+g45Esc(par[0])+'</b>: '+g45Esc(typeof par[1]==='object'?JSON.stringify(par[1]):par[1]);}).join('<br>')+
+      '</div></div><h3>Alertas do servidor</h3><div id="g45Alertas" class="g45-vazio">Carregando…</div>';
+    g45CarregarAlertas();
+  }catch(e){g45El('g45Tela').innerHTML='<div class="g45-vazio">Não consegui conferir agora: '+g45Esc(e.message)+'</div>';}}
+async function g45CarregarAlertas(){var el=g45El('g45Alertas');if(!el)return;
+  try{var j=await g45ApiJson('/api/gerenciador/alertas');
+    el.innerHTML=(j.alertas&&j.alertas.length)?j.alertas.map(function(a){return '<div>⚠️ '+g45Esc(a.quando)+' — '+g45Esc(a.mensagem)+'</div>';}).join(''):'Nenhum alerta. Servidor saudável.';
+  }catch(e){el.textContent='Não consegui ler alertas.';}}
+
+/* Backups/HD e Endereço/QR/trocar chave */
+function g45TelaExtra(tipo){var e=G45.resumo&&G45.resumo.espaco;if(!e)return;
+  var soHd=tipo==='backups',soQr=tipo==='endereco',h='';
+  if(!soQr){var usado=e.disco_total-e.disco_livre,pct=Math.round(usado/e.disco_total*100);
+    h+='<h3>💾 Backups e espaço do HD</h3><div class="g45-vazio">Cópias de segurança automáticas ficam na pasta <b>backups</b> do servidor (backup diário às 03:00). Abaixo, quanto espaço ainda resta.</div>'+
+      '<div class="g45-card" style="cursor:default"><div class="n">'+g45FmtB(e.disco_livre)+' livres de '+g45FmtB(e.disco_total)+' ('+pct+'% usado)</div>'+
+      '<div style="background:#333;border-radius:8px;height:22px;margin:12px 0"><div style="background:#e8c15a;height:22px;border-radius:8px;width:'+pct+'%"></div></div>'+
+      '<div style="overflow-x:auto"><table><tr><th>Tipo</th><th>Arquivos</th><th>Tamanho</th></tr>'+
+      Object.entries(e.por_tipo||{}).map(function(par){return '<tr><td>'+g45Esc(par[0])+'</td><td>'+par[1].arquivos+'</td><td>'+g45FmtB(par[1].bytes)+'</td></tr>';}).join('')+'</table></div>'+
+      '<div style="overflow-x:auto"><table><tr><th>Aplicativo</th><th>Mídias</th><th>Tamanho</th></tr>'+
+      Object.entries(e.por_aplicativo||{}).map(function(par){return '<tr><td>'+g45Esc(g45NomeApp(par[0]))+'</td><td>'+par[1].arquivos+'</td><td>'+g45FmtB(par[1].bytes)+'</td></tr>';}).join('')+'</table></div></div>';}
+  if(!soHd){
+    h+='<h3>📷 QR de acesso — colocar a chave nos aplicativos</h3><div class="g45-card" style="cursor:default"><div class="d" style="font-size:16px;line-height:1.6">Nos aplicativos, toque em <b>engrenagem ⚙ → Servidores → 🖥 Servidor MK → 📷 Escanear QR</b> e aponte a câmera para este código: endereço + chave preenchem sozinhos. Dá pra <b>imprimir a folha</b> e andar com ela. ⚠️ <b>QR impresso é igual à senha: quem pegar, entra no servidor. Guarde em lugar seguro.</b> Se trocar a chave, o papel perde a validade. Endereço de túnel muda ao reiniciar o computador — confira o endereço abaixo antes de imprimir.</div>'+
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0">'+
+      '<button id="g45BtnQrCasa" onclick="g45EscolherEnderecoQr(\'casa\')" style="flex:1;min-width:220px;font-size:19px;font-weight:800;padding:16px">🖥 Rede local (Wi-Fi)<br><span id="g45EndCasaTxt" style="font-size:14px;font-weight:400">buscando…</span></button>'+
+      '<button id="g45BtnQrFora" onclick="g45EscolherEnderecoQr(\'fora\')" style="flex:1;min-width:220px;font-size:19px;font-weight:800;padding:16px">🌐 De fora (túnel/4G)<br><span id="g45EndForaTxt" style="font-size:14px;font-weight:400">buscando…</span></button></div>'+
+      '<label style="display:block;margin:12px 0">Endereço que vai dentro do QR<br><input id="g45QrEndereco" style="width:100%;max-width:640px" onchange="g45MostrarQr()"></label>'+
+      '<div id="g45Qr" style="margin:14px 0;background:#fff;display:inline-block;padding:14px;border-radius:12px"></div>'+
+      '<div style="display:flex;gap:9px;flex-wrap:wrap"><button onclick="g45ImprimirFolhaQr()" style="font-size:18px;padding:14px 18px">🖨 Imprimir folha do QR (A4)</button>'+
+      '<button onclick="g45BaixarConfig()">Baixar arquivo de configuração</button></div></div>';
+    h+='<h3>🔑 Trocar minha chave</h3><div class="g45-card" style="cursor:default"><div class="d" style="font-size:16px;line-height:1.6">Escolha uma chave sua: <b>12 caracteres ou mais, com letras e números</b>. Vale na hora. Depois da troca, aparelhos já ligados precisam da chave nova e o <b>QR impresso antigo para de valer</b> — imprima a folha nova. A chave atual nunca aparece na tela.</div>'+
+      '<label style="display:block;margin:12px 0">Chave atual<br><input id="g45ChaveAtual" type="password" autocomplete="current-password" style="width:100%;max-width:480px"></label>'+
+      '<label style="display:block;margin:12px 0">Chave nova (a sua)<br><input id="g45ChaveNova" type="password" autocomplete="new-password" style="width:100%;max-width:480px"></label>'+
+      '<label style="display:block;margin:12px 0">Repita a chave nova<br><input id="g45ChaveNova2" type="password" autocomplete="new-password" style="width:100%;max-width:480px"></label>'+
+      '<button onclick="g45TrocarChave()" style="font-size:18px;padding:14px 18px">Trocar minha chave</button></div>';
+    h+='<h3>Alertas do servidor</h3><div id="g45Alertas" class="g45-vazio">Carregando…</div>';}
+  g45El('g45Tela').innerHTML='';g45El('g45Extra').innerHTML=h;
+  if(g45El('g45Qr')){g45MostrarQr();g45BuscarEnderecosQr();}
+  if(g45El('g45Alertas'))g45CarregarAlertas();}
+function g45MarcarBotaoQr(){var c=g45El('g45BtnQrCasa'),f=g45El('g45BtnQrFora');if(!c||!f)return;
+  c.style.background=G45.qrTipo==='casa'?'#f5c542':'';c.style.color=G45.qrTipo==='casa'?'#111':'';
+  f.style.background=G45.qrTipo==='fora'?'#f5c542':'';f.style.color=G45.qrTipo==='fora'?'#111':'';}
+function g45EscolherEnderecoQr(tipo){G45.qrTipo=tipo;var e=tipo==='fora'?G45.endFora:G45.endCasa;
+  if(!e){g45Msg(tipo==='fora'?'Endereço do túnel ainda não achei. Confira se o túnel está ligado (LIGAR-TUNEL na pasta Servidor) e confira de novo.':'Endereço local ainda não achei.',1);g45MarcarBotaoQr();return;}
+  var el=g45El('g45QrEndereco');if(el)el.value=e;g45MarcarBotaoQr();g45MostrarQr();
+  g45Msg(tipo==='fora'?'QR agora com endereço DE FORA (túnel/4G): '+e:'QR agora com endereço LOCAL (Wi-Fi): '+e);}
+async function g45BuscarEnderecosQr(){
+  try{var j=await g45ApiJson('/api/gerenciador/enderecos');
+    G45.endCasa=j.casa||'';G45.endFora=j.fora||'';
+    if(g45El('g45EndCasaTxt'))g45El('g45EndCasaTxt').textContent=G45.endCasa||'não achei';
+    if(g45El('g45EndForaTxt'))g45El('g45EndForaTxt').textContent=G45.endFora||'túnel desligado ou sem endereço ainda';
+    g45EscolherEnderecoQr(G45.endFora&&/trycloudflare/.test(smkBase())?'fora':'casa');
+  }catch(e){if(g45El('g45EndForaTxt'))g45El('g45EndForaTxt').textContent='não consegui buscar';}}
+function g45EnderecoQr(){var el=g45El('g45QrEndereco');var e=el?el.value.trim():'';
+  if(!e){e=smkBase();if(el)el.value=e;}
+  return e.replace(/\/+$/,'');}
+async function g45SvgQr(){var cfg=JSON.stringify({mk_casa:1,endereco:g45EnderecoQr(),chave:String(smkCfg().chave||'')});
+  var r=await g45ApiRaw('/api/gerenciador/qr.svg?texto='+encodeURIComponent(cfg));return await r.text();}
+async function g45MostrarQr(){var q=g45El('g45Qr');if(!q)return;
+  try{q.innerHTML=await g45SvgQr();}catch(e){q.textContent='QR não gerou: '+e.message;}}
+async function g45ImprimirFolhaQr(){
+  try{var svg=await g45SvgQr(),end=g45Esc(g45EnderecoQr()),hoje=new Date().toLocaleDateString('pt-BR');
+    var w=window.open('','_blank');if(!w){g45Msg('O navegador bloqueou a janela de impressão. Libere pop-up para esta página.',1);return;}
+    w.document.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Servidor MK — QR de acesso</title><style>@page{size:A4;margin:12mm}body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#0a0a0a;color:#f5e9c8;-webkit-print-color-adjust:exact;print-color-adjust:exact}.folha{min-height:96vh;border:3px solid #b8912f;border-radius:18px;padding:28px;text-align:center}h1{color:#e8c15a;font-size:34px;margin:0}.sub{color:#d8c690;font-size:17px;margin:6px 0 18px}.qr{background:#fff;display:inline-block;padding:18px;border-radius:14px}.qr svg{width:120mm;height:120mm}ol{text-align:left;font-size:19px;line-height:1.55;max-width:150mm;margin:20px auto}.aviso{border:2px solid #c0392b;color:#ffb3a7;border-radius:12px;padding:14px;font-size:18px;max-width:150mm;margin:14px auto}.end{font-size:15px;color:#d8c690;word-break:break-all}.rodape{margin-top:16px;color:#e8c15a;font-weight:700}</style></head><body><div class="folha"><h1>Servidor MK</h1><div class="sub">QR de acesso ao servidor de casa · Mikael e Claudinho</div><div class="qr">'+svg+'</div><ol><li>Abra o aplicativo (Plataforma 360 ou Galeria) ou a Central MK.</li><li>Toque na <b>engrenagem ⚙ → Servidores → 🖥 Servidor MK</b> e depois em <b>📷 Escanear QR</b> (na Central: aba <b>🖥 Servidor MK</b>).</li><li>Aponte a câmera para este código: endereço + chave preenchem sozinhos e a ligação é testada.</li></ol><div class="aviso">⚠️ <b>Este papel é igual à senha do servidor: quem pegar, entra.</b> Guarde em lugar seguro, não fotografe para mandar a ninguém. Se trocar a chave, este QR perde a validade — imprima outro.</div><div class="end">Endereço dentro do QR: '+end+'<br>Impresso em '+hoje+'. Endereço de túnel muda ao reiniciar o computador; se mudar, imprima folha nova.</div><div class="rodape">MK Audiovisual — o seu sonho junto com a nossa tecnologia.</div></div><script>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>');
+    w.document.close();
+  }catch(e){g45Msg('Não consegui montar a folha: '+e.message,1);}}
+function g45BaixarConfig(){var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({mk_casa:1,endereco:g45EnderecoQr(),chave:String(smkCfg().chave||'')},null,2)],{type:'application/json'}));
+  a.download='servidor-mk-configuracao.json';a.click();}
+async function g45TrocarChave(){var atual=g45El('g45ChaveAtual').value,nova=g45El('g45ChaveNova').value,nova2=g45El('g45ChaveNova2').value;
+  if(nova.length<12){g45Msg('Chave nova fraca: use 12 caracteres ou mais.',1);return;}
+  if(!/[A-Za-z]/.test(nova)||!/[0-9]/.test(nova)){g45Msg('Chave nova fraca: misture letras e números.',1);return;}
+  if(nova!==nova2){g45Msg('A chave nova repetida não confere.',1);return;}
+  if(!confirm('Trocar a chave agora? Aparelhos ligados vão precisar da chave nova e o QR impresso antigo para de valer.'))return;
+  try{await g45ApiJson('/api/gerenciador/trocar-chave',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({atual:atual,nova:nova})});
+    var c=smkCfg();c.chave=nova;smkSalvar(c);g45El('smkChave').value=nova;
+    g45El('g45ChaveAtual').value='';g45El('g45ChaveNova').value='';g45El('g45ChaveNova2').value='';g45MostrarQr();
+    g45Msg('✅ Chave trocada e já valendo. Imprima a folha nova do QR e atualize os aparelhos.');
+  }catch(e){g45Msg('Não trocou: '+e.message,1);}}
+
+/* Como usar */
+function g45TelaAjuda(){g45El('g45Extra').innerHTML='';
+  g45El('g45Caminho').innerHTML='<b>Como usar</b>';
+  g45El('g45Tela').innerHTML='<div class="g45-card" style="cursor:default"><div class="n">Como usar o Servidor MK aqui na Central</div>'+
+    '<div class="d" style="font-size:17px;line-height:1.7">'+
+    '1) <b>Dados</b>: aplicativos → projetos → registros em tabela, com fotos e vídeos do projeto.<br>'+
+    '2) <b>Mídias</b>: todas as fotos e vídeos em grade, pra abrir, baixar e apagar.<br>'+
+    '3) <b>Backups e espaço do HD</b>: quanto espaço resta e as cópias de segurança.<br>'+
+    '4) <b>Saúde do servidor</b>: estado, versão, disco, último backup e alertas.<br>'+
+    '5) <b>Endereço e QR da chave</b>: QR pra escanear nos aplicativos, folha pra imprimir e trocar a chave.<br>'+
+    '6) No computador, a pasta <b>Servidor</b> na área de trabalho continua com os atalhos de ligar/backup/túnel. Não feche as janelas pretas; minimizar pode.<br>'+
+    '7) Vídeos e fotos de evento apagam sozinhos depois de 5 dias.</div></div>';}
+
+/* Escanear QR de acesso (câmera ou colar texto) */
+function g45AplicarQr(texto){var j=null;try{j=JSON.parse(String(texto||'').trim());}catch(e){}
+  if(!j||!j.chave)throw new Error('Esse QR não é o QR de acesso do Servidor MK. Use o QR da folha.');
+  var c=smkCfg();c.chave=String(j.chave).trim();
+  if(j.endereco)c.url=String(j.endereco).trim().replace(/\/+$/,'');
+  smkSalvar(c);g45El('smkUrl').value=c.url||'';g45El('smkChave').value=c.chave;
+  g45Msg('✅ QR lido: endereço e chave preenchidos. Entrando…');g45Carregar();}
+function g45PararScan(){if(G45.scanTimer)clearInterval(G45.scanTimer);G45.scanTimer=null;
+  if(G45.scanStream){G45.scanStream.getTracks().forEach(function(tr){tr.stop();});G45.scanStream=null;}
+  g45El('g45Scan').style.display='none';}
+function g45ScanStatus(t){g45El('g45ScanStatus').textContent=t;}
+async function g45AbrirScan(){g45El('g45Scan').style.display='flex';
+  if(!('BarcodeDetector' in window)||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    g45ScanStatus('Este aparelho/navegador não lê QR pela câmera aqui. Cole o texto abaixo ou preencha endereço e chave na mão.');return;}
+  try{var det=new BarcodeDetector({formats:['qr_code']});
+    G45.scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+    var v=g45El('g45ScanVideo');v.srcObject=G45.scanStream;await v.play();
+    g45ScanStatus('Aponte a câmera para o QR da folha…');
+    G45.scanTimer=setInterval(async function(){try{var codigos=await det.detect(v);
+      if(codigos&&codigos.length){var texto=codigos[0].rawValue||'';g45PararScan();
+        try{g45AplicarQr(texto);}catch(e){g45Msg('⚠️ '+e.message,1);}}}catch(e){}},350);
+  }catch(e){g45ScanStatus('Câmera não liberou ('+e.message+'). Cole o texto abaixo ou preencha na mão.');}}
+function g45UsarTextoColado(){try{g45AplicarQr(g45El('g45ScanTexto').value);g45PararScan();}catch(e){g45ScanStatus('⚠️ '+e.message);}}
 </script>
 </body>
 </html>
