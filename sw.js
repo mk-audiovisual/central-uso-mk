@@ -1,5 +1,5 @@
-/* Central MK — Service Worker v50 */
-var CACHE = "central-uso-v50";
+/* Central MK — Service Worker v51 */
+var CACHE = "central-uso-v51";
 var FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-180.png", "tutorial-central.mp4"];
 self.addEventListener("install", function (e) {
   e.waitUntil(
@@ -10,8 +10,15 @@ self.addEventListener("install", function (e) {
            fura o cache HTTP para não guardar versão velha na instalação. */
         return Promise.all(FILES.map(function (f) { return c.add(new Request(f, { cache: "reload" })).catch(function () { return c.add(f).catch(function () { return null; }); }); }));
       })
-      .then(function () { return self.skipWaiting(); })
+      /* v51 aviso de atualizacao (dono 30/12 09:00): NAO pula a espera
+         sozinho. A versao nova fica esperando, a tela mostra o aviso
+         nomeado e so troca quando ele toca em Atualizar agora (mensagem
+         SKIP_WAITING abaixo). Fechou tudo e abriu de novo, o navegador
+         ativa a nova sozinho. */
   );
+});
+self.addEventListener("message", function (e) {
+  if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 self.addEventListener("activate", function (e) {
   e.waitUntil(

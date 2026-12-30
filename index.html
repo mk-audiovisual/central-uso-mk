@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v50 — Painel Corporativo</title>
+<title>Central MK v51 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -81,13 +81,6 @@ td a { color: var(--neon); }
 .empty { text-align: center; color: #7fa3b5; padding: 20px; font-size: 14px; }
 #map { height: 320px; border-radius: 14px; border: 1px solid var(--line); }
 #map .leaflet-container { background: #0a0f1e; }
-.constel { width: 100%; height: auto; display: block; }
-.node { cursor: pointer; }
-.node circle.core { fill: #0d8282; stroke: var(--neon); stroke-width: 2; filter: drop-shadow(0 0 8px var(--neon)); }
-.node circle.dot { fill: #2bff88; stroke: #04121a; stroke-width: 1.5; }
-.node.idle circle.dot { fill: #ffb020; }
-.node text { fill: #e8f6ff; font-size: 11px; font-family: Inter, sans-serif; }
-.node .hub { fill: #fff; font-size: 12px; font-family: Orbitron, sans-serif; }
 a { color: var(--neon); }
 button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
 .mono { word-break: break-all; font-size: 11px; color: #9db8c9; }
@@ -238,7 +231,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v50</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v51</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -272,12 +265,6 @@ try{obs=new MutationObserver(function(){tentar()});
       <div id="armAviso" style="font-size:13px;font-weight:bold"></div>
       <button onclick="loadArmazenamento()">ATUALIZAR</button>
       <span class="status" id="armStatus" style="font-size:12px;color:#9db8c9"></span>
-    </div>
-
-    <div class="card">
-      <h2>MAPA DOS SISTEMAS</h2>
-      <div class="sub">Cada ponto é um sistema ligado à central. Verde = usado hoje · Âmbar = sem uso hoje. Toque num ponto para abrir o sistema.</div>
-      <svg class="constel" viewBox="0 0 600 260" id="constel"></svg>
     </div>
 
     <div class="card">
@@ -322,7 +309,12 @@ try{obs=new MutationObserver(function(){tentar()});
   <div id="viewSistemas" style="display:none">
     <div class="card">
       <h2>TODOS OS SISTEMAS</h2>
-      <div class="sub">Quando um sistema novo é criado, ele aparece aqui sozinho.</div>
+      <div class="sub">Quando um sistema novo é criado, ele aparece aqui sozinho. Daqui você trava e destrava cada sistema, ou todos de uma vez — a Central nunca trava ela mesma, pra você não ficar trancado fora.</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0">
+        <button type="button" onclick="travaTodos(true)" style="background:#e11d48;color:#fff;border:0;border-radius:12px;padding:14px 18px;font-size:16px;font-weight:800;cursor:pointer">🔒 Travar todos os sistemas</button>
+        <button type="button" onclick="travaTodos(false)" style="background:#16a34a;color:#fff;border:0;border-radius:12px;padding:14px 18px;font-size:16px;font-weight:800;cursor:pointer">🔓 Destravar todos os sistemas</button>
+      </div>
+      <div id="travaStatus" class="sub" aria-live="polite"></div>
       <table><thead><tr><th>Sistema</th><th>Link</th><th>Usos</th><th>Estado</th><th></th></tr></thead><tbody id="sistemasBody"><tr><td colspan="4" class="empty">Carregando...</td></tr></tbody></table>
     </div>
   </div>
@@ -427,9 +419,10 @@ try{obs=new MutationObserver(function(){tentar()});
     <div id="adminBody" style="display:none">
       <div class="card" id="faceSettingsCard">
         <h2>RECONHECIMENTO FACIAL DO ADMINISTRADOR (OPCIONAL)</h2>
-        <div class="sub">Cadastre seu rosto para abrir as áreas permitidas sem digitar a senha <b>somente neste aparelho</b>. A senha continua funcionando sempre como alternativa. Nenhuma foto ou vídeo é salvo ou enviado ao servidor: fica apenas um modelo matemático do rosto, criptografado no cofre local deste navegador. Em outro celular ou computador, será necessário cadastrar novamente ou usar a senha.</div>
+        <div class="sub">Cadastre seu rosto <b>uma vez só</b> para abrir as áreas permitidas sem digitar a senha. O cadastro sobe pro <b>Servidor MK</b> (o computador dele, atrás da chave) e os outros aparelhos ligados a ele baixam sem recadastrar. A senha continua funcionando sempre como alternativa. Nenhuma foto ou vídeo é salvo: o que sobe é só o <b>modelo matemático</b> do rosto (128 números), e neste aparelho ele fica criptografado. Sem o Servidor MK ligado neste aparelho, vale o cadastro guardado aqui.</div>
         <div id="faceSettingsStatus" class="face-status" aria-live="polite">Conferindo o cadastro facial deste aparelho...</div>
         <div class="face-perms" aria-label="Áreas permitidas para abrir com o rosto">
+          <label><input type="checkbox" class="facePerm" value="entrada" checked> Entrada da Central</label>
           <label><input type="checkbox" class="facePerm" value="logins" checked> Logins</label>
           <label><input type="checkbox" class="facePerm" value="alugueis" checked> Aluguéis</label>
           <label><input type="checkbox" class="facePerm" value="backup" checked> Backup</label>
@@ -438,16 +431,16 @@ try{obs=new MutationObserver(function(){tentar()});
           <label><input type="checkbox" class="facePerm" value="documentos" checked> Meus Documentos</label>
           <label><input type="checkbox" class="facePerm" value="trava" checked> Travar/destravar sistemas</label>
         </div>
-        <label style="display:block;font-size:13px;color:#cfe6f2;line-height:1.55;margin:8px 0"><input type="checkbox" id="faceConsentimento"> Entendo que o modelo do meu rosto ficará criptografado somente neste aparelho, que nenhuma foto será salva e que a senha continuará sendo a alternativa.</label>
+        <label style="display:block;font-size:13px;color:#cfe6f2;line-height:1.55;margin:8px 0"><input type="checkbox" id="faceConsentimento"> Entendo que o modelo matemático do meu rosto (nunca a foto) ficará guardado no Servidor MK, atrás da chave, e criptografado neste aparelho, e que a senha continuará sendo a alternativa.</label>
         <input type="password" id="faceAdminSenha" placeholder="Confirme sua senha de administrador para cadastrar ou alterar" autocomplete="current-password">
         <div>
           <button type="button" class="face-btn" onclick="faceCadastrar()">Cadastrar / atualizar meu rosto</button>
           <button type="button" id="facePermSaveBtn" onclick="faceSalvarPermissoes()">Salvar permissões</button>
           <button type="button" id="faceTestBtn" onclick="faceAbrir('teste')">Testar rosto</button>
           <button type="button" id="faceToggleBtn" onclick="faceAlternar()">Desativar rosto</button>
-          <button type="button" class="danger" id="faceRemoveBtn" onclick="faceRemover()">Remover rosto deste aparelho</button>
+          <button type="button" class="danger" id="faceRemoveBtn" onclick="faceRemover()">Remover rosto (aparelho e Servidor MK)</button>
         </div>
-        <div class="face-status">Limite honesto: este reconhecimento roda no navegador e não é biometria de nível bancário. A conferência pede uma piscada, mas foto ou vídeo bem feito ainda pode enganar. Não ative em aparelho compartilhado; para maior segurança, continue usando a senha.</div>
+        <div class="face-status">Limite honesto: o modelo do rosto é dado sensível — fica só no Servidor MK dele, atrás da chave, nunca em nuvem de terceiros. Este reconhecimento roda no navegador e não é biometria de nível bancário. A conferência pede uma piscada, mas foto ou vídeo bem feito ainda pode enganar. Não ative em aparelho compartilhado; para maior segurança, continue usando a senha.</div>
       </div>
       <div class="card">
         <h2>SOLICITAÇÕES DE TROCA DE SENHA</h2>
@@ -833,9 +826,14 @@ function ago(iso){
 }
 function loadStats(){
   document.getElementById("status").textContent = "Atualizando...";
-  return fetch(SUPABASE_URL + "/rest/v1/uso_mk?select=app,event,device,created_at&order=created_at.desc&limit=500", { headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY } })
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 12000) : null;
+  var opFetch = { headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY } };
+  if(ctrl) opFetch.signal = ctrl.signal;
+  return fetch(SUPABASE_URL + "/rest/v1/uso_mk?select=app,event,device,created_at&order=created_at.desc&limit=500", opFetch)
     .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); })
     .then(function(rows){
+      if(timer) clearTimeout(timer);
       ROWS = rows || [];
       var now = Date.now();
       var hoje0 = new Date(); hoje0.setHours(0, 0, 0, 0);
@@ -858,7 +856,23 @@ function loadStats(){
       document.getElementById("status").textContent = "Atualizado em " + new Date().toLocaleTimeString("pt-BR");
       render();
     })
-    .catch(function(e){ document.getElementById("status").textContent = (e&&/402|403/.test(e.message)) ? "⚠️ Banco online restrito no momento — os números podem ficar zerados até liberar. O resto da Central continua normal." : "Sem conexão — tente de novo."; });
+    .catch(function(e){
+      if(timer) clearTimeout(timer);
+      var restrito = !!(e && /402|403/.test(e.message));
+      document.getElementById("status").textContent = restrito ? "⚠️ Banco online restrito no momento — os números podem ficar zerados até liberar. O resto da Central continua normal." : "Sem conexão — tente de novo.";
+      /* Defeito 30/12: sem isto, Ultimos usos ficava "Carregando..." pra sempre
+         (render() so roda no sucesso). Mensagem clara, nunca carregando infinito. */
+      if(!DATA){
+        var tb = document.getElementById("recent");
+        if(tb) tb.innerHTML = '<tr><td colspan="3" class="empty">' + (restrito
+          ? "⚠️ Banco online restrito no momento — os últimos usos voltam quando ele liberar. O resto da Central continua normal."
+          : "Sem conexão com o banco online agora — toque em ATUALIZAR AGORA pra tentar de novo.") + '</td></tr>';
+        var grid = document.getElementById("grid");
+        if(grid && !grid.innerHTML) grid.innerHTML = '<div class="empty">' + (restrito
+          ? "⚠️ Números de uso indisponíveis enquanto o banco online estiver restrito."
+          : "Sem conexão com o banco online agora.") + '</div>';
+      }
+    });
 }
 function render(){
   if(!DATA) return;
@@ -888,31 +902,7 @@ function render(){
       return '<tr><td>' + (APPS[ev.app] ? APPS[ev.app].nome : ev.app) + '</td><td>' + ev.event + '</td><td>' + fmtDateTime(ev.at) + '</td></tr>';
     }).join("");
   }
-  drawConstellation();
   drawChart();
-}
-function drawConstellation(){
-  var svg = document.getElementById("constel");
-  var keys = Object.keys(APPS);
-  var cx = 300, cy = 130, R = 105;
-  var html = '<circle cx="' + cx + '" cy="' + cy + '" r="46" fill="rgba(0,240,255,.08)" stroke="rgba(0,240,255,.4)"/>';
-  keys.forEach(function(k, i){
-    var a = (i / keys.length) * Math.PI * 2 - Math.PI / 2;
-    var x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R * 0.85;
-    var s = DATA.apps[k] || { hoje: 0 };
-    html += '<line x1="' + cx + '" y1="' + cy + '" x2="' + x + '" y2="' + y + '" stroke="rgba(0,240,255,.25)" stroke-width="1"/>';
-  });
-  keys.forEach(function(k, i){
-    var a = (i / keys.length) * Math.PI * 2 - Math.PI / 2;
-    var x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R * 0.85;
-    var s = DATA.apps[k] || { hoje: 0 };
-    var nome = APPS[k].nome;
-    var anchor = x < cx - 40 ? "end" : x > cx + 40 ? "start" : "middle";
-    var ty = y + (y < cy ? -14 : 22);
-    html += '<g class="node' + (s.hoje > 0 ? '' : ' idle') + '" onclick="window.open(\'' + APPS[k].url + '\',\'_blank\')"><circle class="dot" cx="' + x + '" cy="' + y + '" r="9"><animate attributeName="r" values="8;11;8" dur="2s" repeatCount="indefinite"/></circle><text x="' + x + '" y="' + ty + '" text-anchor="' + anchor + '">' + nome + '</text></g>';
-  });
-  html += '<text class="hub" x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle">SUPABASE</text>';
-  svg.innerHTML = html;
 }
 function drawChart(){
   var c = document.getElementById("chart");
@@ -967,15 +957,72 @@ async function toggleTrava(codigo, travar){
     ADMIN_OK = true; sessionStorage.setItem("mk-admin", "1");
   }
   if(travar && !confirm("Travar este sistema? Ninguém vai conseguir abrir ele até você destravar.")) return;
-  var r = await fetch(SUPABASE_URL + "/rest/v1/sistemas?codigo=eq." + encodeURIComponent(codigo), { method: "PATCH", headers: sbH(), body: JSON.stringify({ travado: travar }) });
-  if(!r.ok){ alert("Não consegui. Tente de novo."); return; }
+  var bancoOk = false;
+  try{
+    var r = await fetch(SUPABASE_URL + "/rest/v1/sistemas?codigo=eq." + encodeURIComponent(codigo), { method: "PATCH", headers: sbH(), body: JSON.stringify({ travado: travar }) });
+    bancoOk = r.ok;
+  }catch(e){}
+  var servidorOk = await gravarTravaServidorMK(codigo, { travado: travar, em: new Date().toISOString() });
+  if(!bancoOk && !servidorOk){ alert("Não consegui registrar: banco online restrito e Servidor MK não ligado neste aparelho."); return; }
+  if(!bancoOk) travaStatus("⚠️ Banco online restrito: ordem registrada no Servidor MK; vale pros sistemas que já leem a trava de lá e pros demais quando o banco voltar.");
+  loadSistemas();
+}
+var SISTEMAS_BANCO_OK = null;
+function travaStatus(txt){ var el=document.getElementById("travaStatus"); if(el) el.textContent = txt || ""; }
+/* Hibrido: a ordem de trava tambem fica registrada no Servidor MK
+   (documentos, sistema "travas"), pra valer mesmo com o banco online
+   restrito quando cada sistema passar a ler a trava de la (rodada
+   pos-evento, sistema a sistema). Sem Servidor MK ligado neste
+   aparelho, nao grava nada e avisa. */
+async function gravarTravaServidorMK(chave, dados){
+  try{
+    var c = JSON.parse(localStorage.getItem("mk-casa-cfg-v1") || "{}");
+    if(!c.url || !c.chave) return false;
+    var r = await fetch(String(c.url).replace(/\/+$/, "") + "/api/documentos", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-MK-Chave": c.chave },
+      body: JSON.stringify({ sistema: "travas", chave: chave, dados: dados })
+    });
+    return r.ok;
+  }catch(e){ return false; }
+}
+async function garantirAdminTrava(acao){
+  if(!ADMIN_OK && window.faceTentarTrava){ await faceTentarTrava(); }
+  if(ADMIN_OK) return true;
+  var senha = prompt("Digite sua senha de administrador para " + acao + ":");
+  if(!senha) return false;
+  var hash = await sha256("admin|" + senha);
+  var hh = await getAdminHash();
+  if(hh !== hash){ alert("Senha errada."); return false; }
+  ADMIN_OK = true; sessionStorage.setItem("mk-admin", "1");
+  return true;
+}
+/* Travar/destravar TODOS de uma vez (dono 30/12 09:00: clicou, travou).
+   A Central fica de fora sempre — senao ele se tranca fora dela. */
+async function travaTodos(travar){
+  if(!(await garantirAdminTrava(travar ? "travar todos os sistemas" : "destravar todos os sistemas"))) return;
+  if(!confirm(travar
+    ? "Travar TODOS os sistemas? Ninguém vai conseguir abrir nenhum deles até você destravar. A Central continua aberta pra você."
+    : "Destravar TODOS os sistemas? Todos voltam a abrir normalmente.")) return;
+  travaStatus(travar ? "Travando todos…" : "Destravando todos…");
+  var bancoOk = false;
+  try{
+    var r = await fetch(SUPABASE_URL + "/rest/v1/sistemas?codigo=neq.central-uso-mk", { method: "PATCH", headers: sbH(), body: JSON.stringify({ travado: travar }) });
+    bancoOk = r.ok;
+  }catch(e){}
+  var servidorOk = await gravarTravaServidorMK("todos", { travado: travar, exceto: "central-uso-mk", em: new Date().toISOString() });
+  if(bancoOk && servidorOk) travaStatus(travar ? "🔒 Todos travados — registrado no banco online e no Servidor MK." : "🔓 Todos destravados — registrado no banco online e no Servidor MK.");
+  else if(bancoOk) travaStatus(travar ? "🔒 Todos travados no banco online. (Servidor MK não ligado neste aparelho.)" : "🔓 Todos destravados no banco online. (Servidor MK não ligado neste aparelho.)");
+  else if(servidorOk) travaStatus("⚠️ Banco online restrito agora: a ordem ficou registrada no Servidor MK e vale pros sistemas que já leem a trava de lá; os demais pegam quando o banco voltar ou na rodada de ligação de cada um.");
+  else travaStatus("❌ Não consegui registrar: banco online restrito e Servidor MK não ligado neste aparelho. Ligue o Servidor MK na aba Servidor e tente de novo.");
   loadSistemas();
 }
 function loadSistemas(){
   return fetch(SUPABASE_URL + "/rest/v1/sistemas?select=codigo,nome,link,travado&order=nome", { headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY } })
     .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); })
-    .then(function(rows){ renderSistemas(rows && rows.length ? rows : SISTEMAS_FIXOS); })
-    .catch(function(){ renderSistemas(SISTEMAS_FIXOS); });
+    .then(function(rows){ SISTEMAS_BANCO_OK = true; renderSistemas(rows && rows.length ? rows : SISTEMAS_FIXOS); })
+    .catch(function(){ SISTEMAS_BANCO_OK = false; renderSistemas(SISTEMAS_FIXOS);
+      travaStatus("⚠️ Banco online restrito no momento — o estado Ativo/Travado da lista pode não ser o real agora. Travar/destravar registra no Servidor MK se ele estiver ligado neste aparelho."); });
 }
 
 async function sha256(str){
@@ -1749,6 +1796,22 @@ var MAPA = { map:null, marcadores:{}, pontos:[], eu:null, watchId:null, ultimoEn
 var MAPA_EXPIRA_MS = 90000;
 function mapaEsc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function mapaStatus(msg){ var el=document.getElementById("mapaStatus"); if(el) el.innerHTML=msg; }
+/* Precisao honesta (defeito 30/12, foto do dono): computador sem GPS pega
+   localizacao pela internet (IP/Wi-Fi) e pode errar cidade e ate pais
+   (ponto caiu na Amazonia/Peru). Precisao grande = aproximada, rotulada,
+   com circulo do tamanho do erro — nunca ponto fingindo exato. */
+function mapaAproximada(precisao){ return !precisao || precisao > 1000; }
+function mapaPrecisaoTexto(precisao){
+  if(!precisao) return "precisão desconhecida — trate como aproximada";
+  if(precisao >= 1000) return "±" + (precisao/1000).toFixed(precisao >= 10000 ? 0 : 1).replace(".", ",") + " km";
+  return "±" + Math.round(precisao) + " m";
+}
+function mapaZoomPara(precisao){
+  if(!precisao || precisao > 50000) return 6;
+  if(precisao > 10000) return 8;
+  if(precisao > 1000) return 11;
+  return 15;
+}
 function mapaEnquadrar(){
   if(!MAPA.map) return;
   /* CAUSA do branco na foto: o mapa nascia antes da tela ter o tamanho
@@ -1792,8 +1855,9 @@ async function mapaAtualizar(manual){
     });
     vivos.sort(function(a,b){return b.ts-a.ts;});
     mapaRender(vivos);
+    var temAprox=vivos.some(function(p){return mapaAproximada(p.precisao);});
     mapaStatus(vivos.length
-      ? "🟢 <b>"+vivos.length+" sistema(s) aberto(s) agora</b> com localização real. Toque num nome aqui embaixo e o mapa vai até lá."
+      ? "🟢 <b>"+vivos.length+" sistema(s) aberto(s) agora</b> com localização real. Toque num nome aqui embaixo e o mapa vai até lá."+(temAprox?"<br>🟡 Ponto amarelo = <b>localização aproximada pela internet</b> (computador sem GPS): pode errar a cidade e até o país — o círculo mostra o tamanho do erro.":"")
       : "Nenhum sistema com localização permitida está aberto agora. Quando um sistema abrir e a pessoa permitir a localização, o ponto aparece aqui na hora.");
   }catch(e){
     mapaStatus("⚠️ Não consegui falar com o Servidor MK agora ("+mapaEsc(e.message||e)+"). Os pontos voltam quando ele responder — nada é inventado enquanto isso.");
@@ -1805,29 +1869,41 @@ function mapaRender(pontos){
   pontos.forEach(function(p){
     vistos[p.chave]=1;
     var quando=new Date(p.ts).toLocaleTimeString("pt-BR");
+    var aprox=mapaAproximada(p.precisao);
     var html="<b>"+mapaEsc(p.nome)+"</b><br>📍 "+p.lat.toFixed(5)+", "+p.lng.toFixed(5)
-      +(p.precisao?"<br>Precisão: ±"+Math.round(p.precisao)+" m":"")
+      +"<br>Precisão: "+mapaPrecisaoTexto(p.precisao)
+      +(aprox?"<br>⚠️ <b>Localização aproximada</b> (pela internet, aparelho sem GPS) — pode errar a cidade e até o país. Não é o lugar exato.":"")
       +"<br>Atualizado às "+quando+"<br><a href=\"https://www.google.com/maps?q="+p.lat+","+p.lng+"\" target=\"_blank\" rel=\"noopener\">Abrir no mapa do celular</a>";
     if(MAPA.marcadores[p.chave]){ MAPA.marcadores[p.chave].setLatLng([p.lat,p.lng]).setPopupContent(html); }
     else{
-      MAPA.marcadores[p.chave]=L.circleMarker([p.lat,p.lng],{radius:10,color:"#00f0ff",weight:3,fillColor:"#2bff88",fillOpacity:.85})
+      MAPA.marcadores[p.chave]=L.circleMarker([p.lat,p.lng],{radius:10,color:aprox?"#f59e0b":"#00f0ff",weight:3,fillColor:aprox?"#fbbf24":"#2bff88",fillOpacity:.85})
         .addTo(MAPA.map).bindPopup(html);
     }
+    /* Circulo do tamanho do erro: aproximada nao finge ponto exato. */
+    MAPA.circulos=MAPA.circulos||{};
+    if(aprox && p.precisao>0){
+      if(MAPA.circulos[p.chave]) MAPA.circulos[p.chave].setLatLng([p.lat,p.lng]).setRadius(p.precisao);
+      else MAPA.circulos[p.chave]=L.circle([p.lat,p.lng],{radius:p.precisao,color:"#f59e0b",weight:2,fillColor:"#f59e0b",fillOpacity:.12}).addTo(MAPA.map);
+    } else if(MAPA.circulos[p.chave]){ try{MAPA.map.removeLayer(MAPA.circulos[p.chave]);}catch(e){} delete MAPA.circulos[p.chave]; }
   });
   Object.keys(MAPA.marcadores).forEach(function(k){
     if(!vistos[k]){ try{MAPA.map.removeLayer(MAPA.marcadores[k]);}catch(e){} delete MAPA.marcadores[k]; }
   });
+  Object.keys(MAPA.circulos||{}).forEach(function(k){
+    if(!vistos[k]){ try{MAPA.map.removeLayer(MAPA.circulos[k]);}catch(e){} delete MAPA.circulos[k]; }
+  });
   var lista=document.getElementById("mapaLista");
   if(lista){
     lista.innerHTML=pontos.length?pontos.map(function(p,i){
-      return '<button type="button" class="mapa-item" onclick="mapaIrPara('+i+')">🟢 <b>'+mapaEsc(p.nome)+'</b><span>'+p.lat.toFixed(4)+", "+p.lng.toFixed(4)+" · "+new Date(p.ts).toLocaleTimeString("pt-BR")+"</span></button>";
+      var aprox=mapaAproximada(p.precisao);
+      return '<button type="button" class="mapa-item" onclick="mapaIrPara('+i+')">'+(aprox?"🟡":"🟢")+' <b>'+mapaEsc(p.nome)+'</b>'+(aprox?' <span>⚠️ aproximada pela internet ('+mapaPrecisaoTexto(p.precisao)+') — pode errar cidade/país</span>':'<span>precisão '+mapaPrecisaoTexto(p.precisao)+'</span>')+'<span>'+p.lat.toFixed(4)+", "+p.lng.toFixed(4)+" · "+new Date(p.ts).toLocaleTimeString("pt-BR")+"</span></button>";
     }).join(""):'<div class="mapa-vazio">Nenhum ponto ao vivo agora.</div>';
   }
 }
 function mapaIrPara(i){
   var p=MAPA.pontos[i]; if(!p||!MAPA.map) return;
   mapaEnquadrar();
-  MAPA.map.flyTo([p.lat,p.lng], Math.max(MAPA.map.getZoom(),15), {duration:1.2});
+  MAPA.map.flyTo([p.lat,p.lng], mapaZoomPara(p.precisao), {duration:1.2}); /* aproximada nao zooma fingindo exato */
   setTimeout(function(){ var m=MAPA.marcadores[p.chave]; if(m) m.openPopup(); }, 1250);
   document.getElementById("cardMapaVivo").scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -1842,13 +1918,15 @@ function mapaAparelhoId(){
   try{ var id=localStorage.getItem("mk-device-id"); if(!id){ id="d"+Math.random().toString(36).slice(2)+Date.now().toString(36); localStorage.setItem("mk-device-id",id);} return id; }catch(e){ return "anon"; }
 }
 async function mapaEnviarPresenca(pos){
-  if(!mapaCfgOk()) return;
-  var agora=Date.now(); if(agora-MAPA.ultimoEnvio<15000) return; MAPA.ultimoEnvio=agora;
+  if(!mapaCfgOk()) return false;
+  var agora=Date.now(); if(agora-MAPA.ultimoEnvio<15000) return true; MAPA.ultimoEnvio=agora;
   try{
     await smkApi("/api/documentos",{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({sistema:"presenca-mapa",chave:mapaAparelhoId()+":central",
         dados:{sistema:"central",nome:"Central MK",lat:pos.coords.latitude,lng:pos.coords.longitude,precisao:pos.coords.accuracy||0,ts:agora}})});
-  }catch(e){}
+    setTimeout(function(){ mapaAtualizar(false); }, 800); /* o proprio computador aparece na lista */
+    return true;
+  }catch(e){ return false; }
 }
 function mapaApagarPresenca(){
   try{
@@ -1861,12 +1939,25 @@ window.addEventListener("pagehide", mapaApagarPresenca);
 function mapaComecarPresenca(){
   if(!navigator.geolocation){ mapaStatus("⚠️ Este aparelho não oferece localização."); return; }
   if(MAPA.watchId!=null) return;
+  /* Heartbeat: parado no lugar, o watchPosition pode calar e o ponto
+     expiraria em 90s com a Central aberta. Reenvia a ultima posicao real. */
+  if(!MAPA.heartbeat) MAPA.heartbeat=setInterval(function(){
+    if(MAPA.eu && mapaCfgOk()){ MAPA.ultimoEnvio=0; mapaEnviarPresenca(MAPA.eu); }
+  },25000);
   MAPA.watchId=navigator.geolocation.watchPosition(function(pos){
     MAPA.eu=pos;
-    if(MAPA.map){
-      var ll=[pos.coords.latitude,pos.coords.longitude];
-      if(MAPA.euMarcador) MAPA.euMarcador.setLatLng(ll);
-      else MAPA.euMarcador=L.circleMarker(ll,{radius:9,color:"#d4af37",weight:3,fillColor:"#f5d67b",fillOpacity:.95}).addTo(MAPA.map).bindPopup("<b>Você está aqui</b> (Central MK)");
+    /* Defeito 30/12 (foto): ponto dourado desenhado mesmo SEM ligacao com o
+       Servidor MK, fora do lugar, fingindo presenca. Sem ligacao: nenhum
+       ponto desenhado, so o aviso honesto. Com ligacao: quem desenha e a
+       lista do servidor (mapaRender), igual a todo sistema aberto. */
+    if(!mapaCfgOk()){
+      if(MAPA.map && MAPA.euMarcador){ try{MAPA.map.removeLayer(MAPA.euMarcador);}catch(e){} MAPA.euMarcador=null; }
+      mapaStatus("⚠️ Este aparelho ainda não está ligado ao <b>Servidor MK</b> (aba Servidor MK → endereço + chave). Por isso este computador <b>não aparece</b> no mapa nem na lista — nenhum ponto é desenhado sem ligação.");
+      return;
+    }
+    if(MAPA.map && MAPA.euMarcador){ try{MAPA.map.removeLayer(MAPA.euMarcador);}catch(e){} MAPA.euMarcador=null; }
+    if(mapaAproximada(pos.coords.accuracy||0)){
+      mapaStatus("🟡 Localização deste computador é <b>aproximada pela internet</b> ("+mapaPrecisaoTexto(pos.coords.accuracy||0)+", sem GPS) — pode errar a cidade e até o país. No celular, com GPS, o ponto fica certo.");
     }
     mapaEnviarPresenca(pos);
   },function(err){
@@ -1877,10 +1968,14 @@ function mapaComecarPresenca(){
   },{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
 }
 function mapaMinhaLocalizacao(){
+  if(!mapaCfgOk()){
+    mapaStatus("⚠️ Este aparelho ainda não está ligado ao <b>Servidor MK</b> (aba Servidor MK → endereço + chave). Ligue primeiro — sem ligação nenhum ponto é desenhado, pra não mostrar lugar errado fingindo certo.");
+    return;
+  }
   mapaComecarPresenca();
-  if(MAPA.eu&&MAPA.map){ MAPA.map.flyTo([MAPA.eu.coords.latitude,MAPA.eu.coords.longitude],15,{duration:1.1}); }
+  if(MAPA.eu&&MAPA.map){ MAPA.map.flyTo([MAPA.eu.coords.latitude,MAPA.eu.coords.longitude],mapaZoomPara(MAPA.eu.coords.accuracy||0),{duration:1.1}); }
   else mapaStatus("📍 Pedindo a localização deste aparelho… se o navegador perguntar, toque em <b>Permitir</b>.");
-  setTimeout(function(){ if(MAPA.eu&&MAPA.map) MAPA.map.flyTo([MAPA.eu.coords.latitude,MAPA.eu.coords.longitude],15,{duration:1.1}); mapaAtualizar(false); }, 2500);
+  setTimeout(function(){ if(MAPA.eu&&MAPA.map) MAPA.map.flyTo([MAPA.eu.coords.latitude,MAPA.eu.coords.longitude],mapaZoomPara(MAPA.eu.coords.accuracy||0),{duration:1.1}); mapaAtualizar(false); }, 2500);
 }
 function mapaPresencaAutomaticaSePermitida(){
   /* Só começa sozinho se a permissão JÁ foi dada antes neste aparelho.
@@ -2396,13 +2491,13 @@ async function excluirDocumento(id){
 
 </script>
 
-<!-- Reconhecimento facial opcional do administrador (v19): modelo criptografado só neste aparelho; nenhuma foto é salva ou enviada. -->
+<!-- Reconhecimento facial opcional do administrador (v19 + dono 30/12 09:20): cadastra uma vez, modelo matematico (nunca foto) guardado no Servidor MK atras da chave; aparelhos ligados baixam sem recadastrar; copia local criptografada. -->
 <style>
 .face-btn{background:linear-gradient(135deg,#f59e0b,#fbbf24)!important;color:#111827!important}
 .face-status{font-size:12px;color:#9db8c9;margin-top:8px;line-height:1.5}
 .face-perms{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0}
 .face-perms label{font-size:13px;color:#cfe6f2}
-#faceModal{position:fixed;inset:0;z-index:21000;display:none;place-items:center;background:rgba(2,6,23,.94);padding:16px;backdrop-filter:blur(8px)}
+#faceModal{position:fixed;inset:0;z-index:100001;display:none;place-items:center;background:rgba(2,6,23,.94);padding:16px;backdrop-filter:blur(8px)}
 #faceModal.on{display:grid}
 .face-box{width:min(94vw,430px);max-height:94vh;overflow:auto;background:linear-gradient(180deg,#12233d,#050810);border:1px solid rgba(245,158,11,.75);border-radius:22px;padding:16px;box-shadow:0 24px 70px rgba(0,0,0,.7);color:#f8fafc;font-family:Inter,Arial,sans-serif}
 .face-box h2{font-size:19px;color:#fbbf24;margin-bottom:6px}
@@ -2426,7 +2521,7 @@ async function excluirDocumento(id){
       <button type="button" class="sec" id="faceSenhaBtn">Usar senha</button>
       <button type="button" id="faceCancelarBtn">Cancelar</button>
     </div>
-    <div class="face-privacy">A câmera é usada somente durante esta conferência. Nenhuma foto ou vídeo é salvo ou enviado ao servidor.</div>
+    <div class="face-privacy">A câmera é usada somente durante esta conferência. Nenhuma foto ou vídeo é salvo: só o modelo matemático do rosto, guardado no Servidor MK atrás da chave e criptografado neste aparelho.</div>
   </div>
 </div>
 <script>
@@ -2446,6 +2541,7 @@ async function excluirDocumento(id){
     erros: { nome:"Erros", gate:"errGate", content:"errContent", senha:"errSenha", abrir:function(){ loadErros(); } },
     dispositivos: { nome:"Dispositivos", gate:"dispGate", content:"dispContent", senha:"dispSenha", abrir:function(){ loadDispositivos(); } },
     documentos: { nome:"Meus Documentos", gate:"docGate", content:"docContent", senha:"docSenha", abrir:function(){ loadDocumentos(); } },
+    entrada: { nome:"Entrada da Central", senha:"mkGate49Senha" },
     trava: { nome:"Travar e destravar sistemas" },
     teste: { nome:"Teste do rosto" }
   };
@@ -2454,7 +2550,7 @@ async function excluirDocumento(id){
 
   function el(id){ return document.getElementById(id); }
   function agora(){ return Date.now(); }
-  function permissoesPadrao(){ return { logins:true, alugueis:true, backup:true, erros:true, dispositivos:true, documentos:true, trava:true }; }
+  function permissoesPadrao(){ return { entrada:true, logins:true, alugueis:true, backup:true, erros:true, dispositivos:true, documentos:true, trava:true }; }
   function permissoesSelecionadas(){
     var p = {};
     document.querySelectorAll(".facePerm").forEach(function(c){ p[c.value] = !!c.checked; });
@@ -2531,6 +2627,111 @@ async function excluirDocumento(id){
   async function registro(){ return dbGet("admin"); }
   async function salvarRegistro(rec){ rec.atualizadoEm = new Date().toISOString(); await dbPut(rec); await atualizarUI(); return rec; }
 
+  /* Rosto uma vez so (dono 30/12 09:20): o modelo matematico (128
+     numeros, NUNCA a foto) fica no Servidor MK, documentos sistema
+     "rosto-admin", atras da chave (X-MK-Chave). Aparelho ligado ao
+     Servidor MK baixa e reconhece sem recadastrar; sem ligacao, vale
+     a copia local criptografada deste aparelho. Modelo facial e dado
+     sensivel: so no computador dele, nunca em nuvem de terceiros. */
+  var syncPromise = null, ultimaSync = 0;
+  function cfgServidor(){
+    try { var c = JSON.parse(localStorage.getItem("mk-casa-cfg-v1") || "{}"); return (c.url && c.chave) ? c : null; }
+    catch(e){ return null; }
+  }
+  async function apiServidor(rota, op){
+    var c = cfgServidor();
+    if(!c) throw new Error("Servidor MK nao ligado neste aparelho.");
+    op = op || {};
+    op.headers = Object.assign({}, op.headers || {}, { "X-MK-Chave": c.chave });
+    var ctrl = (window.AbortController) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 6000) : null;
+    if(ctrl) op.signal = ctrl.signal;
+    try {
+      var r = await fetch(String(c.url).replace(/\/+$/, "") + rota, op);
+      if(!r.ok) throw new Error("Servidor MK respondeu " + r.status + ".");
+      var t = await r.text();
+      try { return JSON.parse(t); } catch(e){ return t; }
+    } finally { if(timer) clearTimeout(timer); }
+  }
+  function modeloValido(m){
+    return Array.isArray(m) && m.length === 128 && m.every(function(n){ return typeof n === "number" && isFinite(n); });
+  }
+  async function baixarDoServidor(){
+    var r = await apiServidor("/api/documentos?sistema=rosto-admin&limite=10");
+    var docs = (r && r.documentos) || [];
+    for(var i=0;i<docs.length;i++){ if(docs[i].chave === "administrador") return docs[i].dados || null; }
+    return null;
+  }
+  async function subirCadastro(rec, descritor){
+    if(!cfgServidor()) return false;
+    var em = rec.cadastroAtualizadoEm || new Date().toISOString();
+    var dados = {
+      versao: 1,
+      modelo: descritor.map(function(n){ return Math.round(n * 1000000) / 1000000; }),
+      ativo: !!rec.ativo,
+      permissoes: Object.assign(permissoesPadrao(), rec.permissoes || {}),
+      atualizadoEm: em
+    };
+    await apiServidor("/api/documentos", { method:"POST", headers:{ "Content-Type":"application/json" },
+      body: JSON.stringify({ sistema:"rosto-admin", chave:"administrador", dados:dados }) });
+    rec.servidorAtualizadoEm = em;
+    rec.origem = "servidor";
+    await dbPut(rec);
+    return true;
+  }
+  async function sincronizarRosto(){
+    if(syncPromise) return syncPromise;
+    if(!cfgServidor()) return false;
+    ultimaSync = agora();
+    syncPromise = (async function(){
+      var remoto = null;
+      try { remoto = await baixarDoServidor(); } catch(e){ return false; }
+      var local = null;
+      try { local = await registro(); } catch(e){}
+      var remotoEm = (remoto && remoto.atualizadoEm) || "";
+      var localEm = (local && (local.cadastroAtualizadoEm || local.servidorAtualizadoEm)) || "";
+      /* Cadastro local mais novo que o do servidor (ex.: cadastrou sem
+         ligacao): sobe o local, nunca apaga com o velho. */
+      if(local && localEm && localEm > remotoEm && local.servidorAtualizadoEm !== localEm){
+        try { return await subirCadastro(local, await descriptografarDescritor(local)); }
+        catch(e){ return false; }
+      }
+      if(remoto && modeloValido(remoto.modelo) && (!local || (local.servidorAtualizadoEm || "") < remotoEm)){
+        var segredo = await criptografarDescritor(remoto.modelo);
+        await dbPut({
+          id:"admin", ativo: remoto.ativo !== false,
+          permissoes: Object.assign(permissoesPadrao(), remoto.permissoes || {}),
+          iv: segredo.iv, cipher: segredo.cipher,
+          falhas: local ? (local.falhas || 0) : 0,
+          bloqueadoAte: local ? (local.bloqueadoAte || 0) : 0,
+          criadoEm: (local && local.criadoEm) || remotoEm || new Date().toISOString(),
+          cadastroAtualizadoEm: remotoEm, servidorAtualizadoEm: remotoEm, origem:"servidor"
+        });
+        return true;
+      }
+      /* Removido no Servidor MK (ex.: removeu em outro aparelho): a
+         copia local sincronizada sai junto, nao ressuscita. */
+      if(!remoto && local && local.servidorAtualizadoEm && local.cadastroAtualizadoEm === local.servidorAtualizadoEm){
+        await dbDelete("admin");
+        return true;
+      }
+      /* Cadastro antigo so-local e servidor vazio: sobe uma vez. */
+      if(local && !remoto && !local.servidorAtualizadoEm){
+        try { return await subirCadastro(local, await descriptografarDescritor(local)); }
+        catch(e){ return false; }
+      }
+      return false;
+    })();
+    syncPromise = syncPromise.then(function(v){ syncPromise = null; return v; },
+                                   function(e){ syncPromise = null; return false; });
+    return syncPromise;
+  }
+  function agendarSync(){
+    if(!cfgServidor()) return;
+    if(agora() - ultimaSync < 60000) return;
+    sincronizarRosto().then(function(mudou){ if(mudou) atualizarUI(); }).catch(function(){});
+  }
+
   async function atualizarUI(){
     var rec = null;
     try { rec = await registro(); } catch(e) {}
@@ -2538,9 +2739,15 @@ async function excluirDocumento(id){
     var btnToggle = el("faceToggleBtn");
     if(rec) aplicarPermissoes(rec.permissoes);
     if(status){
-      if(!rec) status.textContent = "Nenhum rosto cadastrado neste aparelho. O cadastro é opcional e a senha continua funcionando.";
+      if(!rec) status.textContent = cfgServidor()
+        ? "Nenhum rosto cadastrado ainda. Cadastre uma vez aqui: ele sobe pro Servidor MK e os outros aparelhos ligados baixam sem recadastrar. A senha continua funcionando."
+        : "Nenhum rosto neste aparelho e o Servidor MK não está ligado aqui. Ligue na aba Servidor MK pra baixar o cadastro que já existe, ou cadastre uma vez em Logins. A senha continua funcionando.";
       else if(rec.bloqueadoAte && rec.bloqueadoAte > agora()) status.textContent = "Rosto cadastrado, mas temporariamente bloqueado por tentativas seguidas. Use a senha e tente o rosto depois das " + new Date(rec.bloqueadoAte).toLocaleTimeString("pt-BR", {hour:"2-digit",minute:"2-digit"}) + ".";
-      else status.textContent = rec.ativo ? "Rosto cadastrado e ativo somente neste aparelho. Nenhuma foto está guardada." : "Rosto cadastrado neste aparelho, mas o desbloqueio facial está desativado. A senha continua funcionando.";
+      else status.textContent = rec.ativo
+        ? (rec.servidorAtualizadoEm
+            ? "Rosto cadastrado e ativo. Modelo guardado no Servidor MK (atrás da chave) e cópia criptografada neste aparelho — outro aparelho ligado baixa sem recadastrar. Nenhuma foto está guardada."
+            : "Rosto cadastrado e ativo neste aparelho. Ligue o Servidor MK aqui pra ele subir e valer nos outros aparelhos sem recadastrar. Nenhuma foto está guardada.")
+        : "Rosto cadastrado, mas o desbloqueio facial está desativado. A senha continua funcionando.";
     }
     if(btnToggle){
       btnToggle.disabled = !rec;
@@ -2554,12 +2761,14 @@ async function excluirDocumento(id){
       var permitido = !!(rec && rec.ativo && Object.assign(permissoesPadrao(), rec.permissoes || {})[area]);
       if(btn) btn.style.display = permitido ? "" : "none";
       if(txt){
-        if(permitido) txt.textContent = "Opcional: abra com o rosto cadastrado neste aparelho ou continue usando a senha.";
-        else if(rec && rec.ativo) txt.textContent = "O rosto deste aparelho não está liberado para esta área. Use a senha ou altere as permissões em Logins.";
-        else if(rec) txt.textContent = "O desbloqueio facial está desativado neste aparelho. Use a senha.";
-        else txt.textContent = "Opcional: entre com a senha e cadastre seu rosto em Logins para abrir esta área pelo rosto neste aparelho.";
+        if(area === "entrada" && !permitido) txt.textContent = ""; /* entrada discreta: sem rosto cadastrado, nada aparece */
+        else if(permitido) txt.textContent = "Opcional: abra com o seu rosto ou continue usando a senha.";
+        else if(rec && rec.ativo) txt.textContent = "O rosto não está liberado para esta área. Use a senha ou altere as permissões em Logins.";
+        else if(rec) txt.textContent = "O desbloqueio facial está desativado. Use a senha.";
+        else txt.textContent = "Opcional: entre com a senha e cadastre seu rosto uma vez em Logins — ele vale nos aparelhos ligados ao Servidor MK.";
       }
     });
+    agendarSync();
     return rec;
   }
 
@@ -2735,7 +2944,7 @@ async function excluirDocumento(id){
             abertos++;
             setStatus(abertos >= 2 ? "Rosto reconhecido. Agora pisque uma vez." : "Conferindo o rosto...");
             if(abertos >= 2) fase = "piscar";
-          } else { abertos = 0; setStatus(dist <= 0.56 ? "Mantenha os olhos abertos e olhe para a câmera." : "Este rosto não confere com o cadastro deste aparelho."); }
+          } else { abertos = 0; setStatus(dist <= 0.56 ? "Mantenha os olhos abertos e olhe para a câmera." : "Este rosto não confere com o cadastro."); }
         } else if(fase === "piscar"){
           if(dist <= 0.58 && m.ear <= 0.19){ fase = "reabrir"; reabertos = 0; setStatus("Piscada conferida. Abra os olhos e olhe para a câmera."); }
           else setStatus("Pisque uma vez, sem sair da marca oval.");
@@ -2743,7 +2952,7 @@ async function excluirDocumento(id){
           if(dist <= 0.50 && m.ear >= 0.23){ reabertos++; if(reabertos >= 2) return true; }
           else reabertos = 0;
         } else if(fase === "movimento"){
-          if(dist > 0.54) setStatus("Este rosto não confere com o cadastro deste aparelho.");
+          if(dist > 0.54) setStatus("Este rosto não confere com o cadastro.");
           else if(baseNariz === null){ baseNariz = m.narizRelativo; setStatus("Agora vire levemente o rosto para um lado."); }
           else if(Math.abs(m.narizRelativo - baseNariz) >= 0.16) return true;
           else setStatus("Vire um pouco mais o rosto para o lado, sem sair da marca oval.");
@@ -2772,7 +2981,7 @@ async function excluirDocumento(id){
 
   window.faceAbrir = async function(area){
     var rec = await atualizarUI();
-    if(!rec || !rec.ativo){ alert("Cadastre e ative seu rosto em Logins, depois de entrar com a senha."); return false; }
+    if(!rec || !rec.ativo){ alert("Cadastre seu rosto uma vez em Logins, depois de entrar com a senha — ou ligue este aparelho ao Servidor MK pra baixar o cadastro que já existe."); return false; }
     if(area !== "teste" && !Object.assign(permissoesPadrao(), rec.permissoes || {})[area]){ alert("O rosto não está liberado para esta área. Use a senha ou altere as permissões em Logins."); return false; }
     if(rec.bloqueadoAte && rec.bloqueadoAte > agora()){ alert("O desbloqueio facial está temporariamente bloqueado por tentativas seguidas. Use a senha."); return false; }
     estado.area = area; estado.modo = "abrir"; estado.usarMovimento = false; estado.cancelado = false;
@@ -2787,8 +2996,18 @@ async function excluirDocumento(id){
       }
       await registrarSucesso(rec);
       fecharModal(true);
-      if(area === "teste"){ alert("Teste concluído: o rosto foi reconhecido neste aparelho."); return true; }
+      if(area === "teste"){ alert("Teste concluído: o rosto foi reconhecido."); return true; }
       ADMIN_OK = true; sessionStorage.setItem("mk-admin", "1");
+      if(area === "entrada"){
+        /* Rosto na entrada (dono 30/12 09:18): mesma sessao da senha,
+           gate some e o botao de rosto some junto (so existe no login). */
+        var gate = el("mkGate49");
+        if(gate) gate.style.display = "none";
+        document.body.style.overflow = "";
+        try{ localStorage.removeItem("mk-gate49-erros"); }catch(e){}
+        if(typeof checkAdmin === "function") checkAdmin();
+        return true;
+      }
       abrirArea(area);
       return true;
     } catch(e) {
@@ -2816,7 +3035,7 @@ async function excluirDocumento(id){
   window.faceCadastrar = async function(){
     var perms = permissoesSelecionadas();
     if(!Object.keys(perms).some(function(k){ return perms[k]; })){ alert("Marque pelo menos uma área permitida para o rosto."); return; }
-    if(!el("faceConsentimento").checked){ alert("Confirme que entendeu: o modelo do rosto fica criptografado somente neste aparelho e nenhuma foto é salva."); return; }
+    if(!el("faceConsentimento").checked){ alert("Confirme que entendeu: o modelo matemático do rosto (nunca a foto) fica guardado no Servidor MK atrás da chave e criptografado neste aparelho."); return; }
     if(!(await confirmarSenhaAdmin())) return;
     estado.modo = "cadastro"; estado.area = null; estado.cancelado = false;
     try {
@@ -2824,12 +3043,19 @@ async function excluirDocumento(id){
       if(!descritor){ fecharModal(false); return; }
       var segredo = await criptografarDescritor(descritor);
       var antigo = await registro();
-      await salvarRegistro({
+      var novo = {
         id:"admin", ativo:true, permissoes:perms, iv:segredo.iv, cipher:segredo.cipher,
-        falhas:0, bloqueadoAte:0, criadoEm:(antigo && antigo.criadoEm) || new Date().toISOString()
-      });
+        falhas:0, bloqueadoAte:0, criadoEm:(antigo && antigo.criadoEm) || new Date().toISOString(),
+        cadastroAtualizadoEm:new Date().toISOString(), servidorAtualizadoEm:"", origem:"local"
+      };
+      await salvarRegistro(novo);
+      var subiu = false;
+      try { subiu = await subirCadastro(novo, descritor); } catch(e){ subiu = false; }
+      if(subiu) await atualizarUI();
       fecharModal(true);
-      alert("Rosto cadastrado somente neste aparelho. A senha continua funcionando como alternativa.");
+      alert(subiu
+        ? "Rosto cadastrado uma vez e guardado no Servidor MK. Outro aparelho ligado a ele baixa sem recadastrar. A senha continua funcionando como alternativa."
+        : "Rosto cadastrado neste aparelho. O Servidor MK não está ligado aqui ou não respondeu — quando ligar, o cadastro sobe sozinho e passa a valer nos outros aparelhos. A senha continua funcionando.");
     } catch(e) {
       fecharModal(false);
       alert(e && e.message ? e.message : "Não consegui cadastrar o rosto. A senha continua funcionando.");
@@ -2843,8 +3069,13 @@ async function excluirDocumento(id){
     if(!Object.keys(perms).some(function(k){ return perms[k]; })){ alert("Marque pelo menos uma área permitida ou desative o rosto."); return; }
     if(!(await confirmarSenhaAdmin())) return;
     rec.permissoes = perms;
+    rec.cadastroAtualizadoEm = new Date().toISOString();
     await salvarRegistro(rec);
-    alert("Permissões do rosto atualizadas neste aparelho.");
+    var subiuP = false;
+    try { subiuP = await subirCadastro(rec, await descriptografarDescritor(rec)); } catch(e){}
+    if(subiuP) await atualizarUI();
+    alert(subiuP ? "Permissões do rosto atualizadas e guardadas no Servidor MK — valem nos aparelhos ligados."
+                 : "Permissões do rosto atualizadas neste aparelho. Sobem pro Servidor MK quando ele estiver ligado aqui.");
   };
 
   window.faceAlternar = async function(){
@@ -2852,19 +3083,35 @@ async function excluirDocumento(id){
     if(!rec) return;
     if(!(await confirmarSenhaAdmin())) return;
     rec.ativo = !rec.ativo;
+    rec.cadastroAtualizadoEm = new Date().toISOString();
     await salvarRegistro(rec);
-    alert(rec.ativo ? "Desbloqueio facial ativado neste aparelho." : "Desbloqueio facial desativado. A senha continua funcionando.");
+    var subiuA = false;
+    try { subiuA = await subirCadastro(rec, await descriptografarDescritor(rec)); } catch(e){}
+    if(subiuA) await atualizarUI();
+    alert(rec.ativo ? "Desbloqueio facial ativado" + (subiuA ? " e guardado no Servidor MK." : " neste aparelho.")
+                    : "Desbloqueio facial desativado" + (subiuA ? " e guardado no Servidor MK." : " neste aparelho.") + " A senha continua funcionando.");
   };
 
   window.faceRemover = async function(){
     var rec = await registro();
     if(!rec) return;
     if(!(await confirmarSenhaAdmin())) return;
-    if(!confirm("Remover o cadastro facial deste aparelho? A senha de administrador continuará funcionando.")) return;
+    if(!confirm("Remover o cadastro facial deste aparelho e do Servidor MK? Os outros aparelhos também perdem o rosto ao sincronizar. A senha de administrador continuará funcionando.")) return;
+    var tinhaServidor = !!cfgServidor();
+    var apagouServidor = false;
+    if(tinhaServidor){
+      try { await apiServidor("/api/documentos/rosto-admin/administrador", { method:"DELETE" }); apagouServidor = true; }
+      catch(e){ apagouServidor = false; }
+    }
     await dbDelete("admin");
     await dbDelete("chave");
+    ultimaSync = agora(); /* nao baixar de volta nesta abertura */
     await atualizarUI();
-    alert("Cadastro facial removido deste aparelho.");
+    alert(apagouServidor
+      ? "Cadastro facial removido deste aparelho e do Servidor MK."
+      : (tinhaServidor
+          ? "Cadastro removido deste aparelho, mas o Servidor MK não respondeu pra apagar lá — ele pode baixar de novo quando o servidor voltar. Tente remover de novo com o servidor ligado."
+          : "Cadastro removido deste aparelho. O Servidor MK não está ligado aqui: se houver cópia lá, ela continua lá até remover com o servidor ligado."));
   };
 
   el("faceCancelarBtn").addEventListener("click", function(){ estado.cancelado = true; fecharModal(false); });
@@ -2903,11 +3150,11 @@ async function excluirDocumento(id){
     <ol class="mk-tutorial-steps">
       <li>Na aba Uso, acompanhe acessos, aparelhos e armazenamento dos vídeos.</li>
       <li>Em Meus Sistemas, toque no cartão com a carinha do sistema para abrir pelo link novo do domínio MK. O selo mostra se o link novo já está no ar ou se ainda vai virar.</li>
-      <li>Em Sistemas, abra cada aplicativo e use Travar ou Destravar, confirmando com a senha de administrador ou, se estiver cadastrado e permitido neste aparelho, com o rosto.</li>
+      <li>Em Sistemas, abra cada aplicativo e use Travar ou Destravar, confirmando com a senha de administrador ou, se o rosto estiver cadastrado e permitido, com o rosto.</li>
       <li>Em Logins, cadastre a pessoa, escolha sistemas e abas permitidas e marque administrador somente quando necessário.</li>
-      <li>Reconhecimento facial opcional: entre primeiro com a senha, abra Logins, escolha as áreas permitidas, confirme o entendimento e a senha, toque em Cadastrar meu rosto e permita a câmera frontal. Nenhuma foto é salva ou enviada; o modelo do rosto fica criptografado somente neste aparelho.</li>
+      <li>Reconhecimento facial opcional: entre primeiro com a senha, abra Logins, escolha as áreas permitidas, confirme o entendimento e a senha, toque em Cadastrar meu rosto e permita a câmera frontal. Cadastra uma vez só: nenhuma foto é salva, o modelo matemático do rosto fica guardado no Servidor MK atrás da chave e os outros aparelhos ligados baixam sem recadastrar.</li>
       <li>Para abrir pelo rosto, toque em Entrar com o rosto, centralize o rosto e pisque quando solicitado. Se a câmera for negada, o rosto não conferir ou você preferir, use a senha normalmente.</li>
-      <li>Para desativar, alterar permissões ou remover o rosto deste aparelho, volte a Logins e confirme com a senha de administrador.</li>
+      <li>Para desativar, alterar permissões ou remover o rosto, volte a Logins e confirme com a senha de administrador. Remover apaga deste aparelho e do Servidor MK.</li>
       <li>Aprove ou recuse solicitações de troca de senha e gerencie os logins criados.</li>
       <li>Em Aluguéis, confira vencimentos, confirme pagamentos e encerre acessos quando necessário.</li>
       <li>Em Backup, baixe a cópia geral antes de restaurar ou apagar registros antigos.</li>
@@ -3305,7 +3552,6 @@ tbody tr:hover{background:rgba(212,175,55,.045)}td a,a{color:#7dd3fc}
 .chk{background:rgba(15,23,42,.72);border:1px solid rgba(148,163,184,.20);border-radius:999px;padding:7px 11px;margin:4px 6px 4px 0}
 .erro-item,.doc-item{border-radius:16px;background:rgba(15,23,42,.72);border-color:rgba(148,163,184,.20)}
 #map{border-radius:16px;border-color:rgba(212,175,55,.25)}
-.node circle.core{fill:#111827;stroke:#d4af37;filter:drop-shadow(0 0 7px rgba(212,175,55,.65))}
 @media(max-width:820px){.v30-quick{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){
  header{padding:20px 14px 6px}main{padding:4px 12px 36px}.card{padding:15px;border-radius:16px}
@@ -3687,7 +3933,7 @@ async function smkMostrarQr(){var q=document.getElementById("smkQr");
   }catch(e){q.textContent="QR não gerou: "+e.message;}}
 async function smkTrocarChave(){var n=document.getElementById("smkNova").value,n2=document.getElementById("smkNova2").value;
   var st=document.getElementById("smkStatus");
-  if(n.length<12||!/[A-Za-z]/.test(n)||!/[0-9]/.test(n)){st.textContent="Chave fraca: 12 caracteres ou mais, misturando letras e números.";return;}
+  if(n.length<5||n.length>1000){st.textContent="Chave: use de 5 até 1000 caracteres.";return;}
   if(n!==n2){st.textContent="A chave nova repetida não confere.";return;}
   if(!confirm("Trocar a chave agora? O QR antigo para de valer e os aparelhos vão precisar da chave nova."))return;
   try{await smkApi("/api/gerenciador/trocar-chave",{method:"POST",headers:{"Content-Type":"application/json"},
@@ -4091,7 +4337,7 @@ function g45TelaExtra(tipo){var e=G45.resumo&&G45.resumo.espaco;if(!e)return;
       '<div id="g45Qr" style="margin:14px 0;background:#fff;display:inline-block;padding:14px;border-radius:12px"></div>'+
       '<div style="display:flex;gap:9px;flex-wrap:wrap"><button onclick="g45ImprimirFolhaQr()" style="font-size:18px;padding:14px 18px">🖨 Imprimir folha do QR (A4)</button>'+
       '<button onclick="g45BaixarConfig()">Baixar arquivo de configuração</button></div></div>';
-    h+='<h3>🔑 Trocar minha chave</h3><div class="g45-card" style="cursor:default"><div class="d" style="font-size:16px;line-height:1.6">Escolha uma chave sua: <b>12 caracteres ou mais, com letras e números</b>. Vale na hora. Depois da troca, aparelhos já ligados precisam da chave nova e o <b>QR impresso antigo para de valer</b> — imprima a folha nova. A chave atual nunca aparece na tela.</div>'+
+    h+='<h3>🔑 Trocar minha chave</h3><div class="g45-card" style="cursor:default"><div class="d" style="font-size:16px;line-height:1.6">Escolha uma chave sua: <b>de 5 até 1000 caracteres</b> — pode ser a sua chave mestre. Quanto mais longa, mais difícil de adivinhar. Vale na hora. Depois da troca, aparelhos já ligados precisam da chave nova e o <b>QR impresso antigo para de valer</b> — imprima a folha nova. A chave atual nunca aparece na tela.</div>'+
       '<label style="display:block;margin:12px 0">Chave atual<br><input id="g45ChaveAtual" type="password" autocomplete="current-password" style="width:100%;max-width:480px"></label>'+
       '<label style="display:block;margin:12px 0">Chave nova (a sua)<br><input id="g45ChaveNova" type="password" autocomplete="new-password" style="width:100%;max-width:480px"></label>'+
       '<label style="display:block;margin:12px 0">Repita a chave nova<br><input id="g45ChaveNova2" type="password" autocomplete="new-password" style="width:100%;max-width:480px"></label>'+
@@ -4131,8 +4377,7 @@ function g45BaixarConfig(){var a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify({mk_casa:1,endereco:g45EnderecoQr(),chave:String(smkCfg().chave||'')},null,2)],{type:'application/json'}));
   a.download='servidor-mk-configuracao.json';a.click();}
 async function g45TrocarChave(){var atual=g45El('g45ChaveAtual').value,nova=g45El('g45ChaveNova').value,nova2=g45El('g45ChaveNova2').value;
-  if(nova.length<12){g45Msg('Chave nova fraca: use 12 caracteres ou mais.',1);return;}
-  if(!/[A-Za-z]/.test(nova)||!/[0-9]/.test(nova)){g45Msg('Chave nova fraca: misture letras e números.',1);return;}
+  if(nova.length<5||nova.length>1000){g45Msg('Chave nova: use de 5 até 1000 caracteres.',1);return;}
   if(nova!==nova2){g45Msg('A chave nova repetida não confere.',1);return;}
   if(!confirm('Trocar a chave agora? Aparelhos ligados vão precisar da chave nova e o QR impresso antigo para de valer.'))return;
   try{await g45ApiJson('/api/gerenciador/trocar-chave',{method:'POST',headers:{'Content-Type':'application/json'},
@@ -4409,6 +4654,10 @@ img,video,canvas,svg{max-width:100%}
     <input type="password" id="mkGate49Senha" placeholder="Senha de administrador" autocomplete="current-password">
     <input type="password" id="mkGate49Senha2" placeholder="Repita a senha" autocomplete="new-password" style="display:none">
     <button type="button" id="mkGate49Entrar">Entrar</button>
+    <div data-face-area="entrada">
+      <button type="button" id="mkGate49Rosto" style="display:none;background:transparent;border:1px solid rgba(212,175,55,.65);color:#f5d67b" onclick="faceAbrir('entrada')">🙂 Entrar com o rosto</button>
+      <div class="face-status" style="color:#9db8c9;font-size:12px;margin-top:8px;line-height:1.5"></div>
+    </div>
     <div class="erro" id="mkGate49Erro" aria-live="polite"></div>
   </div>
 </div>
@@ -4434,10 +4683,12 @@ img,video,canvas,svg{max-width:100%}
     if(window.ADMIN_OK||sessionStorage.getItem("mk-admin")==="1"){abrir();return;}
     fechar();
     var falta=Math.ceil((travadoAte()-Date.now())/60000);
-    if(falta>0){btn.disabled=true;erro.textContent="Muitas tentativas erradas. Este aparelho libera em "+falta+" min.";return;}
+    if(falta>0){btn.disabled=true;var rb=document.getElementById("mkGate49Rosto");if(rb)rb.style.display="none";
+      erro.textContent="Muitas tentativas erradas. Este aparelho libera em "+falta+" min.";return;}
     try{
       var h=(typeof getAdminHash==="function")?await getAdminHash():null;
       if(!h){criando=true;s2.style.display="";s1.autocomplete="new-password";
+        var rb2=document.getElementById("mkGate49Rosto");if(rb2)rb2.style.display="none";
         txt.textContent="Primeira vez: crie sua senha de administrador. Ela fica guardada neste aparelho e sincroniza quando o servidor voltar.";
         btn.textContent="Criar senha e entrar";}
     }catch(e){/* sem hash acessivel: tenta entrar/criar pelo fluxo normal */}
@@ -4507,6 +4758,122 @@ img,video,canvas,svg{max-width:100%}
   };
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",preparar);
   else preparar();
+})();
+</script>
+
+<style id="v51-tela-cheia-css">
+/* Central v51 — barra limpa (pedido corrigido do dono 30/12 08:55):
+   fechar/minimizar/maximizar e o nome PODEM ficar. Tirar: os tres
+   pontinhos, o botao do navegador e o Desinstalar — isso e barra do
+   Edge/Chrome no aplicativo instalado, nenhum codigo apaga botao a
+   botao. O caminho real: window-controls-overlay no manifest funde a
+   barra com o sistema e some com Desinstalar/pontinhos (vale apos
+   desinstalar e instalar de novo uma vez); ficam so os controles da
+   janela do Windows. Botao Tela cheia continua como opcao de tela
+   inteira so o sistema (toque do usuario, Esc sai). */
+#mkTelaCheiaBtn{background:rgba(212,175,55,.18);border-color:#d4af37;color:#f5d67b}
+html:fullscreen,html:-webkit-full-screen{background:#050810}
+html:fullscreen body,html:-webkit-full-screen body{min-height:100%;overflow-y:auto}
+@media(display-mode:fullscreen){header{padding-top:14px}}
+
+</style>
+<script id="v51-tela-cheia-js">
+/* Botao Tela cheia: entra/sai da tela inteira so o sistema.
+   Navegador exige toque do usuario — nao entra sozinho ao abrir.
+   Esc tambem sai (regra do navegador/Windows, nao da pra desligar). */
+(function(){
+  var b=document.getElementById("mkTelaCheiaBtn");if(!b)return;
+  var el=document.documentElement;
+  var suporta=!!(el.requestFullscreen||el.webkitRequestFullscreen);
+  if(!suporta){b.style.display="none";return;}
+  function emCheia(){return !!(document.fullscreenElement||document.webkitFullscreenElement);}
+  function rotulo(){b.textContent=emCheia()?"⛶ Sair da tela cheia":"⛶ Tela cheia";
+    b.title=emCheia()?"Voltar pra janela normal":"Tela cheia: some a barra de cima, fica só o sistema";}
+  b.onclick=function(){
+    try{
+      if(emCheia()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}
+      else{var p=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);
+        if(p&&p.catch)p.catch(function(){alert("O navegador não liberou a tela cheia agora. Toque de novo no botão Tela cheia.");});}
+    }catch(e){alert("O navegador não liberou a tela cheia agora. Toque de novo no botão Tela cheia.");}
+  };
+  document.addEventListener("fullscreenchange",rotulo);
+  document.addEventListener("webkitfullscreenchange",rotulo);
+  rotulo();
+})();
+</script>
+
+<style id="v51-aviso-atualizacao-css">
+/* Aviso de atualizacao nova (dono 30/12 09:00): barra compacta embaixo,
+   nao tampa a tela. Botao nomeado grande, toque troca por cima. */
+#mkUpdateBar{position:fixed;left:12px;right:12px;bottom:12px;z-index:100002;max-width:560px;margin:0 auto;background:#0b1220;color:#fff;border:2px solid #d4af37;border-radius:16px;padding:12px;box-shadow:0 12px 40px rgba(0,0,0,.6);font-family:Inter,Arial,sans-serif;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#mkUpdateBar .mk-up-txt{flex:1 1 180px;font-size:15px;line-height:1.35}
+#mkUpdateBar .mk-up-btn{background:#d4af37;color:#14100a;border:0;border-radius:12px;padding:14px 18px;font-size:17px;font-weight:800;cursor:pointer;font-family:Inter,Arial,sans-serif}
+#mkUpdateBar .mk-up-btn:disabled{opacity:.6;cursor:wait}
+#mkUpdateBar .mk-up-depois{background:transparent;color:#d8c690;border:1px solid rgba(212,175,55,.5);border-radius:12px;padding:12px 14px;font-size:15px;cursor:pointer;font-family:Inter,Arial,sans-serif}
+</style>
+<script id="v51-aviso-atualizacao-js">
+/* ===== Aviso de atualizacao nova (dono 30/12 09:00) =====
+   Abriu e tem versao nova esperando: mostra o aviso nomeado.
+   Tocou em atualizar: a nova entra por cima, a velha desativa
+   (cache antigo apagado na ativacao do sw.js) e a tela recarrega
+   ja na nova — sem desinstalar, sem perder login/dados (sessao e
+   dados ficam no aparelho; recarregar nao apaga nada).
+   Primeira instalacao nao mostra aviso. "Depois" esconde sem
+   repetir nesta abertura; na proxima abertura avisa de novo. */
+(function(){
+  if(!("serviceWorker" in navigator))return;
+  var esperando=null, dispensado=null, atualizando=false, recarregou=false, ultimaConferencia=0;
+  function esconder(){var b=document.getElementById("mkUpdateBar");if(b)b.remove();}
+  function mostrar(worker){
+    if(!worker||!navigator.serviceWorker.controller)return; /* 1a instalacao: sem aviso */
+    if(worker===dispensado)return; /* sem aviso repetido nesta abertura */
+    esperando=worker;
+    if(document.getElementById("mkUpdateBar"))return;
+    var bar=document.createElement("div");bar.id="mkUpdateBar";bar.setAttribute("role","alert");
+    var txt=document.createElement("div");txt.className="mk-up-txt";
+    txt.textContent="Tem uma versão nova da Central pronta. Atualiza por cima, sem desinstalar e sem perder seu login.";
+    var btn=document.createElement("button");btn.type="button";btn.className="mk-up-btn";
+    btn.textContent="🔄 Atualização nova — Atualizar agora";
+    btn.onclick=function(){
+      if(atualizando)return;atualizando=true;
+      btn.disabled=true;btn.textContent="Atualizando…";
+      try{esperando.postMessage({type:"SKIP_WAITING"});}catch(e){}
+      /* Rede de seguranca: se a troca nao avisar em 4s, recarrega
+         mesmo assim (a navegacao busca a versao nova da rede). */
+      setTimeout(function(){if(!recarregou){recarregou=true;location.reload();}},4000);
+    };
+    var depois=document.createElement("button");depois.type="button";depois.className="mk-up-depois";
+    depois.textContent="Depois";
+    depois.onclick=function(){dispensado=esperando;esconder();};
+    bar.appendChild(txt);bar.appendChild(btn);bar.appendChild(depois);
+    (document.body||document.documentElement).appendChild(bar);
+  }
+  navigator.serviceWorker.addEventListener("controllerchange",function(){
+    if(atualizando){if(!recarregou){recarregou=true;location.reload();}}
+    else esconder(); /* outra aba atualizou: aviso desta aba sai */
+  });
+  function vigiar(reg){
+    if(!reg)return;
+    if(reg.waiting)mostrar(reg.waiting);
+    reg.addEventListener("updatefound",function(){
+      var novo=reg.installing;if(!novo)return;
+      novo.addEventListener("statechange",function(){
+        if(novo.state==="installed")mostrar(novo);
+      });
+    });
+    function conferir(){
+      var agora=Date.now();
+      if(agora-ultimaConferencia<60000)return;
+      ultimaConferencia=agora;
+      if(reg.update)reg.update().catch(function(){});
+    }
+    ultimaConferencia=Date.now();
+    if(reg.update)reg.update().catch(function(){});
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)conferir();});
+    addEventListener("online",conferir);
+    setInterval(conferir,15*60*1000); /* Central aberta o dia todo no LG */
+  }
+  navigator.serviceWorker.register("/sw.js",{scope:"/",updateViaCache:"none"}).then(vigiar).catch(function(){});
 })();
 </script>
 </body>
