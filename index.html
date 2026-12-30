@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v36 — Painel Corporativo</title>
+<title>Central MK v42 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -215,7 +215,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <h1>CENTRAL MK</h1>
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
   </div>
-  <div class="header-actions"><span class="selo-v">v41</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v42</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -3473,6 +3473,135 @@ async function smkTrocarChave(){var n=document.getElementById("smkNova").value,n
     document.getElementById("smkNova").value="";document.getElementById("smkNova2").value="";
     st.innerHTML="✅ Chave trocada e já valendo neste aparelho. Imprima/mostre o QR novo e atualize os outros aparelhos.";
   }catch(e){st.textContent="Não trocou: "+e.message;}}
+</script>
+<style id="v42-menu-css">
+/* Central v42 — menu organizado (pedido do dono 30/12, foto do celular).
+   Só apresentação: login, trava, dados e aba Servidor MK intactos.
+   Celular: botão quadradinho "☰ Menu" no topo abre TODAS as abas em
+   grade tocável, sem rolagem de lado e sem corte.
+   Computador: abas espaçadas em linhas, grupos como título de seção. */
+.v42-bar{display:none}
+@media(min-width:861px){
+  .tabs{position:static;flex-wrap:wrap;overflow:visible;gap:10px;margin:16px 0 20px;padding:16px;border:1px solid rgba(212,175,55,.28);border-radius:20px;background:linear-gradient(160deg,rgba(30,41,59,.85),rgba(10,15,28,.9));backdrop-filter:none}
+  .tabs .tab{flex:1 1 150px;min-height:52px;padding:13px 16px;font-size:14.5px;border-radius:15px;text-align:center}
+  .tabs .v42-group{flex:1 1 100%;display:flex;align-items:center;gap:10px;margin:6px 2px 0;padding:0;background:none;border:none;cursor:pointer;text-align:left;font-size:12px;font-weight:900;letter-spacing:2px;color:#f5d67b;text-transform:uppercase;font-family:Inter,Arial,sans-serif}
+  .tabs .v42-group:first-child{margin-top:0}
+  .tabs .v42-group::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(212,175,55,.55),transparent)}
+}
+@media(max-width:860px){
+  .v42-bar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;margin:10px 0 14px;padding:10px;border:1px solid rgba(212,175,55,.35);border-radius:18px;background:rgba(5,7,13,.96);backdrop-filter:blur(14px)}
+  .v42-btn{flex:0 0 auto;width:58px;height:58px;border-radius:16px;border:1px solid #f5d67b;background:linear-gradient(135deg,#d4af37,#f5d67b);color:#171106;font-size:26px;font-weight:900;cursor:pointer;line-height:1}
+  .v42-btn small{display:block;font-size:10px;font-weight:900;letter-spacing:1px;margin-top:2px}
+  .v42-atual{flex:1;min-width:0}
+  .v42-atual small{display:block;font-size:11px;font-weight:800;letter-spacing:1.4px;color:#94a3b8;text-transform:uppercase}
+  .v42-atual b{display:block;font-size:19px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .v42-seta{flex:0 0 auto;font-size:20px;color:#f5d67b;font-weight:900;padding-right:4px}
+  body.v42-on .tabs{position:static;display:none;flex-wrap:wrap;overflow:visible;gap:9px;margin:0 0 16px;padding:14px;border:1px solid rgba(212,175,55,.35);border-radius:20px;background:linear-gradient(160deg,rgba(30,41,59,.95),rgba(10,15,28,.97));backdrop-filter:none}
+  body.v42-on .tabs.v42-aberto{display:flex}
+  .tabs .tab{flex:1 1 calc(50% - 9px);min-height:56px;padding:13px 10px;font-size:15px;border-radius:15px;text-align:center;white-space:normal;line-height:1.25}
+  .tabs .v42-group{flex:1 1 100%;display:flex;align-items:center;gap:10px;margin:8px 2px 0;padding:0;background:none;border:none;cursor:pointer;text-align:left;font-size:12px;font-weight:900;letter-spacing:2px;color:#f5d67b;text-transform:uppercase;font-family:Inter,Arial,sans-serif;min-height:30px}
+  .tabs .v42-group:first-child{margin-top:0}
+  .tabs .v42-group::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(212,175,55,.55),transparent)}
+  header{padding:18px 14px 4px}
+  .header-actions{justify-content:flex-start}
+}
+</style>
+<script id="v42-menu-js">
+/* Central v42 — reorganiza só a apresentação das abas.
+   Reordena os MESMOS botões (onclick intacto), inclui o Servidor MK na
+   ordem, troca os rótulos de grupo apertados por títulos de seção
+   clicáveis (Principal/Gestão abrem a primeira aba do grupo) e, no
+   celular, o botão quadradinho abre/fecha a grade com todas as abas. */
+(function(){
+  var ORDEM=[
+    ["Principal","uso"],["Principal","sistemas"],["Principal","linksnovos"],
+    ["Principal","logins"],["Principal","acessos"],["Principal","documentos"],
+    ["Principal","servidormk"],
+    ["Gestão","alugueis"],["Gestão","backup"],["Gestão","exclusoes"],
+    ["Gestão","erros"],["Gestão","dispositivos"]
+  ];
+  var ROTULO={servidormk:"🖥 Servidor MK"};
+  function chave(btn){
+    var m=(btn.getAttribute("onclick")||"").match(/showTab\('([^']+)'/);
+    return m?m[1]:"";
+  }
+  function nomeLimpo(btn){
+    return (btn.textContent||"").replace(/\s+/g," ").trim();
+  }
+  function organizar(){
+    var tabs=document.querySelector(".tabs");
+    if(!tabs||tabs.getAttribute("data-v42"))return;
+    var botoes={};
+    Array.prototype.forEach.call(tabs.querySelectorAll(".tab"),function(b){botoes[chave(b)]=b;});
+    /* Remove os rótulos de grupo antigos (apertados, não clicáveis). */
+    Array.prototype.forEach.call(tabs.querySelectorAll(".v30-nav-group"),function(r){r.remove();});
+    var grupoAtual="";
+    ORDEM.forEach(function(item){
+      var grupo=item[0],k=item[1],btn=botoes[k];
+      if(!btn)return;
+      if(grupo!==grupoAtual){
+        grupoAtual=grupo;
+        var titulo=document.createElement("button");
+        titulo.type="button";titulo.className="v42-group";titulo.textContent=grupo;
+        titulo.title="Abrir "+grupo;
+        (function(primeiro){titulo.onclick=function(){if(primeiro)primeiro.click();};})(btn);
+        tabs.appendChild(titulo);
+      }
+      if(ROTULO[k]){
+        var selos=Array.prototype.slice.call(btn.querySelectorAll("span"));
+        btn.textContent=ROTULO[k];
+        selos.forEach(function(s){btn.appendChild(s);});
+      }
+      tabs.appendChild(btn);
+    });
+    /* Qualquer aba fora da lista continua visível no fim, nunca some. */
+    Array.prototype.forEach.call(tabs.querySelectorAll(".tab"),function(b){
+      if(ORDEM.every(function(i){return i[1]!==chave(b);}))tabs.appendChild(b);
+    });
+    tabs.setAttribute("data-v42","1");
+    if(document.body)document.body.classList.add("v42-on");
+
+    /* Barra do celular: botão quadradinho + aba atual. */
+    if(!document.getElementById("v42Bar")){
+      var bar=document.createElement("div");
+      bar.className="v42-bar";bar.id="v42Bar";
+      bar.innerHTML='<button type="button" class="v42-btn" id="v42Btn" aria-expanded="false" aria-label="Abrir menu de abas">☰<small>MENU</small></button>'+
+        '<div class="v42-atual"><small>Você está em</small><b id="v42Atual">Uso</b></div>'+
+        '<div class="v42-seta" id="v42Seta">▾</div>';
+      tabs.parentNode.insertBefore(bar,tabs);
+      var btnMenu=bar.querySelector("#v42Btn"),seta=bar.querySelector("#v42Seta");
+      function alternar(abrir){
+        var aberto=typeof abrir==="boolean"?abrir:!tabs.classList.contains("v42-aberto");
+        tabs.classList.toggle("v42-aberto",aberto);
+        btnMenu.setAttribute("aria-expanded",aberto?"true":"false");
+        btnMenu.setAttribute("aria-label",aberto?"Fechar menu de abas":"Abrir menu de abas");
+        seta.textContent=aberto?"▴":"▾";
+      }
+      btnMenu.onclick=function(){alternar();};
+      bar.querySelector(".v42-atual").onclick=function(){alternar();};
+      seta.onclick=function(){alternar();};
+      window.__v42AlternarMenu=alternar;
+    }
+    function sincronizarAtual(){
+      var ativa=tabs.querySelector(".tab.active");
+      var el=document.getElementById("v42Atual");
+      if(ativa&&el)el.textContent=nomeLimpo(ativa);
+    }
+    Array.prototype.forEach.call(tabs.querySelectorAll(".tab"),function(b){
+      b.addEventListener("click",function(){
+        setTimeout(sincronizarAtual,0);
+        if(window.innerWidth<=860&&window.__v42AlternarMenu)window.__v42AlternarMenu(false);
+      });
+    });
+    sincronizarAtual();
+    setTimeout(sincronizarAtual,600);
+  }
+  /* Roda depois da camada v30 (registrada antes) e de novo por segurança. */
+  function tentar(){try{organizar();}catch(e){}}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(tentar,0);});
+  else setTimeout(tentar,0);
+  window.addEventListener("load",function(){setTimeout(tentar,50);});
+})();
 </script>
 </body>
 </html>
