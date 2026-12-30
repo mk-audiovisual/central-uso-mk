@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v45 — Painel Corporativo</title>
+<title>Central MK v46 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -227,7 +227,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v45</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v46</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -670,12 +670,14 @@ try{obs=new MutationObserver(function(){tentar()});
       <button onclick="g45SalvarTestar()">Salvar e conferir agora</button>
       <button onclick="g45AbrirScan()" style="background:#f5c542;color:#111;font-weight:800">📷 Escanear QR de acesso</button>
       <div id="smkStatus" style="margin:12px 0;line-height:1.6"></div>
+      <div id="g46Servidores"></div><div id="g46DetalheServidor"></div>
       <div class="g45-nav" id="g45Nav">
         <button data-tela="dados" onclick="g45IrTela('dados')">🗄️ Dados</button>
         <button data-tela="midias" onclick="g45IrTela('midias')">📷 Mídias, fotos e vídeos</button>
         <button data-tela="backups" onclick="g45IrTela('backups')">💾 Backups e espaço do HD</button>
         <button data-tela="saude" onclick="g45IrTela('saude')">📋 Saúde do servidor</button>
         <button data-tela="endereco" onclick="g45IrTela('endereco')">🌐 Endereço e QR da chave</button>
+        <button data-tela="energia" onclick="g45IrTela('energia')">⚡ Energia e tela do computador</button>
         <button data-tela="ajuda" onclick="g45IrTela('ajuda')">❓ Como usar</button>
       </div>
       <div class="g45-caminho" id="g45Caminho"></div>
@@ -3756,6 +3758,7 @@ var _smkAbrirV41=smkAbrir;
 smkAbrir=function(){var c=smkCfg();
   g45El('smkUrl').value=c.url||'https://casa.mkaudiovisualoficial.com.br';
   g45El('smkChave').value=c.chave||'';
+  g46Servidores();
   if(c.url&&c.chave)g45Carregar();
   else g45Msg('Preencha endereço e chave (ou escaneie o QR de acesso) e toque em Salvar e conferir agora.',1);};
 function g45SalvarTestar(){var c=smkCfg();
@@ -3771,18 +3774,19 @@ async function g45Carregar(){
       ' · vídeos: '+g45Esc(s.videos)+' ('+g45Esc(s.videos_mb)+' MB)'+
       '<br>Último backup: '+g45Esc(s.ultimo_backup||'nenhum ainda')+
       ' · Alertas no celular: '+(s.alertas?'ligados':'<b>desligados</b>');
-    G45.resumo=await g45ApiJson('/api/gerenciador/resumo');
+    G45.resumo=await g45ApiJson('/api/gerenciador/resumo');g46Servidores();
     G45.app=null;G45.proj=null;g45MostrarTela(G45.tela);
   }catch(e){g45Msg('❌ Não respondeu. O computador pode estar desligado, sem internet ou o endereço mudou (túnel temporário muda ao reiniciar). '+e.message,1);}
 }
 function g45MarcarNav(){var nav=g45El('g45Nav');if(!nav)return;
   Array.prototype.forEach.call(nav.querySelectorAll('button'),function(b){b.classList.toggle('g45-ativa',b.getAttribute('data-tela')===G45.tela);});}
 function g45IrTela(t){G45.tela=t;if(!G45.resumo){g45Carregar();return;}g45MostrarTela(t);}
-function g45MostrarTela(t){G45.tela=t;G45.app=null;G45.proj=null;g45MarcarNav();
+function g45MostrarTela(t){if(t!=='energia')g46PararTelaAuto();G45.tela=t;G45.app=null;G45.proj=null;g45MarcarNav();
   if(t==='midias')return g45TelaMidias();
   if(t==='backups'){g45El('g45Caminho').innerHTML='<b>Backups e espaço do HD</b>';return g45TelaExtra('backups');}
   if(t==='endereco'){g45El('g45Caminho').innerHTML='<b>Endereço de fora e QR da chave</b>';return g45TelaExtra('endereco');}
   if(t==='ajuda')return g45TelaAjuda();
+  if(t==='energia')return g46TelaEnergia();
   if(t==='saude')return g45TelaSaude();
   return g45TelaApps();}
 
@@ -3988,6 +3992,146 @@ function g45TelaAjuda(){g45El('g45Extra').innerHTML='';
     '5) <b>Endereço e QR da chave</b>: QR pra escanear nos aplicativos, folha pra imprimir e trocar a chave.<br>'+
     '6) No computador, a pasta <b>Servidor</b> na área de trabalho continua com os atalhos de ligar/backup/túnel. Não feche as janelas pretas; minimizar pode.<br>'+
     '7) Vídeos e fotos de evento apagam sozinhos depois de 5 dias.</div></div>';}
+
+/* Central v46 — energia + tela do computador (pedido do dono 30/12 08:31-08:32).
+   Fala com /api/energia da ponte v16, so com a chave principal deste aparelho.
+   A foto da tela vem com a chave no cabecalho, nunca por link publico. */
+var G46={telaTimer:null,telaUrl:''};
+function g46PararTelaAuto(){if(G46.telaTimer)clearInterval(G46.telaTimer);G46.telaTimer=null;
+  var b=g45El('g46BtnAuto');if(b)b.textContent='▶ Atualizar tela sozinho (3s)';}
+async function g46TelaEnergia(){g45El('g45Extra').innerHTML='';
+  g45El('g45Caminho').innerHTML='<b>Energia e tela do computador</b>';
+  g45El('g45Tela').innerHTML='<div class="g45-vazio">Conferindo o computador…</div>';
+  var st=null,erro='';
+  try{st=await g45ApiJson('/api/energia/status');}catch(e){erro=e.message;}
+  var ads=(st&&st.adaptadores)||[];
+  var linhasAds=ads.length?ads.map(function(a){
+    return '• <b>'+g45Esc(a.nome)+'</b> ('+g45Esc(a.descricao)+') — '+g45Esc(a.estado)+
+      ' · Wake-on-LAN (pacote mágico): <b>'+g45Esc(a.wake_magic)+'</b>';}).join('<br>')
+    :'Não consegui ler os adaptadores agora.';
+  function btn(acao,rotulo,perigo){return '<button '+(perigo?'class="perigo" ':'')+
+    'style="font-size:18px;padding:16px 20px" onclick="g46Energia(\''+acao+'\')">'+rotulo+'</button>';}
+  g45El('g45Tela').innerHTML=
+    '<div class="g45-card" style="cursor:default"><div class="n">⚡ Ligar, desligar e reiniciar</div>'+
+    '<div class="d" style="font-size:17px;line-height:1.7">'+
+    (st?('Computador <b>'+g45Esc(st.computador)+'</b> · ponte versão '+g45Esc(st.versao)+
+      ' · túnel de fora: <b>'+(st.tunel_rodando?'rodando':'parado')+'</b><br>'+linhasAds)
+      :('⚠️ '+g45Esc(erro)+'<br>Se a ponte ainda é a versão 15, atualize para a 16 para os botões funcionarem.'))+
+    '<br><br><b>Limite sincero:</b> computador totalmente desligado ou sem energia <b>não acorda pela Central</b>. '+
+    'Para acordar de longe precisa Wake-on-LAN funcionando na rede de casa (melhor com cabo) ou tomada inteligente — '+
+    'alguém/algo acordado em casa tem que mandar o sinal. Com o computador ligado e internet, tudo abaixo funciona daqui.</div>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">'+
+    btn('reiniciar-ponte','🔄 Reiniciar servidor (ponte)')+
+    btn('reiniciar-tunel','🌐 Reiniciar túnel de fora')+
+    btn('desligar-servidor','⏻ Desligar servidor (só ponte+túnel)',1)+
+    btn('reiniciar-computador','🔁 Reiniciar computador',1)+
+    btn('desligar-computador','⏻ Desligar computador',1)+
+    '<button style="font-size:18px;padding:16px 20px" onclick="g46Energia(\'cancelar\')">↩ Cancelar desligamento</button>'+
+    '</div><div id="g46Msg" style="margin-top:12px;font-size:17px;line-height:1.6"></div></div>'+
+    '<div class="g45-card" style="cursor:default;margin-top:14px"><div class="n">🖥 Tela do computador agora</div>'+
+    '<div class="d" style="font-size:17px;line-height:1.6">Foto da tela do LG, só para você logado aqui. Não é link público.</div>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0">'+
+    '<button style="font-size:18px;padding:14px 20px" onclick="g46VerTela()">📸 Ver tela agora</button>'+
+    '<button id="g46BtnAuto" style="font-size:18px;padding:14px 20px" onclick="g46TelaAuto()">▶ Atualizar tela sozinho (3s)</button></div>'+
+    '<div id="g46TelaHora" style="margin-bottom:8px"></div>'+
+    '<img id="g46TelaImg" alt="Tela do computador" style="width:100%;border-radius:12px;border:2px solid #6b5518;display:none"></div>';
+}
+async function g46Energia(acao){
+  var textos={'reiniciar-ponte':'Reiniciar o servidor (ponte)? Volta em alguns segundos no mesmo endereço.',
+    'reiniciar-tunel':'Reiniciar o túnel? O endereço de fora MUDA e precisa escanear o QR de novo.',
+    'desligar-servidor':'Desligar o servidor (ponte+túnel)? O computador continua ligado, mas a Central não religa sozinha depois.',
+    'reiniciar-computador':'Reiniciar o COMPUTADOR inteiro em 60 segundos? Dá para cancelar nesse tempo.',
+    'desligar-computador':'Desligar o COMPUTADOR inteiro em 60 segundos? Depois só liga no botão, Wake-on-LAN ou tomada inteligente. Dá para cancelar em 60s.'};
+  if(acao!=='cancelar'&&!confirm(textos[acao]||acao))return;
+  var m=g45El('g46Msg');if(m)m.textContent='Mandando…';
+  try{var j=await g45ApiJson('/api/energia',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({acao:acao,confirmar:'SIM'})});
+    if(m)m.innerHTML='✅ '+g45Esc(j.aviso||'Feito.');
+    g45Msg(j.aviso||'Feito.');
+  }catch(e){if(m)m.innerHTML='❌ '+g45Esc(e.message);g45Msg(e.message,1);}
+}
+async function g46VerTela(){
+  try{var r=await g45ApiRaw('/api/energia/tela');
+    var blob=await r.blob();
+    if(G46.telaUrl)URL.revokeObjectURL(G46.telaUrl);
+    G46.telaUrl=URL.createObjectURL(blob);
+    var img=g45El('g46TelaImg');if(!img)return;
+    img.src=G46.telaUrl;img.style.display='block';
+    var h=g45El('g46TelaHora');if(h)h.textContent='Tela de '+new Date().toLocaleTimeString('pt-BR');
+  }catch(e){var h2=g45El('g46TelaHora');if(h2)h2.textContent='❌ '+e.message;g46PararTelaAuto();}
+}
+function g46TelaAuto(){
+  if(G46.telaTimer){g46PararTelaAuto();return;}
+  g46VerTela();
+  G46.telaTimer=setInterval(g46VerTela,3000);
+  var b=g45El('g46BtnAuto');if(b)b.textContent='⏸ Parar atualização da tela';
+}
+
+/* Central v46 — os 3 servidores na aba Servidor (desenho final do dono
+   30/12 08:34): clicar num servidor abre informacoes + botoes dele.
+   A Muse cuida dos servidores; os botoes sao o manual dele, se precisar. */
+function g46Card(id,icone,nome,papel){
+  return '<div class="g45-card" style="cursor:pointer" onclick="g46AbrirServidor(\''+id+'\')">'+
+    '<div class="n">'+icone+' '+nome+'</div><div class="d" style="font-size:17px;line-height:1.6">'+papel+
+    '<br><span id="g46St-'+id+'">Conferindo…</span><br><b>Toque para abrir informações e botões ›</b></div></div>';
+}
+async function g46Servidores(){
+  var el=g45El('g46Servidores');if(!el)return;
+  el.innerHTML='<h3 style="margin:16px 0 8px">Meus servidores — toque num deles</h3>'+
+    '<div class="g45-cards">'+
+    g46Card('mk','🖥','Servidor MK (computador)','<b>1º PRINCIPAL</b> — recebe tudo: projetos, fotos e vídeos.')+
+    g46Card('csmm','☁️','Servidor CSMM (online)','<b>2º BASE DE APOIO</b> — guarda o estado atual e segura o QR se o MK parar.')+
+    g46Card('supabase','☁️','Servidor MK online (Supabase)','<b>3º BASE DE APOIO</b> — segunda base; quando voltar, volta secundário.')+
+    '</div><div class="d" style="font-size:16px;line-height:1.6;color:#d8c690">Você não precisa cuidar deles: a Muse vigia, religa o que der sozinha e avisa. Os botões aqui são o seu manual, só se um dia precisar. Google Drive está fora do sistema.</div>';
+  function poe(id,txt){var e=g45El('g46St-'+id);if(e)e.innerHTML=txt;}
+  try{var s=await g45ApiJson('/api/saude');
+    poe('mk','✅ <b>Funcionando</b> · versão '+g45Esc(s.versao)+' · HD livre '+g45Esc(s.disco_livre_gb)+' GB · ligado há '+g45Esc(s.ligado_ha));
+  }catch(e){poe('mk','❌ <b>Não respondeu</b> — pode estar desligado ou o endereço mudou. A base de apoio segura.');}
+  try{var r1=await fetch('https://nghaaqjnaqtnullqrcxl.supabase.co/auth/v1/health');
+    poe('csmm',r1.ok?'✅ <b>Funcionando</b> — pronto para segurar o QR.':'⚠️ Respondeu '+r1.status+'.');
+  }catch(e){poe('csmm','❌ <b>Sem resposta</b> agora.');}
+  try{var r2=await fetch(SUPABASE_URL+'/rest/v1/uso_mk?select=app&limit=1',
+      {headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY}});
+    poe('supabase',r2.ok?'✅ <b>Funcionando</b>.':'⚠️ <b>Restrito no momento</b> — volta como apoio quando liberar.');
+  }catch(e){poe('supabase','❌ <b>Sem resposta</b> agora.');}
+}
+function g46Botao(rotulo,onclick,perigo){
+  return '<button '+(perigo?'class="perigo" ':'')+'style="font-size:18px;padding:16px 20px" onclick="'+onclick+'">'+rotulo+'</button>';
+}
+function g46AbrirServidor(id){
+  var d=g45El('g46DetalheServidor');if(!d)return;
+  var h='';
+  if(id==='mk'){
+    h='<div class="n">🖥 Servidor MK (computador) — PRINCIPAL</div>'+
+    '<div class="d" style="font-size:17px;line-height:1.7">Recebe tudo e guarda em casa, sem encher os online. '+
+    'Aqui você vê dados, mídias, backups, saúde, QR da chave, energia e a tela do computador.</div>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">'+
+    g46Botao('🗄️ Dados e projetos',"g45IrTela('dados')")+
+    g46Botao('📷 Mídias, fotos e vídeos',"g45IrTela('midias')")+
+    g46Botao('💾 Backups e espaço do HD',"g45IrTela('backups')")+
+    g46Botao('📋 Saúde do servidor',"g45IrTela('saude')")+
+    g46Botao('🌐 Endereço e QR da chave',"g45IrTela('endereco')")+
+    g46Botao('⚡ Energia: ligar, desligar, reiniciar e ver a tela',"g45IrTela('energia')")+
+    g46Botao('🔄 Conferir de novo','g46Servidores()')+'</div>';
+  }else if(id==='csmm'){
+    h='<div class="n">☁️ Servidor CSMM (online) — BASE DE APOIO</div>'+
+    '<div class="d" style="font-size:17px;line-height:1.7">Serviço online, ligado 24 horas — não tem botão de desligar, e nem precisa: '+
+    'ele só guarda o estado atual para dar partida se o Servidor MK parar, sem encher. A Muse cuida do uso dele.</div>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">'+
+    g46Botao('🔄 Conferir de novo','g46Servidores()')+
+    g46Botao('🌐 Abrir painel do CSMM',"window.open('https://supabase.com/dashboard/project/nghaaqjnaqtnullqrcxl','_blank')")+'</div>';
+  }else{
+    h='<div class="n">☁️ Servidor MK online (Supabase) — BASE DE APOIO</div>'+
+    '<div class="d" style="font-size:17px;line-height:1.7">Segunda base de apoio do híbrido e banco dos sistemas. '+
+    'Está <b>restrito no momento</b> (cota do ciclo); quando liberar, volta como secundário — o principal continua sendo o computador. '+
+    'Serviço online 24 horas, sem botão de desligar. A Muse cuida.</div>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">'+
+    g46Botao('🔄 Conferir de novo','g46Servidores()')+
+    g46Botao('🌐 Abrir painel do Supabase MK',"window.open('https://supabase.com/dashboard/project/pxgseazqbdsiqinrosio','_blank')")+'</div>';
+  }
+  d.innerHTML='<div class="g45-card" style="cursor:default;margin:6px 0 14px">'+h+'</div>';
+  d.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
 
 /* Escanear QR de acesso (câmera ou colar texto) */
 function g45AplicarQr(texto){var j=null;try{j=JSON.parse(String(texto||'').trim());}catch(e){}
