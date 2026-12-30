@@ -1,5 +1,5 @@
-/* Central MK — Service Worker v69 */
-var CACHE = "central-uso-v69-tela-remota";
+/* Central MK — Service Worker v70 */
+var CACHE = "central-uso-v70-tela-tv-ao-vivo";
 var FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-180.png", "tutorial-central.mp4", "mk-push.js"];
 self.addEventListener("install", function (e) {
   e.waitUntil(
