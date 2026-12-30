@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v65 — Painel Corporativo</title>
+<title>Central MK v66 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -534,7 +534,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v65</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v66</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -4812,7 +4812,7 @@ async function g45Carregar(){
 function g45MarcarNav(){var nav=g45El('g45Nav');if(!nav)return;
   Array.prototype.forEach.call(nav.querySelectorAll('button'),function(b){b.classList.toggle('g45-ativa',b.getAttribute('data-tela')===G45.tela);});}
 function g45IrTela(t){G45.tela=t;if(t==='endereco'||t==='ajuda'){g45MostrarTela(t);return;}if(!G45.resumo){g45Carregar();return;}g45MostrarTela(t);}
-function g45MostrarTela(t){if(t!=='energia')g46PararTelaAuto();G45.tela=t;G45.app=null;G45.proj=null;g45MarcarNav();
+function g45MostrarTela(t){if(t!=='energia'){g46PararTelaAuto();if(window.G66)G66.ligado=false;}G45.tela=t;G45.app=null;G45.proj=null;g45MarcarNav();
   if(t==='midias')return g45TelaMidias();
   if(t==='backups'){g45El('g45Caminho').innerHTML='<b>Backups e espaço do HD</b>';return g45TelaExtra('backups');}
   if(t==='endereco'){g45El('g45Caminho').innerHTML='<b>Endereço de fora e QR da chave</b>';return g45TelaExtra('endereco');}
@@ -5230,14 +5230,87 @@ async function g46TelaEnergia(){g45El('g45Extra').innerHTML='';
     btn('desligar-computador','⏻ Desligar computador',1)+
     '<button style="font-size:18px;padding:16px 20px" onclick="g46Energia(\'cancelar\')">↩ Cancelar desligamento</button>'+
     '</div><div id="g46Msg" style="margin-top:12px;font-size:17px;line-height:1.6"></div></div>'+
-    '<div class="g45-card" style="cursor:default;margin-top:14px"><div class="n">🖥 Tela do computador agora</div>'+
-    '<div class="d" style="font-size:17px;line-height:1.6">Foto da tela do LG, só para você logado aqui. Não é link público.</div>'+
+    '<div class="g45-card" style="cursor:default;margin-top:14px"><div class="n">🖥️ Tela remota do Servidor MK</div>'+
+    '<div class="d" style="font-size:17px;line-height:1.6">Veja a tela do computador e mexa nela daqui: <b>toque na tela pra clicar</b> onde você quer. '+
+    'O computador pode ficar na sala, no cabo de rede, sem monitor — você entra por aqui. Só para você logado; não é link público.</div>'+
     '<div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0">'+
-    '<button style="font-size:18px;padding:14px 20px" onclick="g46VerTela()">📸 Ver tela agora</button>'+
-    '<button id="g46BtnAuto" style="font-size:18px;padding:14px 20px" onclick="g46TelaAuto()">▶ Atualizar tela sozinho (3s)</button></div>'+
+    '<button id="g66BtnRemoto" style="font-size:20px;font-weight:800;padding:16px 22px" onclick="g66RemotoLigar()">🖥️ Abrir tela remota</button>'+
+    '<button style="font-size:18px;padding:14px 20px" onclick="g46VerTela()">📸 Só ver a tela</button></div>'+
+    '<div id="g66Remoto" style="display:none">'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0" id="g66Modos">'+
+    '<button data-modo="clique" onclick="g66Modo(\'clique\')" style="font-size:17px;padding:12px 16px">👆 Clicar</button>'+
+    '<button data-modo="duplo" onclick="g66Modo(\'duplo\')" style="font-size:17px;padding:12px 16px">👆👆 Clique duplo</button>'+
+    '<button data-modo="direito" onclick="g66Modo(\'direito\')" style="font-size:17px;padding:12px 16px">🖱️ Botão direito</button>'+
+    '<button data-modo="arrastar" onclick="g66Modo(\'arrastar\')" style="font-size:17px;padding:12px 16px">✋ Arrastar</button>'+
+    '<button onclick="g66Rolar(3)" style="font-size:17px;padding:12px 16px">⬆️ Rolar pra cima</button>'+
+    '<button onclick="g66Rolar(-3)" style="font-size:17px;padding:12px 16px">⬇️ Rolar pra baixo</button>'+
+    '<button onclick="g66TelaCheia()" style="font-size:17px;padding:12px 16px">⛶ Tela cheia</button></div>'+
     '<div id="g46TelaHora" style="margin-bottom:8px"></div>'+
-    '<img id="g46TelaImg" alt="Tela do computador" style="width:100%;border-radius:12px;border:2px solid #6b5518;display:none"></div>';
+    '<img id="g46TelaImg" alt="Tela do computador — toque para clicar" '+
+    'style="width:100%;border-radius:12px;border:2px solid #d4af37;display:none;touch-action:none;cursor:pointer">'+
+    '<div style="margin-top:14px"><label style="font-size:17px">⌨️ Digitar no computador<br>'+
+    '<input id="g66Texto" type="text" autocomplete="off" placeholder="Escreva aqui e toque em Digitar" '+
+    'style="width:100%;max-width:560px;font-size:18px;padding:13px;margin-top:6px"></label>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+
+    '<button onclick="g66Digitar()" style="font-size:18px;font-weight:800;padding:14px 20px">⌨️ Digitar</button>'+
+    '<button onclick="g66Tecla(\'enter\')" style="font-size:17px;padding:12px 16px">⏎ Enter</button>'+
+    '<button onclick="g66Tecla(\'backspace\')" style="font-size:17px;padding:12px 16px">⌫ Apagar</button>'+
+    '<button onclick="g66Tecla(\'esc\')" style="font-size:17px;padding:12px 16px">Esc</button>'+
+    '<button onclick="g66Tecla(\'tab\')" style="font-size:17px;padding:12px 16px">Tab</button>'+
+    '<button onclick="g66Tecla(\'windows\')" style="font-size:17px;padding:12px 16px">🪟 Windows</button>'+
+    '<button onclick="g66Atalho(\'alt+tab\')" style="font-size:17px;padding:12px 16px">Trocar janela</button>'+
+    '<button onclick="g66Atalho(\'ctrl+c\')" style="font-size:17px;padding:12px 16px">Copiar</button>'+
+    '<button onclick="g66Atalho(\'ctrl+v\')" style="font-size:17px;padding:12px 16px">Colar</button>'+
+    '<button onclick="g66Tecla(\'esquerda\')" style="font-size:17px;padding:12px 16px">⬅️</button>'+
+    '<button onclick="g66Tecla(\'cima\')" style="font-size:17px;padding:12px 16px">⬆️</button>'+
+    '<button onclick="g66Tecla(\'baixo\')" style="font-size:17px;padding:12px 16px">⬇️</button>'+
+    '<button onclick="g66Tecla(\'direita\')" style="font-size:17px;padding:12px 16px">➡️</button>'+
+    '</div><div id="g66Msg" style="margin-top:10px;font-size:17px"></div></div></div></div>';
 }
+
+/* Central v66 — tela remota (dono 30/12 19:34): ver, clicar, arrastar,
+   rolar e teclado no Servidor MK, pela ponte v29. Toque vira clique. */
+var G66={ligado:false,modo:'clique',buscando:false,inicio:null};
+function g66Modo(m){G66.modo=m;
+  document.querySelectorAll('#g66Modos [data-modo]').forEach(function(b){
+    b.style.outline=(b.dataset.modo===m)?'3px solid #d4af37':'none';});}
+async function g66RemotoLigar(){
+  var painel=g45El('g66Remoto'),btn=g45El('g66BtnRemoto');
+  if(G66.ligado){G66.ligado=false;painel.style.display='none';
+    btn.textContent='🖥️ Abrir tela remota';return;}
+  G66.ligado=true;painel.style.display='block';
+  btn.textContent='⏸ Fechar tela remota';g66Modo('clique');g66LigarToque();
+  while(G66.ligado){await g46VerTela();
+    await new Promise(function(r){setTimeout(r,1200)});}}
+function g66Ponto(ev){var img=g45El('g46TelaImg'),r=img.getBoundingClientRect();
+  return {x:Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width)),
+          y:Math.min(1,Math.max(0,(ev.clientY-r.top)/r.height))};}
+function g66LigarToque(){var img=g45El('g46TelaImg');
+  if(!img||img.dataset.g66)return;img.dataset.g66='1';
+  img.addEventListener('pointerdown',function(ev){ev.preventDefault();
+    G66.inicio=g66Ponto(ev);});
+  img.addEventListener('pointerup',async function(ev){ev.preventDefault();
+    var fim=g66Ponto(ev),ini=G66.inicio||fim;G66.inicio=null;
+    if(G66.modo==='arrastar')
+      await g66Comando({acao:'arrastar',x:ini.x,y:ini.y,x2:fim.x,y2:fim.y});
+    else await g66Comando({acao:G66.modo,x:fim.x,y:fim.y});
+    if(G66.modo!=='clique')g66Modo('clique');});}
+async function g66Comando(corpo){
+  var m=g45El('g66Msg');if(m)m.textContent='Mandando…';
+  try{var j=await g45ApiJson('/api/remoto/comando',{method:'POST',
+      headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo)});
+    if(m)m.textContent='✅ '+(j.aviso||'Feito.');
+    setTimeout(g46VerTela,350);
+  }catch(e){if(m)m.textContent='❌ '+e.message+
+    ' (a ponte precisa estar na v29 — instale pelo botão no computador)';}}
+function g66Rolar(q){g66Comando({acao:'rolar',x:.5,y:.5,qtd:q});}
+function g66Tecla(t){g66Comando({acao:'tecla',tecla:t});}
+function g66Atalho(a){g66Comando({acao:'atalho',atalho:a});}
+async function g66Digitar(){var c=g45El('g66Texto');
+  if(!c||!c.value)return;await g66Comando({acao:'texto',texto:c.value});c.value='';}
+function g66TelaCheia(){var img=g45El('g46TelaImg');
+  if(img&&img.requestFullscreen)img.requestFullscreen();}
+
 async function g46Energia(acao){
   var textos={'reiniciar-ponte':'Reiniciar o servidor (ponte)? Volta em alguns segundos no mesmo endereço.',
     'reiniciar-tunel':'Reiniciar o túnel? O endereço de fora MUDA: atualize o campo Endereço aqui na Central e mostre o QR novo pros outros aparelhos.',
