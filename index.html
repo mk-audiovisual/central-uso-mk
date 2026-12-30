@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v49 — Painel Corporativo</title>
+<title>Central MK v50 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -150,7 +150,18 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
 .srv-linha b{color:#fff}
 .srv-ok{color:#2bff88;font-weight:900}.srv-aviso{color:#ffb020;font-weight:900}.srv-erro{color:#ff5c5c;font-weight:900}
 </style>
-</head>
+<style id="v50-mapa-css">
+#map{width:100%;height:min(56vh,620px);min-height:340px;background:#0a0f1e}
+#map .leaflet-container{background:#0a0f1e;width:100%;height:100%}
+.mapa-opcoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.mapa-opcoes button{flex:1 1 200px;padding:14px 16px;border-radius:14px;border:1px solid rgba(212,175,55,.55);background:rgba(212,175,55,.12);color:#f5d67b;font-size:16px;font-weight:800;cursor:pointer}
+.mapa-status{margin-top:12px;font-size:15px;line-height:1.55;color:#cfe0ee}
+.mapa-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:12px}
+.mapa-item{display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;padding:14px 16px;border-radius:14px;border:1px solid rgba(43,255,136,.4);background:rgba(43,255,136,.07);color:#e8f6ff;font-size:16px;cursor:pointer;width:100%}
+.mapa-item span{font-size:13px;color:#9db8c9}
+.mapa-vazio{color:#9db8c9;font-size:15px;padding:8px 2px}
+@media(max-width:560px){#map{height:52vh;min-height:300px}.mapa-lista{grid-template-columns:1fr}}
+</style></head>
 <body>
 <script>/* MK login-digitavel: abertura NUNCA espera a Central e NUNCA rouba foco.
  Sem setInterval: aplica uma vez, no DOMContentLoaded e por MutationObserver
@@ -227,7 +238,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v49</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v50</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -286,10 +297,17 @@ try{obs=new MutationObserver(function(){tentar()});
     </div>
     <div class="grid" id="grid"></div>
 
-    <div class="card">
-      <h2>MAPA — ONDE A MK ATUA</h2>
-      <div class="sub">Região de atendimento da MK Audiovisual. A localização exata de cada celular não é registrada — só a cidade de atendimento.</div>
+    <div class="card" id="cardMapaVivo">
+      <h2>🗺️ MAPA AO VIVO — ONDE OS SISTEMAS ESTÃO ABERTOS</h2>
+      <div class="sub">Ponto só aparece com localização <b>real, capturada na hora</b> do aparelho, com permissão da pessoa. Sistema abriu e permitiu: aparece. Fechou ou parou de mandar: some sozinho em até 90 segundos. Sem permissão, sem ponto — nunca inventado.</div>
       <div id="map"></div>
+      <div class="mapa-opcoes">
+        <button type="button" onclick="mapaVerTodos()">🗺️ Ver todos os pontos</button>
+        <button type="button" onclick="mapaMinhaLocalizacao()">📍 Mostrar minha localização</button>
+        <button type="button" onclick="mapaAtualizar(true)">🔄 Atualizar agora</button>
+      </div>
+      <div id="mapaStatus" class="mapa-status">Conferindo quem está aberto agora…</div>
+      <div id="mapaLista" class="mapa-lista"></div>
     </div>
 
     <div class="card">
@@ -1719,20 +1737,163 @@ atualizarContadorErros();
 setTimeout(checkPendingPopup, 3000);
 /* idem: solicitacoes pendentes entram no mesmo polling de 4s */
 if("serviceWorker" in navigator){ navigator.serviceWorker.register("/sw.js",{scope:"/",updateViaCache:"none"}).catch(function(){}); }
-(function initMap(){
-  if(typeof L === "undefined"){ var m = document.getElementById("map"); if(m) m.innerHTML = '<p class="empty">Mapa indisponível sem internet.</p>'; return; }
-  var map = L.map("map").setView([-23.25, -46.9], 9);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap", maxZoom: 19 }).addTo(map); /* v49: base gratis sem chave (Carto passou a exigir API key e carimbava o mapa) */
-  var pts = [
-    { c: [-23.1855, -46.8978], t: "Base MK Audiovisual — Jundiaí/SP" },
-    { c: [-23.2611, -46.7533], t: "Campo Limpo Paulista/SP" },
-    { c: [-22.9756, -45.7097], t: "Caçapava/SP" },
-    { c: [-23.2237, -45.9009], t: "São José dos Campos/SP" }
-  ];
-  pts.forEach(function(p, i){
-    L.circleMarker(p.c, { radius: i === 0 ? 10 : 7, color: i === 0 ? "#00f0ff" : "#ff2ea6", weight: 2, fillColor: i === 0 ? "#00f0ff" : "#ff2ea6", fillOpacity: 0.7 }).addTo(map).bindPopup(p.t);
+/* ===== Central v50 — Mapa ao vivo (rastreio real dos sistemas) =====
+   Regra do dono (30/12): só ponto REAL capturado na hora, com permissão.
+   Abriu+permitiu = aparece; fechou/parou = some (expira em 90s).
+   Presença guardada no Servidor MK: documentos sistema="presenca-mapa",
+   chave="<aparelho>:<sistema>", dados {sistema,nome,lat,lng,precisao,ts}.
+   Sem endereço/chave do Servidor MK neste aparelho, o mapa mostra o aviso
+   e nenhum ponto (nunca inventa). Outros sistemas entram com o arquivo
+   mk-presenca.js (mesmo protocolo), um a um, com ponto de retorno. */
+var MAPA = { map:null, marcadores:{}, pontos:[], eu:null, watchId:null, ultimoEnvio:0, timer:null };
+var MAPA_EXPIRA_MS = 90000;
+function mapaEsc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function mapaStatus(msg){ var el=document.getElementById("mapaStatus"); if(el) el.innerHTML=msg; }
+function mapaEnquadrar(){
+  if(!MAPA.map) return;
+  /* CAUSA do branco na foto: o mapa nascia antes da tela ter o tamanho
+     final (senha/responsivo) e os desenhos ficavam só numa parte.
+     invalidateSize recalcula e preenche o quadro inteiro. */
+  setTimeout(function(){ try{ MAPA.map.invalidateSize(true); }catch(e){} }, 60);
+  setTimeout(function(){ try{ MAPA.map.invalidateSize(true); }catch(e){} }, 600);
+}
+function mapaInit(){
+  var el=document.getElementById("map"); if(!el || MAPA.map) { mapaEnquadrar(); return; }
+  if(typeof L==="undefined"){ el.innerHTML='<p class="empty">Mapa indisponível sem internet.</p>'; return; }
+  MAPA.map=L.map("map",{worldCopyJump:true}).setView([-23.25,-46.9],9);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"&copy; OpenStreetMap",maxZoom:19}).addTo(MAPA.map);
+  mapaEnquadrar();
+  if(window.ResizeObserver){ try{ new ResizeObserver(function(){ mapaEnquadrar(); }).observe(el); }catch(e){} }
+  window.addEventListener("resize", mapaEnquadrar);
+  window.addEventListener("orientationchange", mapaEnquadrar);
+  if(window.IntersectionObserver){ try{ new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting) mapaEnquadrar(); }); }).observe(el); }catch(e){} }
+  mapaAtualizar(false);
+  if(MAPA.timer) clearInterval(MAPA.timer);
+  MAPA.timer=setInterval(function(){ mapaAtualizar(false); }, 15000);
+  mapaPresencaAutomaticaSePermitida();
+}
+function mapaCfgOk(){ try{ var c=JSON.parse(localStorage.getItem("mk-casa-cfg-v1")||"{}"); return !!(c.url&&c.chave); }catch(e){ return false; } }
+async function mapaAtualizar(manual){
+  if(!MAPA.map) return;
+  if(!mapaCfgOk()){
+    mapaRender([]);
+    mapaStatus("⚠️ Este aparelho ainda não está ligado ao <b>Servidor MK</b> (aba Servidor MK → endereço + chave, ou escanear o QR num aplicativo). Sem isso não dá pra receber os pontos — e eu não invento ponto.");
+    return;
+  }
+  try{
+    var r=await smkApi("/api/documentos?sistema=presenca-mapa&limite=200");
+    var agora=Date.now(), vivos=[];
+    ((r&&r.documentos)||[]).forEach(function(d){
+      var x=d.dados||{};
+      var lat=Number(x.lat), lng=Number(x.lng), ts=Number(x.ts||0);
+      if(!isFinite(lat)||!isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180) return;
+      if(!ts || (agora-ts)>MAPA_EXPIRA_MS) return; /* fechou/parou: some */
+      vivos.push({chave:d.chave,sistema:String(x.sistema||"sistema"),nome:String(x.nome||x.sistema||"Sistema"),lat:lat,lng:lng,precisao:Number(x.precisao||0),ts:ts});
+    });
+    vivos.sort(function(a,b){return b.ts-a.ts;});
+    mapaRender(vivos);
+    mapaStatus(vivos.length
+      ? "🟢 <b>"+vivos.length+" sistema(s) aberto(s) agora</b> com localização real. Toque num nome aqui embaixo e o mapa vai até lá."
+      : "Nenhum sistema com localização permitida está aberto agora. Quando um sistema abrir e a pessoa permitir a localização, o ponto aparece aqui na hora.");
+  }catch(e){
+    mapaStatus("⚠️ Não consegui falar com o Servidor MK agora ("+mapaEsc(e.message||e)+"). Os pontos voltam quando ele responder — nada é inventado enquanto isso.");
+  }
+}
+function mapaRender(pontos){
+  MAPA.pontos=pontos;
+  var vistos={};
+  pontos.forEach(function(p){
+    vistos[p.chave]=1;
+    var quando=new Date(p.ts).toLocaleTimeString("pt-BR");
+    var html="<b>"+mapaEsc(p.nome)+"</b><br>📍 "+p.lat.toFixed(5)+", "+p.lng.toFixed(5)
+      +(p.precisao?"<br>Precisão: ±"+Math.round(p.precisao)+" m":"")
+      +"<br>Atualizado às "+quando+"<br><a href=\"https://www.google.com/maps?q="+p.lat+","+p.lng+"\" target=\"_blank\" rel=\"noopener\">Abrir no mapa do celular</a>";
+    if(MAPA.marcadores[p.chave]){ MAPA.marcadores[p.chave].setLatLng([p.lat,p.lng]).setPopupContent(html); }
+    else{
+      MAPA.marcadores[p.chave]=L.circleMarker([p.lat,p.lng],{radius:10,color:"#00f0ff",weight:3,fillColor:"#2bff88",fillOpacity:.85})
+        .addTo(MAPA.map).bindPopup(html);
+    }
   });
-})();
+  Object.keys(MAPA.marcadores).forEach(function(k){
+    if(!vistos[k]){ try{MAPA.map.removeLayer(MAPA.marcadores[k]);}catch(e){} delete MAPA.marcadores[k]; }
+  });
+  var lista=document.getElementById("mapaLista");
+  if(lista){
+    lista.innerHTML=pontos.length?pontos.map(function(p,i){
+      return '<button type="button" class="mapa-item" onclick="mapaIrPara('+i+')">🟢 <b>'+mapaEsc(p.nome)+'</b><span>'+p.lat.toFixed(4)+", "+p.lng.toFixed(4)+" · "+new Date(p.ts).toLocaleTimeString("pt-BR")+"</span></button>";
+    }).join(""):'<div class="mapa-vazio">Nenhum ponto ao vivo agora.</div>';
+  }
+}
+function mapaIrPara(i){
+  var p=MAPA.pontos[i]; if(!p||!MAPA.map) return;
+  mapaEnquadrar();
+  MAPA.map.flyTo([p.lat,p.lng], Math.max(MAPA.map.getZoom(),15), {duration:1.2});
+  setTimeout(function(){ var m=MAPA.marcadores[p.chave]; if(m) m.openPopup(); }, 1250);
+  document.getElementById("cardMapaVivo").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function mapaVerTodos(){
+  if(!MAPA.map) return; mapaEnquadrar();
+  if(!MAPA.pontos.length){ mapaStatus("Ainda não há ponto ao vivo pra enquadrar. Assim que um sistema abrir com localização permitida, ele entra aqui."); return; }
+  var b=L.latLngBounds(MAPA.pontos.map(function(p){return[p.lat,p.lng];}));
+  MAPA.map.flyToBounds(b.pad(0.25),{duration:1.1,maxZoom:15});
+}
+/* --- Minha presença: a Central também manda a dela, só com permissão --- */
+function mapaAparelhoId(){
+  try{ var id=localStorage.getItem("mk-device-id"); if(!id){ id="d"+Math.random().toString(36).slice(2)+Date.now().toString(36); localStorage.setItem("mk-device-id",id);} return id; }catch(e){ return "anon"; }
+}
+async function mapaEnviarPresenca(pos){
+  if(!mapaCfgOk()) return;
+  var agora=Date.now(); if(agora-MAPA.ultimoEnvio<15000) return; MAPA.ultimoEnvio=agora;
+  try{
+    await smkApi("/api/documentos",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({sistema:"presenca-mapa",chave:mapaAparelhoId()+":central",
+        dados:{sistema:"central",nome:"Central MK",lat:pos.coords.latitude,lng:pos.coords.longitude,precisao:pos.coords.accuracy||0,ts:agora}})});
+  }catch(e){}
+}
+function mapaApagarPresenca(){
+  try{
+    var c=JSON.parse(localStorage.getItem("mk-casa-cfg-v1")||"{}"); if(!c.url||!c.chave) return;
+    fetch(String(c.url).replace(/\/+$/,"")+"/api/documentos/presenca-mapa/"+encodeURIComponent(mapaAparelhoId()+":central"),
+      {method:"DELETE",headers:{"X-MK-Chave":c.chave},keepalive:true}).catch(function(){});
+  }catch(e){}
+}
+window.addEventListener("pagehide", mapaApagarPresenca);
+function mapaComecarPresenca(){
+  if(!navigator.geolocation){ mapaStatus("⚠️ Este aparelho não oferece localização."); return; }
+  if(MAPA.watchId!=null) return;
+  MAPA.watchId=navigator.geolocation.watchPosition(function(pos){
+    MAPA.eu=pos;
+    if(MAPA.map){
+      var ll=[pos.coords.latitude,pos.coords.longitude];
+      if(MAPA.euMarcador) MAPA.euMarcador.setLatLng(ll);
+      else MAPA.euMarcador=L.circleMarker(ll,{radius:9,color:"#d4af37",weight:3,fillColor:"#f5d67b",fillOpacity:.95}).addTo(MAPA.map).bindPopup("<b>Você está aqui</b> (Central MK)");
+    }
+    mapaEnviarPresenca(pos);
+  },function(err){
+    MAPA.watchId=null;
+    mapaStatus(err&&err.code===1
+      ? "🔒 Localização <b>não permitida</b> neste aparelho — sem permissão, sem ponto. Pra permitir: cadeado/ajustes do navegador → Localização → Permitir, e toque de novo em “Mostrar minha localização”."
+      : "⚠️ Não consegui pegar a localização agora. Tente de novo em “Mostrar minha localização”.");
+  },{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
+}
+function mapaMinhaLocalizacao(){
+  mapaComecarPresenca();
+  if(MAPA.eu&&MAPA.map){ MAPA.map.flyTo([MAPA.eu.coords.latitude,MAPA.eu.coords.longitude],15,{duration:1.1}); }
+  else mapaStatus("📍 Pedindo a localização deste aparelho… se o navegador perguntar, toque em <b>Permitir</b>.");
+  setTimeout(function(){ if(MAPA.eu&&MAPA.map) MAPA.map.flyTo([MAPA.eu.coords.latitude,MAPA.eu.coords.longitude],15,{duration:1.1}); mapaAtualizar(false); }, 2500);
+}
+function mapaPresencaAutomaticaSePermitida(){
+  /* Só começa sozinho se a permissão JÁ foi dada antes neste aparelho.
+     Nunca dispara o pedido sem a pessoa tocar no botão. */
+  try{
+    if(navigator.permissions&&navigator.permissions.query){
+      navigator.permissions.query({name:"geolocation"}).then(function(st){
+        if(st.state==="granted") mapaComecarPresenca();
+      }).catch(function(){});
+    }
+  }catch(e){}
+}
+mapaInit();
 </script>
 
 <script>
