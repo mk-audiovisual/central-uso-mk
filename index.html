@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v66 — Painel Corporativo</title>
+<title>Central MK v67 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -534,7 +534,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v66</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v67</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -545,6 +545,11 @@ try{obs=new MutationObserver(function(){tentar()});
   </div>
 
   <div id="viewUso">
+    <div class="card" id="cardTelaRemota" style="border:2px solid #d4af37">
+      <h2>🖥️ TELA REMOTA DO COMPUTADOR</h2>
+      <div class="sub">Veja a tela do Servidor MK e mexa nela daqui do celular: toque na tela pra clicar, digite, abra o que precisar. O computador pode ficar na sala, no cabo de rede, sem monitor.</div>
+      <button type="button" onclick="g67AbrirTelaRemota()" style="width:100%;background:#f5c542;color:#111;border:0;border-radius:14px;padding:20px;font-size:22px;font-weight:900;cursor:pointer">🖥️ ABRIR TELA REMOTA</button>
+    </div>
     <div class="card" id="cardServidores">
       <h2><button type="button" onclick="v44AbrirServidores()" style="all:unset;cursor:pointer">🖥 MEUS SERVIDORES — tocar para abrir todos ›</button></h2>
       <div class="sub">Híbrido: Servidor MK é o principal e recebe tudo. Os online são base de apoio/cache de partida. Toque no título para abrir todos, funcionando ou não.</div><div id="srvDetalhe" style="display:none"></div>
@@ -561,7 +566,7 @@ try{obs=new MutationObserver(function(){tentar()});
 
     <div class="card" id="cardArmazenamento">
       <h2 id="armTitulo">ARMAZENAMENTO — SERVIDOR MK (PRINCIPAL)</h2>
-      <div class="sub" id="armSub">Espaço e dados do computador de casa, o servidor principal que recebe tudo: projetos, fotos e vídeos. Vídeo do 360 se apaga sozinho após 5 dias.</div>
+      <div class="sub" id="armSub">Espaço e dados do Servidor MK, o servidor principal que recebe tudo: projetos, fotos e vídeos. Vídeo do 360 se apaga sozinho após 5 dias.</div>
       <div id="armCorpo" style="font-size:14px;line-height:1.6">Conferindo o espaço...</div>
       <div style="height:16px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--line);overflow:hidden;margin:10px 0 6px">
         <div id="armBarra" style="height:100%;width:0%;border-radius:999px;background:var(--neon);transition:width .6s"></div>
@@ -1041,7 +1046,7 @@ try{obs=new MutationObserver(function(){tentar()});
       <h2>🖥 Servidor MK — tudo aqui na Central</h2>
       <div class="sub">Aplicativos e projetos, dados, mídias, backups e HD, saúde, QR de acesso e trocar a chave — o gerenciador inteiro, sem sair da Central. A chave fica <b>salva cifrada neste aparelho</b> depois da primeira conferência — não pede de novo, nunca aparece na tela e sincroniza cifrada entre os teus aparelhos no login com a senha.</div>
       <label>Endereço do servidor (de fora: https; em casa: rede local)</label>
-      <input id="smkUrl" placeholder="https://casa.mkaudiovisualoficial.com.br">
+      <input id="smkUrl" placeholder="https://servidor.mkaudiovisualoficial.com.br">
       <label>Chave do servidor</label>
       <input id="smkChave" type="password" autocomplete="off" placeholder="Chave do Servidor MK">
       <button onclick="g45SalvarTestar()">Salvar e conferir agora</button>
@@ -1053,6 +1058,7 @@ try{obs=new MutationObserver(function(){tentar()});
       <div id="mkPushBotao"></div>
       <div id="g46Servidores"></div><div id="g46DetalheServidor"></div>
       <div class="g45-nav" id="g45Nav">
+        <button data-tela="energia" onclick="g67AbrirTelaRemota()" style="background:#f5c542;color:#111;font-weight:900">🖥️ Tela remota do computador</button>
         <button data-tela="dados" onclick="g45IrTela('dados')">🗄️ Dados</button>
         <button data-tela="midias" onclick="g45IrTela('midias')">📷 Mídias, fotos e vídeos</button>
         <button data-tela="backups" onclick="g45IrTela('backups')">💾 Backups e espaço do HD</button>
@@ -4526,7 +4532,7 @@ async function smkApi(rota,op){op=op||{};op.headers=Object.assign({},op.headers|
   if(!r.ok)throw new Error("servidor respondeu "+r.status+": "+t.slice(0,160));
   try{return JSON.parse(t);}catch(e){return t;}}
 function smkAbrir(){var c=smkCfg();
-  document.getElementById("smkUrl").value=c.url||"https://casa.mkaudiovisualoficial.com.br";
+  document.getElementById("smkUrl").value=c.url||"https://servidor.mkaudiovisualoficial.com.br";
   mk64Campo();
   if(c.url&&c.chave)smkConferir();
   else document.getElementById("smkStatus").innerHTML="Preencha endereço e chave e toque em <b>Salvar e conferir agora</b>.";}
@@ -4786,7 +4792,7 @@ function g45FmtB(b){if(b>1073741824)return (b/1073741824).toFixed(2)+' GB';if(b>
 /* Entrada na aba (showTab chama smkAbrir) */
 var _smkAbrirV41=smkAbrir;
 smkAbrir=function(){var c=smkCfg();
-  g45El('smkUrl').value=c.url||'https://casa.mkaudiovisualoficial.com.br';
+  g45El('smkUrl').value=c.url||'https://servidor.mkaudiovisualoficial.com.br';
   mk64Campo();
   if(typeof g46Servidores==='function')g46Servidores();
   g45QrPrincipal();
@@ -4807,7 +4813,7 @@ async function g45Carregar(){
       ' · Alertas no celular: '+(s.alertas?'ligados':'<b>desligados</b>');
     G45.resumo=await g45ApiJson('/api/gerenciador/resumo');g46Servidores();
     G45.app=null;G45.proj=null;g45MostrarTela(G45.tela);
-  }catch(e){var dica=/casa\.mkaudiovisualoficial/.test(smkBase())?' O endereço fixo casa.mkaudiovisualoficial.com.br pode ainda não ter propagado: confira o endereço de fora de agora no computador, corrija o campo Endereço acima e confira de novo. O QR abaixo continua valendo com o endereço guardado.':'';g45Msg('❌ Não respondeu. O computador pode estar desligado, sem internet ou o endereço mudou (túnel temporário muda ao reiniciar).'+dica+' '+e.message,1);}
+  }catch(e){var dica=/servidor\.mkaudiovisualoficial/.test(smkBase())?' O endereço fixo servidor.mkaudiovisualoficial.com.br pode ainda não ter propagado: confira o endereço de fora de agora no computador, corrija o campo Endereço acima e confira de novo. O QR abaixo continua valendo com o endereço guardado.':'';g45Msg('❌ Não respondeu. O computador pode estar desligado, sem internet ou o endereço mudou (túnel temporário muda ao reiniciar).'+dica+' '+e.message,1);}
 }
 function g45MarcarNav(){var nav=g45El('g45Nav');if(!nav)return;
   Array.prototype.forEach.call(nav.querySelectorAll('button'),function(b){b.classList.toggle('g45-ativa',b.getAttribute('data-tela')===G45.tela);});}
@@ -5202,7 +5208,7 @@ var G46={telaTimer:null,telaUrl:''};
 function g46PararTelaAuto(){if(G46.telaTimer)clearInterval(G46.telaTimer);G46.telaTimer=null;
   var b=g45El('g46BtnAuto');if(b)b.textContent='▶ Atualizar tela sozinho (3s)';}
 async function g46TelaEnergia(){g45El('g45Extra').innerHTML='';
-  g45El('g45Caminho').innerHTML='<b>Energia e tela do computador</b>';
+  g45El('g45Caminho').innerHTML='<b>🖥️ Tela remota do computador</b> · energia abaixo';
   g45El('g45Tela').innerHTML='<div class="g45-vazio">Conferindo o computador…</div>';
   var st=null,erro='';
   try{st=await g45ApiJson('/api/energia/status');}catch(e){erro=e.message;}
@@ -5214,22 +5220,6 @@ async function g46TelaEnergia(){g45El('g45Extra').innerHTML='';
   function btn(acao,rotulo,perigo){return '<button '+(perigo?'class="perigo" ':'')+
     'style="font-size:18px;padding:16px 20px" onclick="g46Energia(\''+acao+'\')">'+rotulo+'</button>';}
   g45El('g45Tela').innerHTML=
-    '<div class="g45-card" style="cursor:default"><div class="n">⚡ Ligar, desligar e reiniciar</div>'+
-    '<div class="d" style="font-size:17px;line-height:1.7">'+
-    (st?('Computador <b>'+g45Esc(st.computador)+'</b> · ponte versão '+g45Esc(st.versao)+
-      ' · túnel de fora: <b>'+(st.tunel_rodando?'rodando':'parado')+'</b><br>'+linhasAds)
-      :('⚠️ '+g45Esc(erro)+'<br>Se a ponte ainda é a versão 15, atualize para a 16 para os botões funcionarem.'))+
-    '<br><br><b>Limite sincero:</b> computador totalmente desligado ou sem energia <b>não acorda pela Central</b>. '+
-    'Para acordar de longe precisa Wake-on-LAN funcionando na rede de casa (melhor com cabo) ou tomada inteligente — '+
-    'alguém/algo acordado em casa tem que mandar o sinal. Com o computador ligado e internet, tudo abaixo funciona daqui.</div>'+
-    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">'+
-    btn('reiniciar-ponte','🔄 Reiniciar servidor (ponte)')+
-    btn('reiniciar-tunel','🌐 Reiniciar túnel de fora')+
-    btn('desligar-servidor','⏻ Desligar servidor (só ponte+túnel)',1)+
-    btn('reiniciar-computador','🔁 Reiniciar computador',1)+
-    btn('desligar-computador','⏻ Desligar computador',1)+
-    '<button style="font-size:18px;padding:16px 20px" onclick="g46Energia(\'cancelar\')">↩ Cancelar desligamento</button>'+
-    '</div><div id="g46Msg" style="margin-top:12px;font-size:17px;line-height:1.6"></div></div>'+
     '<div class="g45-card" style="cursor:default;margin-top:14px"><div class="n">🖥️ Tela remota do Servidor MK</div>'+
     '<div class="d" style="font-size:17px;line-height:1.6">Veja a tela do computador e mexa nela daqui: <b>toque na tela pra clicar</b> onde você quer. '+
     'O computador pode ficar na sala, no cabo de rede, sem monitor — você entra por aqui. Só para você logado; não é link público.</div>'+
@@ -5265,9 +5255,43 @@ async function g46TelaEnergia(){g45El('g45Extra').innerHTML='';
     '<button onclick="g66Tecla(\'cima\')" style="font-size:17px;padding:12px 16px">⬆️</button>'+
     '<button onclick="g66Tecla(\'baixo\')" style="font-size:17px;padding:12px 16px">⬇️</button>'+
     '<button onclick="g66Tecla(\'direita\')" style="font-size:17px;padding:12px 16px">➡️</button>'+
-    '</div><div id="g66Msg" style="margin-top:10px;font-size:17px"></div></div></div></div>';
+    '</div><div id="g66Msg" style="margin-top:10px;font-size:17px"></div></div></div></div>'+
+    '<div style="height:14px"></div>'+
+    '<div class="g45-card" style="cursor:default"><div class="n">⚡ Ligar, desligar e reiniciar</div>'+
+    '<div class="d" style="font-size:17px;line-height:1.7">'+
+    (st?('Computador <b>'+g45Esc(st.computador)+'</b> · ponte versão '+g45Esc(st.versao)+
+      ' · túnel de fora: <b>'+(st.tunel_rodando?'rodando':'parado')+'</b><br>'+linhasAds)
+      :('⚠️ '+g45Esc(erro)+'<br>Se a ponte ainda é a versão 15, atualize para a 16 para os botões funcionarem.'))+
+    '<br><br><b>Limite sincero:</b> computador totalmente desligado ou sem energia <b>não acorda pela Central</b>. '+
+    'Para acordar de longe precisa Wake-on-LAN funcionando na rede de casa (melhor com cabo) ou tomada inteligente — '+
+    'alguém/algo acordado em casa tem que mandar o sinal. Com o computador ligado e internet, tudo abaixo funciona daqui.</div>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">'+
+    btn('reiniciar-ponte','🔄 Reiniciar servidor (ponte)')+
+    btn('reiniciar-tunel','🌐 Reiniciar túnel de fora')+
+    btn('desligar-servidor','⏻ Desligar servidor (só ponte+túnel)',1)+
+    btn('reiniciar-computador','🔁 Reiniciar computador',1)+
+    btn('desligar-computador','⏻ Desligar computador',1)+
+    '<button style="font-size:18px;padding:16px 20px" onclick="g46Energia(\'cancelar\')">↩ Cancelar desligamento</button>'+
+    '</div><div id="g46Msg" style="margin-top:12px;font-size:17px;line-height:1.6"></div></div>';
 }
 
+/* Central v67 — tela remota VISIVEL (dono 30/12 19:56: atualizou e nao
+   achou a opcao; estava escondida em Servidor MK > Energia, embaixo).
+   Agora: botao grande na tela inicial + botao proprio no menu do
+   Servidor MK + card da tela remota PRIMEIRO na tela. */
+function g67AbrirTelaRemota(){
+  var aba=null;
+  document.querySelectorAll('.tab').forEach(function(t){if(/SERVIDOR MK/.test(t.textContent))aba=t;});
+  showTab('servidormk',aba);
+  g45IrTela('energia');
+  var tent=0;
+  var iv=setInterval(function(){
+    tent++;
+    var b=document.getElementById('g66BtnRemoto');
+    if(b){clearInterval(iv);b.scrollIntoView({behavior:'smooth',block:'center'});}
+    else if(tent>40)clearInterval(iv);
+  },300);
+}
 /* Central v66 — tela remota (dono 30/12 19:34): ver, clicar, arrastar,
    rolar e teclado no Servidor MK, pela ponte v29. Toque vira clique. */
 var G66={ligado:false,modo:'clique',buscando:false,inicio:null};
@@ -5916,7 +5940,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
    endereco de fora (tunel) do QR sozinha. A chave nunca aparece. */
 var MK59={baseUso:'',achou:false,chaveRecusada:false,quando:0,promessa:null,
   tunelConhecido:'https://sort-time-sci-foster.trycloudflare.com',
-  fixo:'https://casa.mkaudiovisualoficial.com.br',
+  fixo:'https://servidor.mkaudiovisualoficial.com.br',
   casa:'http://192.168.1.82:8787'};
 function mk59Limpar(u){return String(u||'').trim().replace(/\/+$/,'');}
 function mk59Local(u){return /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:|\/|$)/i.test(u||'');}
