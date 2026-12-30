@@ -215,14 +215,14 @@ try{obs=new MutationObserver(function(){tentar()});
     <h1>CENTRAL MK</h1>
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
   </div>
-  <div class="header-actions"><span class="selo-v">v40</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v41</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
     <button class="tab active" onclick="showTab('uso',this)">USO</button>
     <button class="tab" onclick="showTab('sistemas',this)">SISTEMAS</button>
     <button class="tab" onclick="showTab('linksnovos',this)">🔗 MEUS SISTEMAS</button>
-    <button class="tab" onclick="showTab('logins',this)">LOGINS<span id="loginBadge"></span></button><button class="tab" onclick="showTab('alugueis',this)">ALUGUÉIS</button><button class="tab" onclick="showTab('backup',this)">BACKUP</button><button class="tab" onclick="showTab('acessos',this)">🔐 MEUS ACESSOS</button><button class="tab" onclick="showTab('exclusoes',this)">EXCLUSÕES</button><button class="tab" onclick="showTab('erros',this)">ERROS<span id="errosBadge"></span></button><button class="tab" onclick="showTab('dispositivos',this)">DISPOSITIVOS</button><button class="tab" onclick="showTab('documentos',this)">📁 MEUS DOCUMENTOS</button>
+    <button class="tab" onclick="showTab('logins',this)">LOGINS<span id="loginBadge"></span></button><button class="tab" onclick="showTab('alugueis',this)">ALUGUÉIS</button><button class="tab" onclick="showTab('backup',this)">BACKUP</button><button class="tab" onclick="showTab('acessos',this)">🔐 MEUS ACESSOS</button><button class="tab" onclick="showTab('exclusoes',this)">EXCLUSÕES</button><button class="tab" onclick="showTab('erros',this)">ERROS<span id="errosBadge"></span></button><button class="tab" onclick="showTab('dispositivos',this)">DISPOSITIVOS</button><button class="tab" onclick="showTab('documentos',this)">📁 MEUS DOCUMENTOS</button><button class="tab" onclick="showTab('servidormk',this)">🖥 SERVIDOR MK</button>
   </div>
 
   <div id="viewUso">
@@ -613,6 +613,29 @@ try{obs=new MutationObserver(function(){tentar()});
     </div>
   </div>
 
+
+  <div id="viewServidormk" style="display:none">
+    <div class="card">
+      <h2>🖥 Servidor MK (computador de casa)</h2>
+      <div class="sub">Estado do computador, espaço do HD, QR de acesso, trocar a chave e o que tem guardado por aplicativo/projeto. O endereço e a chave ficam só neste aparelho.</div>
+      <label>Endereço do servidor (de fora: https; em casa: rede local)</label>
+      <input id="smkUrl" placeholder="https://casa.mkaudiovisualoficial.com.br">
+      <label>Chave do servidor</label>
+      <input id="smkChave" type="password" autocomplete="off" placeholder="Chave do Servidor MK">
+      <button onclick="smkSalvarTestar()">Salvar e conferir agora</button>
+      <button onclick="smkMostrarQr()">Mostrar QR de acesso</button>
+      <div id="smkStatus" style="margin:12px 0;line-height:1.6"></div>
+      <div id="smkQr" style="background:#fff;display:inline-block;padding:12px;border-radius:14px"></div>
+      <div id="smkApps" style="margin-top:14px;line-height:1.6"></div>
+      <h3>Trocar a chave</h3>
+      <div class="sub">12 caracteres ou mais, letras e números. Ao trocar, o QR antigo para de valer e os aparelhos precisam da chave nova.</div>
+      <input id="smkNova" type="password" autocomplete="off" placeholder="Chave nova">
+      <input id="smkNova2" type="password" autocomplete="off" placeholder="Repita a chave nova">
+      <button onclick="smkTrocarChave()">Trocar a chave agora</button>
+      <h3>Alerta no celular se cair</h3>
+      <div class="sub" id="smkAlerta">Confira acima: se disser “alertas ligados”, o servidor avisa no celular ao religar e em problema. Se estiver desligado, falta configurar o aviso no computador (pasta Servidor) — peça para configurar com o computador ligado.</div>
+    </div>
+  </div>
   <div id="viewLinksnovos" style="display:none">
   <style id="v33-links-css">
   #viewLinksnovos .ln-hero{background:linear-gradient(135deg,rgba(212,175,55,.20),rgba(20,30,55,.65));border:1px solid rgba(212,175,55,.55);border-radius:20px;padding:20px;margin-bottom:14px}
@@ -678,7 +701,7 @@ function copiar(id){
   else { var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch(e){} ta.remove(); }
 }
 function showTab(which, btn){
-  ["uso", "sistemas", "linksnovos", "logins", "alugueis", "backup", "acessos", "exclusoes", "erros", "dispositivos", "documentos"].forEach(function(v){
+  ["uso", "sistemas", "linksnovos", "logins", "alugueis", "backup", "acessos", "exclusoes", "erros", "dispositivos", "documentos", "servidormk"].forEach(function(v){
     var el = document.getElementById("view" + v.charAt(0).toUpperCase() + v.slice(1));
     if(el) el.style.display = which === v ? "" : "none";
   });
@@ -709,6 +732,7 @@ function showTab(which, btn){
     if(ADMIN_OK){ gate.style.display = "none"; cont.style.display = ""; loadDocumentos(); }
     else { gate.style.display = ""; cont.style.display = "none"; }
   }
+  if(which === "servidormk"){ smkAbrir(); }
   if(which === "erros"){
     var gate = document.getElementById("errGate"), cont = document.getElementById("errContent");
     if(ADMIN_OK){ gate.style.display = "none"; cont.style.display = ""; loadErros(); }
@@ -3397,6 +3421,58 @@ function loadLinksNovos(){
   if(busca) busca.addEventListener("input", renderLinksNovos);
   renderLinksNovos();
 })();
+</script>
+
+<script id="v41-servidor-mk">
+/* Central v41 — aba Servidor MK. Endereço+chave só neste aparelho
+   (mesma gaveta mk-casa-cfg-v1 dos aplicativos). Nada é apagado. */
+function smkCfg(){try{return JSON.parse(localStorage.getItem("mk-casa-cfg-v1")||"{}");}catch(e){return{};}}
+function smkSalvar(c){try{localStorage.setItem("mk-casa-cfg-v1",JSON.stringify(c));}catch(e){}}
+function smkBase(){return String(smkCfg().url||"").trim().replace(/\/+$/,"");}
+function smkEsc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+async function smkApi(rota,op){op=op||{};op.headers=Object.assign({},op.headers||{},{"X-MK-Chave":String(smkCfg().chave||"")});
+  var r=await fetch(smkBase()+rota,op);var t=await r.text();
+  if(!r.ok)throw new Error("servidor respondeu "+r.status+": "+t.slice(0,160));
+  try{return JSON.parse(t);}catch(e){return t;}}
+function smkAbrir(){var c=smkCfg();
+  document.getElementById("smkUrl").value=c.url||"https://casa.mkaudiovisualoficial.com.br";
+  document.getElementById("smkChave").value=c.chave||"";
+  if(c.url&&c.chave)smkConferir();
+  else document.getElementById("smkStatus").innerHTML="Preencha endereço e chave (ou escaneie o QR num aplicativo) e toque em <b>Salvar e conferir agora</b>.";}
+function smkSalvarTestar(){var c=smkCfg();
+  c.url=document.getElementById("smkUrl").value.trim().replace(/\/+$/,"");
+  c.chave=document.getElementById("smkChave").value.trim();smkSalvar(c);smkConferir();}
+async function smkConferir(){var st=document.getElementById("smkStatus");
+  st.textContent="Conferindo o computador de casa…";
+  try{var s=await smkApi("/api/saude");
+    st.innerHTML="✅ <b>Ligado</b> · versão "+smkEsc(s.versao)+" · ligado há "+smkEsc(s.ligado_ha)+
+      "<br>💾 HD livre: <b>"+smkEsc(s.disco_livre_gb)+" GB</b> · registros: "+smkEsc(s.documentos)+
+      " · vídeos: "+smkEsc(s.videos)+" ("+smkEsc(s.videos_mb)+" MB)"+
+      "<br>Último backup: "+smkEsc(s.ultimo_backup||"nenhum ainda")+
+      "<br>Híbrido com o online: "+(s.hibrido_supabase?"ligado":"desligado")+
+      " · Alertas no celular: "+(s.alertas?"ligados":"<b>desligados</b>");
+    var r=await smkApi("/api/gerenciador/resumo");
+    var apps=(r&&r.aplicativos)||[];
+    document.getElementById("smkApps").innerHTML="<h3>Aplicativos e projetos guardados</h3>"+
+      (apps.length?apps.map(function(a){return "<div>📱 <b>"+smkEsc(a.sistema)+"</b> — "+smkEsc(a.documentos)+" registro(s), "+
+        smkEsc(a.midias)+" mídia(s)"+((a.projetos&&a.projetos.length)?"<br>&nbsp;&nbsp;📁 "+a.projetos.map(function(p){return smkEsc(p.nome);}).join(" · "):"")+"</div>";}).join("")
+        :"Ainda não caiu nada no servidor.");
+  }catch(e){st.innerHTML="❌ <b>Não respondeu.</b> O computador pode estar desligado, sem internet ou o endereço mudou (túnel temporário muda ao reiniciar).<br>"+smkEsc(e.message);}}
+async function smkMostrarQr(){var q=document.getElementById("smkQr");
+  try{var cfg=JSON.stringify({mk_casa:1,endereco:smkBase(),chave:String(smkCfg().chave||"")});
+    q.innerHTML=await smkApi("/api/gerenciador/qr.svg?texto="+encodeURIComponent(cfg));
+  }catch(e){q.textContent="QR não gerou: "+e.message;}}
+async function smkTrocarChave(){var n=document.getElementById("smkNova").value,n2=document.getElementById("smkNova2").value;
+  var st=document.getElementById("smkStatus");
+  if(n.length<12||!/[A-Za-z]/.test(n)||!/[0-9]/.test(n)){st.textContent="Chave fraca: 12 caracteres ou mais, misturando letras e números.";return;}
+  if(n!==n2){st.textContent="A chave nova repetida não confere.";return;}
+  if(!confirm("Trocar a chave agora? O QR antigo para de valer e os aparelhos vão precisar da chave nova."))return;
+  try{await smkApi("/api/gerenciador/trocar-chave",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({atual:String(smkCfg().chave||""),nova:n})});
+    var c=smkCfg();c.chave=n;smkSalvar(c);document.getElementById("smkChave").value=n;
+    document.getElementById("smkNova").value="";document.getElementById("smkNova2").value="";
+    st.innerHTML="✅ Chave trocada e já valendo neste aparelho. Imprima/mostre o QR novo e atualize os outros aparelhos.";
+  }catch(e){st.textContent="Não trocou: "+e.message;}}
 </script>
 </body>
 </html>
