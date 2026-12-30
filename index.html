@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v48 — Painel Corporativo</title>
+<title>Central MK v49 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -227,7 +227,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v48</span><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v49</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -1722,7 +1722,7 @@ if("serviceWorker" in navigator){ navigator.serviceWorker.register("/sw.js",{sco
 (function initMap(){
   if(typeof L === "undefined"){ var m = document.getElementById("map"); if(m) m.innerHTML = '<p class="empty">Mapa indisponível sem internet.</p>'; return; }
   var map = L.map("map").setView([-23.25, -46.9], 9);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { attribution: "© OpenStreetMap · © CARTO", maxZoom: 18 }).addTo(map);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap", maxZoom: 19 }).addTo(map); /* v49: base gratis sem chave (Carto passou a exigir API key e carimbava o mapa) */
   var pts = [
     { c: [-23.1855, -46.8978], t: "Base MK Audiovisual — Jundiaí/SP" },
     { c: [-23.2611, -46.7533], t: "Campo Limpo Paulista/SP" },
@@ -3300,13 +3300,13 @@ tbody tr:hover{background:rgba(212,175,55,.045)}td a,a{color:#7dd3fc}
    própria tela (sem alert) e o botão vira "Entendi". iPhone segue com
    instrução de Compartilhar, que é o único caminho no Safari. */
 (function(){
- var standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+ var standalone=["standalone","fullscreen","minimal-ui","window-controls-overlay"].some(function(m){try{return matchMedia("(display-mode: "+m+")").matches}catch(e){return false}})||navigator.standalone===true;
  var installed=false;try{installed=localStorage.getItem("mk-pwa-installed-central")==="1"}catch(e){}
  if(standalone||installed)return;
  var bar=document.getElementById("mkInstallBar"),btn=document.getElementById("mkInstallBtn"),msg=document.getElementById("mkInstallMsg");
  var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
- function laterOk(){var l=0;try{l=+localStorage.getItem("mk-pwa-later-central")||0}catch(e){}return Date.now()-l>=7*864e5}
- function show(){if(laterOk())bar.style.display="block"}
+ function laterOk(){try{return localStorage.getItem("mk-pwa-pedido-central")!=="1"}catch(e){return true}}
+ function show(){if(laterOk()){bar.style.display="block";try{localStorage.setItem("mk-pwa-pedido-central","1")}catch(e){}}}
  function diag(){
    var d=window.__mkDiag||{};
    var el=document.getElementById("mkInstallDiag");
@@ -3323,13 +3323,14 @@ tbody tr:hover{background:rgba(212,175,55,.045)}td a,a{color:#7dd3fc}
      msg.textContent="O cadeado de segurança deste endereço ainda está sendo liberado. Assim que ele aparecer, o botão de instalar funciona de verdade. Por enquanto dá para usar a Central normalmente por aqui.";
      btn.textContent="Entendi";show();diag();return;
    }
-   msg.textContent="Para instalar: toque nos três pontinhos do navegador e escolha Instalar aplicativo. Se aparecer só Criar atalho, feche esta aba, abra de novo pelo link com cadeado e mande uma foto desta barra para a gente ver o diagnóstico.";
-   btn.textContent="Entendi";show();diag();
+   /* Sem prompt do Chrome nao promete nem incomoda: o botao
+      Instalar no topo aparece quando o Chrome liberar. */
+   bar.remove();return;
  }
  addEventListener("mk-install-available",ready);
  if(window.__mkDeferredInstall)ready();else setTimeout(function(){if(window.__mkDeferredInstall)ready();else waiting()},2500);
  setTimeout(diag,6000);
- document.getElementById("mkInstallLater").onclick=function(){try{localStorage.setItem("mk-pwa-later-central",String(Date.now()))}catch(e){}bar.remove()};
+ document.getElementById("mkInstallLater").onclick=function(){try{localStorage.setItem("mk-pwa-pedido-central","1")}catch(e){}bar.remove()};
  btn.onclick=async function(){
    var p=window.__mkDeferredInstall;
    if(!p){bar.remove();return}
@@ -3338,7 +3339,7 @@ tbody tr:hover{background:rgba(212,175,55,.045)}td a,a{color:#7dd3fc}
      await p.prompt();
      var r=await p.userChoice;
      window.__mkDeferredInstall=null;
-     if(r&&r.outcome==="accepted"){try{localStorage.setItem("mk-pwa-installed-central","1")}catch(e){}bar.remove()}
+     if(r&&r.outcome==="accepted"){try{localStorage.setItem("mk-pwa-installed-central","1");localStorage.setItem("mk-pwa-pedido-central","1")}catch(e){}bar.remove()}
      else{btn.disabled=false;msg.textContent="Instalação cancelada. Quando quiser, feche e abra a Central de novo para o botão voltar.";btn.textContent="Entendi";window.__mkDeferredInstall=null}
    }catch(e){btn.disabled=false;waiting()}
  };
@@ -4213,5 +4214,139 @@ header,main{width:100%;max-width:2200px;margin-left:auto;margin-right:auto;
   #g45Modal .caixa{max-width:1200px}
 }
 </style>
+
+<style id="v49-regras-css">
+/* Central v49 — regras do dono 30/12: responsivo, cara de aplicativo,
+   Sair sempre visivel, senha na entrada. */
+html,body{overflow-x:hidden}
+img,video,canvas,svg{max-width:100%}
+@media(max-width:760px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}}
+/* Janela do aplicativo instalado no computador (window-controls-overlay):
+   a barra de cima vira parte do aplicativo; fechar/minimizar continuam
+   sendo do Windows, nenhum site apaga esses botoes. */
+@media(display-mode:window-controls-overlay){
+  header{padding-top:calc(env(titlebar-area-height,40px) + 14px);-webkit-app-region:drag}
+  header button,header a,header input{-webkit-app-region:no-drag}
+}
+#map .leaflet-tile{filter:invert(90%) hue-rotate(180deg) brightness(.92) contrast(.9)}
+#mkSairBtn{background:rgba(127,29,29,.92);border-color:#f87171;color:#fecaca}
+#mkGate49{position:fixed;inset:0;z-index:100000;background:radial-gradient(900px 500px at 80% -10%,rgba(212,175,55,.16),transparent),#050810;display:none;align-items:center;justify-content:center;padding:18px}
+#mkGate49 .caixa{width:100%;max-width:430px;background:#0b1220;border:1px solid rgba(212,175,55,.65);border-radius:20px;padding:28px 24px;box-shadow:0 24px 70px rgba(0,0,0,.6);text-align:center}
+#mkGate49 img{width:74px;height:74px;border-radius:18px;border:1px solid rgba(212,175,55,.8);background:#000;object-fit:cover}
+#mkGate49 h2{font-family:Orbitron,sans-serif;letter-spacing:2px;color:#f5d67b;margin:14px 0 6px;font-size:24px}
+#mkGate49 p{color:#cfe6f2;font-size:14px;line-height:1.55;margin-bottom:16px}
+#mkGate49 input{width:100%;padding:14px;border-radius:12px;border:1px solid rgba(148,163,184,.4);background:rgba(2,6,17,.8);color:#fff;font-size:16px;margin:6px 0;box-sizing:border-box}
+#mkGate49 button{width:100%;padding:14px;border:0;border-radius:12px;background:#d4af37;color:#111;font-weight:900;font-size:16px;cursor:pointer;margin-top:10px}
+#mkGate49 button:disabled{opacity:.55;cursor:default}
+#mkGate49 .erro{color:#fca5a5;font-size:13px;min-height:20px;margin-top:10px;line-height:1.5}
+</style>
+<div id="mkGate49" role="dialog" aria-modal="true" aria-labelledby="mkGate49Titulo">
+  <div class="caixa">
+    <img src="icon-192.png" alt="MK Audiovisual" onerror="this.style.display='none'">
+    <h2 id="mkGate49Titulo">CENTRAL MK</h2>
+    <p id="mkGate49Texto">Digite sua senha de administrador para entrar.</p>
+    <input type="password" id="mkGate49Senha" placeholder="Senha de administrador" autocomplete="current-password">
+    <input type="password" id="mkGate49Senha2" placeholder="Repita a senha" autocomplete="new-password" style="display:none">
+    <button type="button" id="mkGate49Entrar">Entrar</button>
+    <div class="erro" id="mkGate49Erro" aria-live="polite"></div>
+  </div>
+</div>
+<script id="v49-regras-js">
+/* Central v49 — senha na entrada + Sair + instalar inteligente.
+   Usa a MESMA senha de administrador das abas (hash admin|senha, com
+   copia local quando o banco online esta restrito). Sem senha criada
+   em lugar nenhum, a primeira entrada cria — ninguem fica trancado
+   fora. Sessao vale enquanto o aplicativo esta aberto; Sair encerra
+   na hora e volta pra tela de senha. 5 erros seguidos travam este
+   aparelho por 15 minutos (regra da Central). */
+(function(){
+  var gate=document.getElementById("mkGate49"),txt=document.getElementById("mkGate49Texto"),
+      s1=document.getElementById("mkGate49Senha"),s2=document.getElementById("mkGate49Senha2"),
+      btn=document.getElementById("mkGate49Entrar"),erro=document.getElementById("mkGate49Erro");
+  var criando=false;
+  function travadoAte(){try{return +localStorage.getItem("mk-gate49-travado-ate")||0}catch(e){return 0}}
+  function erros(){try{return +localStorage.getItem("mk-gate49-erros")||0}catch(e){return 0}}
+  function abrir(){gate.style.display="none";document.body.style.overflow="";}
+  function fechar(){gate.style.display="flex";document.body.style.overflow="hidden";
+    setTimeout(function(){try{s1.focus()}catch(e){}},60);}
+  async function preparar(){
+    if(window.ADMIN_OK||sessionStorage.getItem("mk-admin")==="1"){abrir();return;}
+    fechar();
+    var falta=Math.ceil((travadoAte()-Date.now())/60000);
+    if(falta>0){btn.disabled=true;erro.textContent="Muitas tentativas erradas. Este aparelho libera em "+falta+" min.";return;}
+    try{
+      var h=(typeof getAdminHash==="function")?await getAdminHash():null;
+      if(!h){criando=true;s2.style.display="";s1.autocomplete="new-password";
+        txt.textContent="Primeira vez: crie sua senha de administrador. Ela fica guardada neste aparelho e sincroniza quando o servidor voltar.";
+        btn.textContent="Criar senha e entrar";}
+    }catch(e){/* sem hash acessivel: tenta entrar/criar pelo fluxo normal */}
+  }
+  async function entrar(){
+    var senha=s1.value;erro.textContent="";
+    if(!senha){erro.textContent="Digite a senha.";return;}
+    if(criando&&senha!==s2.value){erro.textContent="As duas senhas não são iguais.";return;}
+    btn.disabled=true;
+    try{
+      var hash=await sha256("admin|"+senha);
+      var h=await getAdminHash();
+      if(!h){
+        if(!adminHashGravarLocal(hash,true)){erro.textContent="Não consegui guardar neste aparelho. Confira se o navegador permite guardar dados deste site.";btn.disabled=false;return;}
+        var sinc=await adminHashSincronizar();
+        if(sinc.conflict){erro.textContent="Já existe uma senha criada em outro aparelho. Use aquela senha.";criando=false;s2.style.display="none";btn.textContent="Entrar";btn.disabled=false;return;}
+      }else if(h!==hash){
+        var n=erros()+1;
+        try{localStorage.setItem("mk-gate49-erros",String(n))}catch(e){}
+        if(n>=5){try{localStorage.setItem("mk-gate49-travado-ate",String(Date.now()+15*60000));localStorage.removeItem("mk-gate49-erros")}catch(e){}
+          erro.textContent="Senha errada 5 vezes. Este aparelho travou por 15 minutos.";}
+        else erro.textContent="Senha errada. Tentativa "+n+" de 5.";
+        btn.disabled=false;s1.value="";return;
+      }
+      try{localStorage.removeItem("mk-gate49-erros");localStorage.removeItem("mk-gate49-travado-ate")}catch(e){}
+      window.ADMIN_OK=true;try{ADMIN_OK=true}catch(e){}
+      sessionStorage.setItem("mk-admin","1");
+      s1.value="";s2.value="";abrir();
+      if(typeof checkAdmin==="function")checkAdmin();
+    }catch(e){erro.textContent="Não consegui conferir agora. Confira a internet e tente de novo.";btn.disabled=false;}
+  }
+  btn.onclick=entrar;
+  [s1,s2].forEach(function(el){el.addEventListener("keydown",function(ev){if(ev.key==="Enter")entrar();});});
+  /* Botao Sair: encerra a sessao neste aparelho e volta pra senha. */
+  var sair=document.getElementById("mkSairBtn");
+  if(sair)sair.onclick=function(){
+    if(!confirm("Sair da Central neste aparelho? Para voltar, vai pedir a senha."))return;
+    try{sessionStorage.removeItem("mk-admin")}catch(e){}
+    try{localStorage.removeItem("mk-sessao-central-uso-mk")}catch(e){}
+    window.ADMIN_OK=false;try{ADMIN_OK=false}catch(e){}
+    location.reload();
+  };
+  /* Instalar no topo: so aparece se o Chrome liberar e nao estiver
+     instalado; depois de instalado, some pra sempre neste aparelho. */
+  var ib=document.getElementById("mkInstallHeaderBtn");
+  function jaInstalado(){
+    if(["standalone","fullscreen","minimal-ui","window-controls-overlay"].some(function(m){try{return matchMedia("(display-mode: "+m+")").matches}catch(e){return false}}))return true;
+    if(navigator.standalone===true)return true;
+    try{if(localStorage.getItem("mk-pwa-installed-central")==="1")return true}catch(e){}
+    return false;
+  }
+  function mostrarInstalar(){if(ib&&!jaInstalado()&&window.__mkDeferredInstall)ib.style.display="";}
+  addEventListener("mk-install-available",mostrarInstalar);
+  addEventListener("appinstalled",function(){if(ib)ib.style.display="none";});
+  if(navigator.getInstalledRelatedApps){navigator.getInstalledRelatedApps().then(function(apps){
+    if(apps&&apps.length){try{localStorage.setItem("mk-pwa-installed-central","1")}catch(e){}if(ib)ib.style.display="none";}
+    else mostrarInstalar();
+  }).catch(function(){mostrarInstalar();});}
+  else mostrarInstalar();
+  if(ib)ib.onclick=async function(){
+    var p=window.__mkDeferredInstall;if(!p)return;
+    ib.disabled=true;
+    try{await p.prompt();var r=await p.userChoice;window.__mkDeferredInstall=null;
+      if(r&&r.outcome==="accepted"){try{localStorage.setItem("mk-pwa-installed-central","1");localStorage.setItem("mk-pwa-pedido-central","1")}catch(e){}ib.style.display="none";}
+      else ib.disabled=false;
+    }catch(e){ib.disabled=false;}
+  };
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",preparar);
+  else preparar();
+})();
+</script>
 </body>
 </html>
