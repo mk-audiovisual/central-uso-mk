@@ -1,5 +1,5 @@
-/* Central MK — Service Worker v64 */
-var CACHE = "central-uso-v64";
+/* Central MK — Service Worker v65 */
+var CACHE = "central-uso-v65-limpar-midias";
 var FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-180.png", "tutorial-central.mp4", "mk-push.js"];
 self.addEventListener("install", function (e) {
   e.waitUntil(
