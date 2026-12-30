@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v62 — Painel Corporativo</title>
+<title>Central MK v63 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -245,7 +245,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v62</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v63</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -259,19 +259,20 @@ try{obs=new MutationObserver(function(){tentar()});
     <div class="card" id="cardServidores">
       <h2><button type="button" onclick="v44AbrirServidores()" style="all:unset;cursor:pointer">🖥 MEUS SERVIDORES — tocar para abrir todos ›</button></h2>
       <div class="sub">Híbrido: Servidor MK é o principal e recebe tudo. Os online são base de apoio/cache de partida. Toque no título para abrir todos, funcionando ou não.</div><div id="srvDetalhe" style="display:none"></div>
-      <div id="srvLista" style="font-size:14px;line-height:1.6">Conferindo os servidores...</div>
-      <button onclick="v44ConferirServidores()">CONFERIR DE NOVO</button>
+      <div id="dashServidorEscolha"></div>
+      <div id="srvLista" style="font-size:14px;line-height:1.6;margin-top:12px">Conferindo os servidores...</div>
+      <button id="srvBtnConferir" onclick="v44ConferirServidores()">🔄 CONFERIR DE NOVO</button>
     </div>
     <div class="kpis">
-      <div class="kpi"><b id="kHoje">0</b><span>usos hoje</span></div>
-      <div class="kpi"><b id="k7">0</b><span>últimos 7 dias</span></div>
-      <div class="kpi pink"><b id="kTotal">0</b><span>usos no total</span></div>
-      <div class="kpi"><b id="kDev">0</b><span>aparelhos diferentes</span></div>
+      <div class="kpi"><b id="kHoje">—</b><span id="kHojeLabel">registros no Servidor MK</span></div>
+      <div class="kpi"><b id="k7">—</b><span id="k7Label">vídeos guardados</span></div>
+      <div class="kpi pink"><b id="kTotal">—</b><span id="kTotalLabel">GB livres no HD</span></div>
+      <div class="kpi"><b id="kDev">—</b><span id="kDevLabel">aplicativos com dados</span></div>
     </div>
 
     <div class="card" id="cardArmazenamento">
-      <h2>ARMAZENAMENTO DOS VÍDEOS</h2>
-      <div class="sub">Espaço onde os vídeos do 360 ficam guardados na sua conta (plano grátis: 1 GB). Vídeo se apaga sozinho após 5 dias, então o espaço se libera sozinho.</div>
+      <h2 id="armTitulo">ARMAZENAMENTO — SERVIDOR MK (PRINCIPAL)</h2>
+      <div class="sub" id="armSub">Espaço e dados do computador de casa, o servidor principal que recebe tudo: projetos, fotos e vídeos. Vídeo do 360 se apaga sozinho após 5 dias.</div>
       <div id="armCorpo" style="font-size:14px;line-height:1.6">Conferindo o espaço...</div>
       <div style="height:16px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--line);overflow:hidden;margin:10px 0 6px">
         <div id="armBarra" style="height:100%;width:0%;border-radius:999px;background:var(--neon);transition:width .6s"></div>
@@ -282,7 +283,7 @@ try{obs=new MutationObserver(function(){tentar()});
     </div>
 
     <div class="card">
-      <h2>USOS — ÚLTIMOS 7 DIAS</h2>
+      <h2 id="graficoTitulo">DADOS NO SERVIDOR MK — REGISTROS POR APLICATIVO</h2>
       <canvas id="chart" width="600" height="180" style="width:100%;height:180px"></canvas>
     </div>
 
@@ -317,7 +318,7 @@ try{obs=new MutationObserver(function(){tentar()});
     </div>
 
     <div class="card">
-      <h3>Últimos usos</h3>
+      <h3 id="ultimosTitulo">Últimos movimentos no Servidor MK</h3>
       <table>
         <thead><tr><th>Aplicativo</th><th>O quê</th><th>Quando</th></tr></thead>
         <tbody id="recent"><tr><td colspan="3" class="empty">Carregando...</td></tr></tbody>
@@ -5591,5 +5592,432 @@ async function syncAgora(){
   syncEstadoLoad();
 }
 </script>
+<!-- Central v63: Conferir de novo visivel + dashboard do servidor principal (dono 30/12 11:42) -->
+<script id="v63-dashboard-servidor-js">
+/* Central v63 — defeito 30/12 11:42 (foto no LG): clicar em CONFERIR
+   DE NOVO nao mostrava nada e a tela ficava em "Conferindo os
+   servidores..." pra sempre. Causa raiz: existiam DUAS funcoes com o
+   mesmo nome v44ConferirServidores; a segunda (v44 hibrido) ganhava e
+   escrevia o resultado em #srvDetalhe, que nasce escondido
+   (display:none) — o botao conferia, mas o dono nao via. A lista
+   visivel #srvLista nunca saia do "Conferindo...".
+   Correcao: uma conferencia so, escrevendo na lista VISIVEL, linha a
+   linha conforme cada servidor responde, com prazo em cada chamada
+   (nunca pendura) e hora da conferencia no fim.
+   Pedido junto: escolher o servidor principal e o dashboard inteiro
+   (numeros de cima, armazenamento, grafico, cartoes e ultimos
+   movimentos) mostrar os dados DELE. Padrao: Servidor MK
+   (computador), o principal do hibrido. A escolha fica guardada
+   neste aparelho. Numero que nao veio aparece como "—" com o motivo,
+   nunca zero fingindo. A chave nunca aparece na tela. */
+var DASH63={
+  servidores:[
+    {id:'mk',icone:'🖥',nome:'Servidor MK (computador)',papel:'PRINCIPAL'},
+    {id:'csmm',icone:'☁️',nome:'Servidor CSMM (online)',papel:'BASE DE APOIO'},
+    {id:'supabase',icone:'☁️',nome:'Servidor MK online (Supabase)',papel:'BASE DE APOIO'}
+  ],
+  conferindo:false,carregando:false
+};
+function dash63Escolha(){
+  try{var v=localStorage.getItem('mk-dashboard-servidor');if(v==='mk'||v==='csmm'||v==='supabase')return v;}catch(e){}
+  return 'mk';
+}
+function dash63Nome(id){
+  var s=DASH63.servidores.filter(function(x){return x.id===id;})[0];
+  return s?(s.icone+' '+s.nome+' — '+s.papel):id;
+}
+function dash63El(id){return document.getElementById(id);}
+function dash63Esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function dash63Hora(){return new Date().toLocaleTimeString('pt-BR');}
+/* fetch com prazo: nenhuma conferencia pendura a tela. */
+async function dash63Fetch(url,op,ms){
+  op=op||{};var ctrl=('AbortController' in window)?new AbortController():null;
+  var t=ctrl?setTimeout(function(){try{ctrl.abort();}catch(e){}},ms||8000):null;
+  if(ctrl)op.signal=ctrl.signal;
+  op.cache='no-store';
+  try{return await fetch(url,op);}finally{if(t)clearTimeout(t);}
+}
+function dash63Linha(icone,nome,estado,detalhe){
+  return '<div class="srv-linha"><span>'+icone+'</span><div><b>'+dash63Esc(nome)+'</b> — '+estado+
+    (detalhe?'<br><span style="color:#9db8c9;font-size:13px">'+detalhe+'</span>':'')+'</div></div>';
+}
+/* Seletor do servidor principal do dashboard, com nome escrito. */
+function dash63Seletor(){
+  var el=dash63El('dashServidorEscolha');if(!el)return;
+  var atual=dash63Escolha();
+  el.innerHTML='<div style="font-weight:800;margin:12px 0 8px">⭐ Servidor principal deste dashboard — toque para escolher:</div>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap">'+
+    DASH63.servidores.map(function(s){
+      var sel=s.id===atual;
+      return '<button type="button" onclick="dash63Escolher(\''+s.id+'\')" aria-pressed="'+(sel?'true':'false')+'" style="font-size:16px;padding:14px 18px;border-radius:12px;cursor:pointer;font-weight:800;'+
+        (sel?'background:#e8c15a;color:#111;border:2px solid #fff':'background:rgba(255,255,255,.06);color:#fff;border:1px solid rgba(255,255,255,.35)')+'">'+
+        (sel?'✅ ':'')+s.icone+' '+dash63Esc(s.nome)+'<br><small>'+s.papel+(sel?' · mostrando os dados dele':'')+'</small></button>';
+    }).join('')+'</div>'+
+    '<div style="color:#9db8c9;font-size:13px;margin-top:8px">Os números de cima, o armazenamento, o gráfico e os cartões abaixo são do servidor escolhido. O principal do híbrido continua sendo o Servidor MK (computador), que recebe tudo.</div>';
+}
+function dash63Escolher(id){
+  try{localStorage.setItem('mk-dashboard-servidor',id);}catch(e){}
+  dash63Seletor();
+  dash63Rotulos();
+  v44ConferirServidores();
+  dash63Carregar();
+}
+/* Rotulos do dashboard conforme o servidor escolhido. */
+function dash63Rotulos(){
+  var id=dash63Escolha();
+  var rot={
+    mk:['registros no Servidor MK','vídeos guardados','GB livres no HD','aplicativos com dados'],
+    csmm:['arquivos no CSMM','vídeos no CSMM','GB livres de 1 GB','pastas/projetos'],
+    supabase:['usos hoje','últimos 7 dias','usos no total','aparelhos diferentes']
+  }[id];
+  ['kHojeLabel','k7Label','kTotalLabel','kDevLabel'].forEach(function(k,i){
+    var e=dash63El(k);if(e)e.textContent=rot[i];
+  });
+  var t=dash63El('armTitulo'),sub=dash63El('armSub'),g=dash63El('graficoTitulo'),u=dash63El('ultimosTitulo');
+  if(id==='mk'){
+    if(t)t.textContent='ARMAZENAMENTO — SERVIDOR MK (PRINCIPAL)';
+    if(sub)sub.textContent='Espaço e dados do computador de casa, o servidor principal que recebe tudo: projetos, fotos e vídeos. Vídeo do 360 se apaga sozinho após 5 dias.';
+    if(g)g.textContent='DADOS NO SERVIDOR MK — REGISTROS POR APLICATIVO';
+    if(u)u.textContent='Últimos movimentos no Servidor MK';
+  }else if(id==='csmm'){
+    if(t)t.textContent='ARMAZENAMENTO — SERVIDOR CSMM (APOIO)';
+    if(sub)sub.textContent='Base de apoio online do QR da 360 (plano grátis: 1 GB). Guarda só o estado atual; o principal continua sendo o computador.';
+    if(g)g.textContent='CSMM — ARQUIVOS POR PASTA';
+    if(u)u.textContent='Pastas guardadas no CSMM';
+  }else{
+    if(t)t.textContent='ARMAZENAMENTO DOS VÍDEOS — SUPABASE MK (APOIO)';
+    if(sub)sub.textContent='Segunda base de apoio online (plano grátis: 1 GB). Restrito no momento; quando liberar, volta como apoio — o principal continua sendo o computador.';
+    if(g)g.textContent='USOS — ÚLTIMOS 7 DIAS';
+    if(u)u.textContent='Últimos usos';
+  }
+  var st=dash63El('status');
+  if(st&&id!=='supabase')st.textContent='Dashboard mostrando: '+dash63Nome(id);
+}
+/* Conferencia unica e VISIVEL (o defeito era escrever no escondido). */
+async function v63ConferirServidores(){
+  var el=dash63El('srvLista');if(!el)return;
+  if(DASH63.conferindo)return;
+  DASH63.conferindo=true;
+  var btn=dash63El('srvBtnConferir');
+  if(btn){btn.disabled=true;btn.textContent='⏳ CONFERINDO...';}
+  var linhas={};
+  function mostra(fim){
+    var ordem=['mk','csmm','supabase','central','vigia'];
+    el.innerHTML=ordem.filter(function(k){return linhas[k];}).map(function(k){return linhas[k];}).join('')+
+      (fim?'<div style="color:#9db8c9;font-size:13px;margin-top:8px">Conferido às '+dash63Hora()+' · dashboard mostrando: <b>'+dash63Esc(dash63Nome(dash63Escolha()))+'</b></div>'
+          :'<div style="color:#9db8c9;font-size:13px;margin-top:8px">Conferindo um por um…</div>');
+    var d=dash63El('srvDetalhe');
+    if(d&&d.style.display!=='none')d.innerHTML=el.innerHTML;
+  }
+  linhas.central=dash63Linha('✅','Central online','<span class="srv-ok">funcionando</span>','Você está nela agora — abas, menu e telas carregando.');
+  linhas.vigia=dash63Linha('👁','Vigia','<span class="srv-ok">ligado</span>','Confere os sites e o Servidor MK de tempos em tempos; se cair, religa o que der sozinho e avisa.');
+  linhas.mk=dash63Linha('⏳','1º Servidor MK (computador) — PRINCIPAL','procurando…','A Central procura sozinha neste computador, no endereço guardado, no fixo e no túnel.');
+  linhas.csmm=dash63Linha('⏳','2º Servidor CSMM (online) — BASE DE APOIO','conferindo…','');
+  linhas.supabase=dash63Linha('⏳','3º Servidor MK online (Supabase) — BASE DE APOIO','conferindo…','');
+  mostra(false);
+  var tarefas=[];
+  /* Servidor MK: procura sozinha (v59) com prazo, depois le a saude. */
+  tarefas.push((async function(){
+    try{
+      var base='';
+      if(typeof mk59Achar==='function'){
+        base=await Promise.race([mk59Achar(true),
+          new Promise(function(res){setTimeout(function(){res('');},9000);})]);
+      }
+      base=base||(typeof smkBase==='function'?smkBase():'');
+      if(!base)throw new Error('sem-endereco');
+      var cfg=smkCfg();
+      var r=await dash63Fetch(base.replace(/\/+$/,'')+'/api/saude',
+        {headers:cfg.chave?{'X-MK-Chave':String(cfg.chave)}:{}},8000);
+      var s=r.ok?await r.json().catch(function(){return{};}):{};
+      if(r.ok&&s.servico==='Servidor MK'){
+        linhas.mk=dash63Linha('✅','1º Servidor MK (computador) — PRINCIPAL','<span class="srv-ok">funcionando</span>',
+          'Recebe tudo: projetos, fotos e vídeos. Versão '+dash63Esc(s.versao||'?')+
+          (s.disco_livre_gb!=null?' · HD livre '+dash63Esc(s.disco_livre_gb)+' GB':'')+
+          (s.documentos!=null?' · '+dash63Esc(s.documentos)+' registro(s)':'')+
+          (s.ligado_ha?' · ligado há '+dash63Esc(s.ligado_ha):'')+'.');
+      }else{
+        linhas.mk=dash63Linha('⚠️','1º Servidor MK (computador) — PRINCIPAL','<span class="srv-aviso">respondeu '+r.status+'</span>',
+          'Confira endereço e chave na aba 🖥 Servidor MK.');
+      }
+    }catch(e){
+      linhas.mk=dash63Linha('❌','1º Servidor MK (computador) — PRINCIPAL','<span class="srv-erro">não respondeu</span>',
+        'Procurei neste computador, no endereço guardado, no fixo e no túnel. Pode estar desligado ou sem internet; a base de apoio segura e o vigia avisa.');
+    }
+    mostra(false);
+  })());
+  tarefas.push((async function(){
+    try{
+      var r=await dash63Fetch('https://nghaaqjnaqtnullqrcxl.supabase.co/auth/v1/health',
+        {headers:{apikey:'sb_publishable_k3x1epVbedbUQSluG26POQ_yrHKWa3V',Authorization:'Bearer sb_publishable_k3x1epVbedbUQSluG26POQ_yrHKWa3V'}},8000);
+      linhas.csmm=dash63Linha(r.ok?'✅':'⚠️','2º Servidor CSMM (online) — BASE DE APOIO',
+        r.ok?'<span class="srv-ok">funcionando</span>':'<span class="srv-aviso">respondeu '+r.status+'</span>',
+        'Guarda só o estado atual para dar partida se o MK parar, sem encher.');
+    }catch(e){
+      linhas.csmm=dash63Linha('❌','2º Servidor CSMM (online) — BASE DE APOIO','<span class="srv-erro">sem resposta</span>','Sem internet neste aparelho ou o serviço caiu.');
+    }
+    mostra(false);
+  })());
+  tarefas.push((async function(){
+    try{
+      var r=await dash63Fetch(SUPABASE_URL+'/rest/v1/uso_mk?select=app&limit=1',
+        {headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY}},8000);
+      if(r.ok)linhas.supabase=dash63Linha('✅','3º Servidor MK online (Supabase) — BASE DE APOIO','<span class="srv-ok">funcionando</span>','Segunda base de apoio do híbrido.');
+      else if(r.status===402||r.status===403)linhas.supabase=dash63Linha('⚠️','3º Servidor MK online (Supabase) — BASE DE APOIO','<span class="srv-aviso">restrito no momento</span>','Quando voltar, volta como apoio — o principal continua sendo o computador.');
+      else linhas.supabase=dash63Linha('⚠️','3º Servidor MK online (Supabase) — BASE DE APOIO','<span class="srv-aviso">respondeu '+r.status+'</span>','Tente conferir de novo daqui a pouco.');
+    }catch(e){
+      linhas.supabase=dash63Linha('❌','3º Servidor MK online (Supabase) — BASE DE APOIO','<span class="srv-erro">sem resposta</span>','Sem internet neste aparelho ou o serviço caiu.');
+    }
+    mostra(false);
+  })());
+  await Promise.all(tarefas);
+  mostra(true);
+  if(btn){btn.disabled=false;btn.textContent='🔄 CONFERIR DE NOVO';}
+  DASH63.conferindo=false;
+}
+/* Titulo abre/fecha o detalhe, mas a lista visivel sempre confere. */
+function v63AbrirServidores(){
+  var d=dash63El('srvDetalhe');
+  if(d)d.style.display=d.style.display==='none'?'block':'none';
+  v44ConferirServidores();
+}
+v44ConferirServidores=v63ConferirServidores;
+v44AbrirServidores=v63AbrirServidores;
+
+/* ---------- Dashboard referente ao servidor escolhido ---------- */
+function dash63Kpis(a,b,c,d){
+  var ids=['kHoje','k7','kTotal','kDev'],vals=[a,b,c,d];
+  ids.forEach(function(id,i){var e=dash63El(id);if(e)e.textContent=vals[i];});
+}
+function dash63Grafico(itens){
+  var cv=dash63El('chart');if(!cv||!cv.getContext)return;
+  var ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  var lista=(itens||[]).slice(0,7);
+  if(!lista.length){
+    ctx.fillStyle='#9db8c9';ctx.font='15px Inter, sans-serif';ctx.textAlign='center';
+    ctx.fillText('Nada guardado ainda neste servidor.',W/2,H/2);return;
+  }
+  var max=Math.max.apply(null,lista.map(function(i){return i.n;}).concat([1]));
+  var bw=W/lista.length;
+  lista.forEach(function(it,i){
+    var bh=(it.n/max)*(H-55),x=i*bw+bw*0.2,y=H-32-bh;
+    var grad=ctx.createLinearGradient(0,y,0,H-32);
+    grad.addColorStop(0,'#e8c15a');grad.addColorStop(1,'#8a6d1f');
+    ctx.fillStyle=grad;ctx.fillRect(x,y,bw*0.6,bh);
+    ctx.fillStyle='#e8f6ff';ctx.font='bold 13px Inter, sans-serif';ctx.textAlign='center';
+    ctx.fillText(it.n,x+bw*0.3,y-6);
+    ctx.fillStyle='#9db8c9';ctx.font='11px Inter, sans-serif';
+    ctx.fillText(String(it.nome).slice(0,14),x+bw*0.3,H-10);
+  });
+}
+function dash63Erro(motivo){
+  dash63Kpis('—','—','—','—');
+  var corpo=dash63El('armCorpo'),aviso=dash63El('armAviso'),barra=dash63El('armBarra'),st=dash63El('armStatus');
+  if(corpo)corpo.innerHTML='⚠️ '+dash63Esc(motivo);
+  if(aviso)aviso.textContent='';
+  if(barra)barra.style.width='0%';
+  if(st)st.textContent='Tentado às '+dash63Hora();
+  var grid=dash63El('grid');
+  if(grid)grid.innerHTML='<div class="empty">⚠️ '+dash63Esc(motivo)+'</div>';
+  var tb=dash63El('recent');
+  if(tb)tb.innerHTML='<tr><td colspan="3" class="empty">⚠️ '+dash63Esc(motivo)+'</td></tr>';
+  dash63Grafico([]);
+}
+async function dash63BaseMk(){
+  var base='';
+  if(typeof mk59Achar==='function'){
+    base=await Promise.race([mk59Achar(),
+      new Promise(function(res){setTimeout(function(){res('');},9000);})]);
+  }
+  return base||(typeof smkBase==='function'?smkBase():'');
+}
+async function dash63CarregarMk(){
+  var cfg=smkCfg();
+  var base=await dash63BaseMk();
+  if(!base)throw new Error('Servidor MK não respondeu neste aparelho. Confira se o computador está ligado; na aba 🖥 Servidor MK dá para preencher o endereço. A base de apoio segura enquanto isso.');
+  if(!cfg.chave)throw new Error('Achei o Servidor MK, mas este aparelho ainda não tem a chave dele. Na aba 🖥 Servidor MK, preencha endereço e chave uma vez — aí os dados dele aparecem aqui.');
+  var cab={'X-MK-Chave':String(cfg.chave)};
+  var rs=await dash63Fetch(base.replace(/\/+$/,'')+'/api/saude',{headers:cab},10000);
+  if(!rs.ok)throw new Error('Servidor MK respondeu '+rs.status+'. Confira a chave na aba 🖥 Servidor MK.');
+  var s=await rs.json();
+  if(s.documentos==null)throw new Error('Achei o Servidor MK, mas a chave guardada neste aparelho foi recusada. Confira a chave na aba 🖥 Servidor MK e toque em Salvar e conferir agora.');
+  var resumo=null;
+  try{
+    var rr=await dash63Fetch(base.replace(/\/+$/,'')+'/api/gerenciador/resumo',{headers:cab},15000);
+    if(rr.ok)resumo=await rr.json();
+  }catch(e){}
+  var apps=(resumo&&resumo.aplicativos)||[];
+  dash63Kpis(s.documentos,s.videos!=null?s.videos:'—',
+    s.disco_livre_gb!=null?String(s.disco_livre_gb).replace('.',','):'—',apps.length);
+  var esp=(resumo&&resumo.espaco)||null;
+  var corpo=dash63El('armCorpo'),aviso=dash63El('armAviso'),barra=dash63El('armBarra'),st=dash63El('armStatus');
+  var pct=esp&&esp.disco_total?Math.min(100,(esp.disco_total-esp.disco_livre)/esp.disco_total*100):null;
+  if(corpo)corpo.innerHTML=
+    '<b style="font-size:20px;color:var(--neon)">'+dash63Esc(s.disco_livre_gb)+' GB</b> livres no HD do computador'+
+    (pct!=null?' ('+pct.toFixed(1).replace('.',',')+'% do disco usado)':'')+'<br>'+
+    dash63Esc(s.videos)+' vídeo(s) guardado(s) ('+dash63Esc(s.videos_mb)+' MB) · '+
+    dash63Esc(s.documentos)+' registro(s) em '+apps.length+' aplicativo(s)<br>'+
+    'Versão '+dash63Esc(s.versao)+' · ligado há '+dash63Esc(s.ligado_ha)+
+    ' · último backup: '+(s.ultimo_backup?dash63Esc(String(s.ultimo_backup).slice(0,16).replace('T',' ')):'nenhum ainda');
+  if(barra&&pct!=null){barra.style.width=pct.toFixed(1)+'%';
+    barra.style.background=pct>=95?'#ff3355':(pct>=80?'#ffb020':'var(--neon)');}
+  if(aviso){
+    if(pct!=null&&pct>=95){aviso.style.color='#ff8098';aviso.textContent='⚠️ HD quase cheio no Servidor MK!';}
+    else if(pct!=null&&pct>=80){aviso.style.color='#ffcf7a';aviso.textContent='⚠️ HD passando de 80% no Servidor MK. Fique de olho.';}
+    else{aviso.style.color='#8fe3b0';aviso.textContent='Espaço tranquilo no Servidor MK.';}
+  }
+  if(st)st.textContent='Atualizado às '+dash63Hora()+' · dados do Servidor MK (principal)';
+  var grid=dash63El('grid');
+  if(grid){
+    grid.innerHTML=apps.length?apps.map(function(a){
+      var nome=(typeof g45NomeApp==='function')?g45NomeApp(a.sistema):a.sistema;
+      var projetos=(a.projetos||[]).length;
+      return '<div class="appcard"><h2>📱 '+dash63Esc(nome)+'</h2>'+
+        '<div class="nums"><div class="num"><b>'+a.documentos+'</b><span>registros</span></div>'+
+        '<div class="num"><b>'+a.midias+'</b><span>mídias</span></div>'+
+        '<div class="num"><b>'+projetos+'</b><span>projetos</span></div></div>'+
+        '<div class="meta">Guardado no Servidor MK (computador), cada projeto na sua pasta.<br>'+
+        '<a href="#" onclick="showTab(\'servidormk\');return false">Abrir na aba Servidor MK</a></div></div>';
+    }).join(''):'<div class="empty">Ainda não caiu nada no Servidor MK. Quando um sistema enviar, aparece aqui.</div>';
+  }
+  dash63Grafico(apps.map(function(a){
+    return {nome:(typeof g45NomeApp==='function')?g45NomeApp(a.sistema):a.sistema,n:a.documentos};
+  }));
+  /* Ultimos movimentos: auditoria do servidor, se responder. */
+  var tb=dash63El('recent');
+  if(tb){
+    tb.innerHTML='<tr><td colspan="3" class="empty">Conferindo os últimos movimentos no Servidor MK…</td></tr>';
+    try{
+      var ra=await dash63Fetch(base.replace(/\/+$/,'')+'/api/auditoria?limite=15',{headers:cab},10000);
+      var ja=ra.ok?await ra.json():null;
+      var lista=(ja&&(ja.auditoria||ja.registros||ja.itens))||(Array.isArray(ja)?ja:[]);
+      if(lista.length){
+        tb.innerHTML=lista.slice(0,15).map(function(x){
+          return '<tr><td>'+dash63Esc(x.sistema||x.app||'Servidor MK')+'</td><td>'+
+            dash63Esc(x.acao||x.evento||x.detalhe||x.o_que||'movimento')+
+            (x.quem?' · '+dash63Esc(x.quem):'')+'</td><td>'+
+            dash63Esc(String(x.quando||x.criado_em||x.em||'').slice(0,16).replace('T',' '))+'</td></tr>';
+        }).join('');
+      }else{
+        tb.innerHTML='<tr><td colspan="3" class="empty">Nenhum movimento registrado ainda no Servidor MK. Criar, editar ou apagar aparece aqui com quem mexeu.</td></tr>';
+      }
+    }catch(e){
+      tb.innerHTML='<tr><td colspan="3" class="empty">Não consegui ler os últimos movimentos agora; os números acima são do Servidor MK.</td></tr>';
+    }
+  }
+}
+async function dash63ListarCsmm(){
+  var base='https://nghaaqjnaqtnullqrcxl.supabase.co';
+  var chave='sb_publishable_k3x1epVbedbUQSluG26POQ_yrHKWa3V';
+  var acc={arquivos:0,videos:0,bytes:0,pastas:[''],porPasta:{}};
+  var vistos={};
+  while(acc.pastas.length){
+    var p=acc.pastas.shift();
+    if(vistos[p])continue;vistos[p]=1;
+    var offset=0;
+    while(true){
+      var r=await dash63Fetch(base+'/storage/v1/object/list/videos-360',{
+        method:'POST',
+        headers:{apikey:chave,Authorization:'Bearer '+chave,'Content-Type':'application/json'},
+        body:JSON.stringify({prefix:p,limit:1000,offset:offset,sortBy:{column:'name',order:'asc'}})
+      },12000);
+      if(!r.ok)throw new Error('CSMM respondeu '+r.status+' ao listar os arquivos.');
+      var itens=await r.json();
+      if(!Array.isArray(itens))throw new Error('CSMM respondeu de um jeito estranho ao listar.');
+      for(var i=0;i<itens.length;i++){
+        var it=itens[i];
+        if(!it||!it.name||it.name==='.emptyFolderPlaceholder')continue;
+        if(it.metadata&&typeof it.metadata.size==='number'){
+          acc.arquivos++;acc.bytes+=it.metadata.size;
+          if(/^video\//.test(it.metadata.mimetype||'')||/\.(mp4|webm|mov)$/i.test(it.name))acc.videos++;
+          var topo=(p||'raiz').split('/')[0];
+          acc.porPasta[topo]=(acc.porPasta[topo]||0)+1;
+        }else acc.pastas.push(p?p+'/'+it.name:it.name);
+      }
+      if(itens.length<1000)break;
+      offset+=1000;if(offset>20000)break;
+    }
+    if(Object.keys(vistos).length>500)break;
+  }
+  return acc;
+}
+async function dash63CarregarCsmm(){
+  var acc=await dash63ListarCsmm();
+  var limite=1024*1024*1024;
+  var livre=Math.max(0,limite-acc.bytes);
+  var pct=Math.min(100,acc.bytes/limite*100);
+  var pastas=Object.keys(acc.porPasta);
+  dash63Kpis(acc.arquivos,acc.videos,(livre/1073741824).toFixed(2).replace('.',','),pastas.length);
+  var corpo=dash63El('armCorpo'),aviso=dash63El('armAviso'),barra=dash63El('armBarra'),st=dash63El('armStatus');
+  var fmt=(typeof armFmt==='function')?armFmt:function(b){return b+' B';};
+  if(corpo)corpo.innerHTML='<b style="font-size:20px;color:var(--neon)">'+fmt(acc.bytes)+'</b> usados de <b>1 GB</b> no CSMM ('+
+    pct.toFixed(1).replace('.',',')+'%)<br>'+acc.videos+' vídeo(s) guardado(s) · '+acc.arquivos+' arquivo(s) no total<br>'+
+    'Faltam <b>'+fmt(livre)+'</b> livres na base de apoio.';
+  if(barra){barra.style.width=pct.toFixed(1)+'%';
+    barra.style.background=pct>=95?'#ff3355':(pct>=80?'#ffb020':'var(--neon)');}
+  if(aviso){aviso.style.color=pct>=80?'#ffcf7a':'#8fe3b0';
+    aviso.textContent=pct>=95?'⚠️ CSMM quase cheio!':(pct>=80?'⚠️ CSMM passando de 80%.':'Espaço tranquilo no CSMM.');}
+  if(st)st.textContent='Atualizado às '+dash63Hora()+' · dados do CSMM (apoio)';
+  var grid=dash63El('grid');
+  if(grid)grid.innerHTML=pastas.length?pastas.map(function(p){
+    return '<div class="appcard"><h2>📁 '+dash63Esc(p)+'</h2><div class="nums"><div class="num"><b>'+
+      acc.porPasta[p]+'</b><span>arquivos</span></div></div>'+
+      '<div class="meta">Pasta da base de apoio CSMM (QR da 360).</div></div>';
+  }).join(''):'<div class="empty">Nada guardado no CSMM ainda.</div>';
+  dash63Grafico(pastas.map(function(p){return {nome:p,n:acc.porPasta[p]};}));
+  var tb=dash63El('recent');
+  if(tb)tb.innerHTML=pastas.length?pastas.map(function(p){
+    return '<tr><td>'+dash63Esc(p)+'</td><td>'+acc.porPasta[p]+' arquivo(s) na base de apoio</td><td>agora</td></tr>';
+  }).join(''):'<tr><td colspan="3" class="empty">Nenhuma pasta no CSMM ainda.</td></tr>';
+}
+async function dash63Carregar(){
+  if(DASH63.carregando)return;
+  DASH63.carregando=true;
+  dash63Rotulos();
+  var id=dash63Escolha();
+  try{
+    if(id==='mk')await dash63CarregarMk();
+    else if(id==='csmm')await dash63CarregarCsmm();
+    else{
+      /* Supabase escolhido: numeros de uso e armazenamento dele. */
+      if(typeof _loadStatsV62==='function')await _loadStatsV62();
+      if(typeof _loadArmazenamentoV62==='function')await _loadArmazenamentoV62();
+    }
+  }catch(e){
+    dash63Erro(e&&e.message?e.message:'Não consegui ler os dados do servidor escolhido agora.');
+  }
+  DASH63.carregando=false;
+}
+/* Os botoes ATUALIZAR do dashboard seguem o servidor escolhido.
+   loadStats original continua rodando por tras pros usos da aba
+   Sistemas, mas nao sobrescreve o dashboard de outro servidor. */
+var _loadStatsV62=loadStats;
+loadStats=function(){
+  var p=_loadStatsV62();
+  if(dash63Escolha()!=='supabase')dash63Carregar();
+  return p;
+};
+var _renderV62=render;
+render=function(){
+  if(dash63Escolha()==='supabase')return _renderV62();
+};
+var _loadArmazenamentoV62=loadArmazenamento;
+loadArmazenamento=function(){
+  if(dash63Escolha()==='supabase')return _loadArmazenamentoV62();
+  return dash63Carregar();
+};
+(function(){
+  function iniciar(){
+    dash63Seletor();
+    dash63Rotulos();
+    v44ConferirServidores();
+    dash63Carregar();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(iniciar,500);});
+  else setTimeout(iniciar,500);
+})();
+</script>
+
 </body>
 </html>
