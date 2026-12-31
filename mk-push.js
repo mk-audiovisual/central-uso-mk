@@ -4,16 +4,44 @@
 //   <script>MKPush.botao({sistema:'central', nome:'Central MK'})</script>
 // O botão aparece nomeado; tocou, o aparelho pede permissão UMA vez e a
 // inscrição sobe pro Servidor MK (atrás da chave já gravada neste aparelho).
-// Sem Servidor MK ligado, o botão explica o que falta — nunca finge.
+// Endereço fixo + chave automática (Central v71-v73): o botão NUNCA
+// pede QR. A chave vem do cofre cifrado da Central (window.mk64Cfg),
+// que abre sozinho neste aparelho ou baixa com a senha de administrador.
+// Defeito corrigido 31/12/2026: antes só lia o cadastro antigo em texto
+// puro (mk-casa-cfg-v1), que a v64 apagou — por isso dizia "não ligado,
+// escaneie o QR" mesmo com o servidor achado e a chave salva.
 (function () {
+  var ENDERECO_FIXO = 'https://servidor.mkaudiovisualoficial.com.br';
   function cfgServidor() {
     try {
-      var c = JSON.parse(localStorage.getItem('mk-casa-cfg-v1') || '{}');
-      var end = c.endereco || c.url;
-      if (end && c.chave) return { endereco: end, chave: c.chave };
+      if (typeof window.mk64Cfg === 'function') {
+        var c = window.mk64Cfg() || {};
+        if (c.chave) return { endereco: c.urlUso || c.url || ENDERECO_FIXO, chave: c.chave };
+      }
+    } catch (e) {}
+    try {
+      var l = JSON.parse(localStorage.getItem('mk-casa-cfg-v1') || '{}');
+      if (l.chave) return { endereco: l.endereco || l.url || ENDERECO_FIXO, chave: l.chave };
     } catch (e) {}
     return null;
   }
+  function esperarChave(ms) {
+    /* O cofre cifrado abre sozinho ao carregar; se o toque veio antes,
+       espera o aviso mk64-pronto em vez de mandar escanear QR. */
+    return new Promise(function (resolve) {
+      var cfg = cfgServidor();
+      if (cfg) return resolve(cfg);
+      var fim = setTimeout(function () { resolve(cfgServidor()); }, ms || 4000);
+      window.addEventListener('mk64-pronto', function aoPronto() {
+        window.removeEventListener('mk64-pronto', aoPronto);
+        clearTimeout(fim);
+        resolve(cfgServidor());
+      });
+    });
+  }
+  var MSG_SEM_CHAVE = 'A chave ainda não chegou neste aparelho. Sem QR: aba Servidor MK → ' +
+    '“Baixar chave salva neste aparelho (sem QR)” com a tua senha, e toca aqui de novo. ' +
+    'Se já baixou, fecha e abre a Central uma vez.';
   function b64urlParaBytes(s) {
     var pad = '='.repeat((4 - s.length % 4) % 4);
     var b = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/'));
@@ -29,8 +57,8 @@
     return sub ? 'ligado' : 'desligado';
   }
   async function ligar(sistema) {
-    var cfg = cfgServidor();
-    if (!cfg) throw new Error('Este aparelho ainda não está ligado ao Servidor MK. Escaneie o QR do servidor uma vez e tente de novo.');
+    var cfg = await esperarChave(4000);
+    if (!cfg) throw new Error(MSG_SEM_CHAVE);
     if (!('serviceWorker' in navigator) || !('PushManager' in window))
       throw new Error('Este aparelho/navegador não aceita aviso com o aplicativo fechado. No iPhone, instale o aplicativo na tela de início e abra por ele.');
     var permissao = await Notification.requestPermission();
@@ -124,8 +152,8 @@
         t.disabled = true;
         try {
           await sincronizar(sistema);
-          var cfg = cfgServidor();
-          if (!cfg) throw new Error('Este aparelho ainda não está ligado ao Servidor MK.');
+          var cfg = await esperarChave(4000);
+          if (!cfg) throw new Error(MSG_SEM_CHAVE);
           var r = await fetch(cfg.endereco.replace(/\/$/, '') + '/api/avisos-servidor/testar', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-MK-Chave': cfg.chave },
@@ -142,4 +170,5 @@
     return b;
   }
   window.MKPush = { botao: botao, ligar: ligar, desligar: desligar, estado: estado, sincronizar: sincronizar };
+  window.addEventListener('mk64-pronto', function () { sincronizar('central'); });
 })();

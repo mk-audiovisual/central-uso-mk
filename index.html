@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v75 — Painel Corporativo</title>
+<title>Central MK v77 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -567,7 +567,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v75</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v77</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -5277,8 +5277,8 @@ async function g46TelaEnergia(){g45El('g45Extra').innerHTML='';
     '<div id="g70Topo" style="position:absolute;top:0;left:0;right:0;padding:10px 14px;display:flex;gap:10px;align-items:center;background:linear-gradient(rgba(0,0,0,.75),transparent);color:#fff;font-size:16px;font-weight:800">'+
     '<span id="g70AoVivo" style="color:#ff5252">●</span><span id="g70Status">Conectando ao vivo…</span>'+
     '<span style="flex:1"></span><span id="g70Fps" style="font-weight:600;color:#ffe9a8"></span></div>'+
-    '<button type="button" onclick="g70MostrarBarra()" title="Controles" style="position:absolute;right:14px;bottom:14px;width:58px;height:58px;border-radius:50%;border:2px solid #d4af37;background:rgba(0,0,0,.65);color:#f5c542;font-size:26px;cursor:pointer">☰</button>'+
-    '<div id="g70Barra" ontouchstart="g70MostrarBarra()" style="position:absolute;left:0;right:0;bottom:0;padding:10px;background:linear-gradient(transparent,rgba(0,0,0,.85));display:none">'+
+    '<button type="button" onclick="g70Menu()" title="Menu" style="position:absolute;right:14px;bottom:14px;width:58px;height:58px;border-radius:50%;border:2px solid #d4af37;background:rgba(0,0,0,.65);color:#f5c542;font-size:26px;cursor:pointer">☰</button>'+
+    '<div id="g70Barra" style="position:absolute;left:0;right:0;bottom:0;padding:10px;background:linear-gradient(transparent,rgba(0,0,0,.85));display:none">'+
     '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center">'+
     '<span style="color:#ffe9a8;font-size:15px;font-weight:800">Como mexer:</span>'+
     '<button id="g70BtnTouch" onclick="g70Entrada(\'touch\')" style="font-size:16px;font-weight:800;padding:12px 14px">👆 Touchscreen</button>'+
@@ -5291,12 +5291,14 @@ async function g46TelaEnergia(){g45El('g45Extra').innerHTML='';
     '<button onclick="g66Rolar(3)" style="font-size:16px;padding:12px 14px">⬆️ Rolar</button>'+
     '<button onclick="g66Rolar(-3)" style="font-size:16px;padding:12px 14px">⬇️ Rolar</button>'+
     '<button onclick="g70Teclado()" style="font-size:16px;padding:12px 14px">⌨️ Teclado</button>'+
+    '<button id="g70BtnAudio" onclick="g70Audio()" style="font-size:16px;font-weight:800;padding:12px 14px">🔇 Ouvir áudio: desligado</button>'+
+    '<button id="g70BtnMic" onclick="g70Microfone()" style="font-size:16px;font-weight:800;padding:12px 14px">🎤 Falar pelo tablet: desligado</button>'+
     '<button id="g70BtnQualidade" onclick="g70Qualidade()" style="font-size:16px;padding:12px 14px">📺 Qualidade: Boa</button>'+
     '<button onclick="g66TelaCheia()" style="font-size:16px;padding:12px 14px">⛶ Tela cheia</button>'+
     '<button onclick="g70Fechar()" style="font-size:16px;padding:12px 14px;background:#7a1f1f;color:#fff">✕ Fechar</button></div>'+
     '<div id="g70Teclado" style="display:none;margin-top:10px">'+
     '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center">'+
-    '<input id="g70Texto" type="text" autocomplete="off" placeholder="Escreva aqui e toque em Digitar" onfocus="g70MostrarBarra()" style="flex:1;min-width:220px;max-width:520px;font-size:18px;padding:13px;border-radius:10px">'+
+    '<input id="g70Texto" type="text" autocomplete="off" placeholder="Escreva aqui e toque em Digitar" style="flex:1;min-width:220px;max-width:520px;font-size:18px;padding:13px;border-radius:10px">'+
     '<button onclick="g66Digitar()" style="font-size:17px;font-weight:800;padding:13px 18px">⌨️ Digitar</button>'+
     '<button onclick="g66Tecla(\'enter\')" style="font-size:16px;padding:12px 14px">⏎ Enter</button>'+
     '<button onclick="g66Tecla(\'backspace\')" style="font-size:16px;padding:12px 14px">⌫ Apagar</button>'+
@@ -5388,13 +5390,16 @@ var G70={aberto:false,abort:null,qualidade:1,tentativas:0,reiniciar:false,
               {nome:'Nítida',largura:1920,fps:15,q:72}],
   decodificando:false,pendente:null,aspecto:0,
   entrada:(function(){try{return localStorage.getItem('mk-tv-entrada')==='mouse'?'mouse':'touch';}catch(e){return 'touch';}})(),
-  cursor:{x:.5,y:.5},mouseIni:null,mouseTimer:null,mouseUltimoMover:0};
+  cursor:{x:.5,y:.5},mouseIni:null,mouseTimer:null,mouseUltimoMover:0,
+  ouvir:(function(){try{return localStorage.getItem('mk-tv-ouvir')==='1';}catch(e){return false;}})(),
+  audioAbort:null,audioCtx:null,audioProxima:0,audioLigado:false,
+  micLigado:false,micStream:null,micCtx:null,micProc:null,micFila:[],micTimer:null};
 function g70Status(t){var e=g45El('g70Status');if(e)e.textContent=t;}
 function g70SoFoto(){var p=g45El('g66Remoto');if(p)p.style.display='block';g66Modo(G66.modo||'clique');g66LigarToque();g46VerTela();}
 async function g66RemotoLigar(){
   var tv=g45El('g70Tv');if(!tv)return;
   G70.aberto=true;G70.tentativas=0;G66.ligado=true;
-  tv.style.display='block';g66Modo('clique');g66LigarToque();g70Entrada(G70.entrada);g70MostrarBarra();
+  tv.style.display='block';g66Modo('clique');g66LigarToque();g70Entrada(G70.entrada);g70EsconderBarra();g70AudioBotao();g70MicBotao();if(G70.ouvir)g70AudioLigar();
   g70Status('Conectando ao vivo…');
   var girar=function(){try{if(screen.orientation&&screen.orientation.lock){var q=screen.orientation.lock('landscape');if(q&&q.catch)q.catch(function(){});}}catch(e){}};
   try{var p=tv.requestFullscreen&&tv.requestFullscreen();
@@ -5402,31 +5407,155 @@ async function g66RemotoLigar(){
   g70Transmitir();
 }
 function g70Fechar(){
-  G70.aberto=false;G66.ligado=false;
+  G70.aberto=false;G66.ligado=false;g70AudioParar();g70MicParar();
   if(G70.abort)try{G70.abort.abort();}catch(e){}
   var tv=g45El('g70Tv');if(tv)tv.style.display='none';var cur=g45El('g70Cursor');if(cur)cur.style.display='none';
   try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}
   try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}
 }
-function g70MostrarBarra(){
+function g70MostrarBarra(){ /* v76: so quem chama e o menuzinho */
   var b=g45El('g70Barra');if(!b)return;b.style.display='block';
   var topo=g45El('g70Topo');if(topo)topo.style.opacity='1';
-  if(G70.barraTimer)clearTimeout(G70.barraTimer);
-  G70.barraTimer=setTimeout(function(){b.style.display='none';
-    var t=g45El('g70Topo');if(t)t.style.opacity='.35';},5000);
 }
-function g70Teclado(){var t=g45El('g70Teclado');if(t)t.style.display=(t.style.display==='none'?'block':'none');g70MostrarBarra();
+function g70EsconderBarra(){
+  var b=g45El('g70Barra');if(b)b.style.display='none';
+  var topo=g45El('g70Topo');if(topo)topo.style.opacity='.35';
+}
+function g70Menu(){ /* v76 dono: barrazinha dentro do menuzinho, so mostra ao clicar */
+  var b=g45El('g70Barra');if(!b)return;
+  if(b.style.display==='block')g70EsconderBarra();else g70MostrarBarra();
+}
+function g70Teclado(){var t=g45El('g70Teclado');if(t)t.style.display=(t.style.display==='none'?'block':'none');
   var c=g45El('g70Texto');if(c&&t.style.display==='block')c.focus();}
 function g70Qualidade(){
   G70.qualidade=(G70.qualidade+1)%G70.qualidades.length;
   var b=g45El('g70BtnQualidade');if(b)b.textContent='📺 Qualidade: '+G70.qualidades[G70.qualidade].nome;
   G70.reiniciar=true;G70.tentativas=0;
   if(G70.abort)try{G70.abort.abort();}catch(e){}
-  g70MostrarBarra();
 }
 function g66TelaCheia(){var tv=g45El('g70Tv');
   try{if(document.fullscreenElement)document.exitFullscreen();
       else if(tv&&tv.requestFullscreen)tv.requestFullscreen();}catch(e){}}
+
+/* Central v76 — audio da TV (dono 31/12 06:42): escolher ouvir o
+   computador; falar e ouvir pelo tablet. Som PC->tablet PCM ao vivo;
+   microfone do tablet -> alto-falante do PC (16k mono). */
+function g70AudioBotao(){var b=g45El('g70BtnAudio');if(!b)return;
+  b.textContent=G70.ouvir?'🔊 Ouvir áudio: ligado':'🔇 Ouvir áudio: desligado';
+  b.style.outline=G70.ouvir?'3px solid #f5c542':'none';}
+function g70MicBotao(){var b=g45El('g70BtnMic');if(!b)return;
+  b.textContent=G70.micLigado?'🎤 Falar pelo tablet: ligado':'🎤 Falar pelo tablet: desligado';
+  b.style.outline=G70.micLigado?'3px solid #f5c542':'none';}
+function g70Audio(){
+  G70.ouvir=!G70.ouvir;
+  try{localStorage.setItem('mk-tv-ouvir',G70.ouvir?'1':'0');}catch(e){}
+  g70AudioBotao();
+  if(G70.ouvir)g70AudioLigar();else g70AudioParar();
+}
+function g70AudioParar(){
+  G70.audioLigado=false;
+  if(G70.audioAbort)try{G70.audioAbort.abort();}catch(e){}
+  G70.audioAbort=null;
+  if(G70.audioCtx)try{G70.audioCtx.close();}catch(e){}
+  G70.audioCtx=null;
+}
+async function g70AudioLigar(){
+  if(G70.audioLigado||!G70.aberto)return;
+  G70.audioLigado=true;
+  var m=g45El('g70Msg');
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)throw new Error('Este navegador nao toca o audio da TV.');
+    G70.audioCtx=new AC();G70.audioProxima=0;
+    if(G70.audioCtx.state==='suspended')await G70.audioCtx.resume();
+    G70.audioAbort=('AbortController' in window)?new AbortController():null;
+    var r=await fetch(smkBase()+'/api/remoto/audio',
+      {headers:{'X-MK-Chave':String(smkCfg().chave||'')},
+       signal:G70.audioAbort?G70.audioAbort.signal:undefined});
+    if(!r.ok){var t=await r.text(),mm='';try{mm=JSON.parse(t).erro||''}catch(e){}
+      throw new Error(mm||('O servidor respondeu '+r.status+'.'));}
+    var taxa=parseInt(r.headers.get('X-Audio-Taxa')||'48000',10)||48000;
+    var canais=parseInt(r.headers.get('X-Audio-Canais')||'2',10)||2;
+    if(m)m.textContent='🔊 Ouvindo o áudio do computador.';
+    var leitor=r.body.getReader(),resto=new Uint8Array(0);
+    while(G70.audioLigado&&G70.aberto){
+      var parte=await leitor.read();if(parte.done)break;
+      var buf=new Uint8Array(resto.length+parte.value.length);
+      buf.set(resto);buf.set(parte.value,resto.length);
+      var bytesQuadro=2*canais,util=Math.floor(buf.length/bytesQuadro)*bytesQuadro;
+      resto=buf.slice(util);buf=buf.slice(0,util);
+      if(!buf.length)continue;
+      var quadros=buf.length/bytesQuadro;
+      var audioBuf=G70.audioCtx.createBuffer(canais,quadros,taxa);
+      var vista=new DataView(buf.buffer,buf.byteOffset,buf.byteLength);
+      for(var c=0;c<canais;c++){var canal=audioBuf.getChannelData(c);
+        for(var i=0;i<quadros;i++)canal[i]=vista.getInt16((i*canais+c)*2,true)/32768;}
+      var fonte=G70.audioCtx.createBufferSource();fonte.buffer=audioBuf;
+      fonte.connect(G70.audioCtx.destination);
+      var agora=G70.audioCtx.currentTime;
+      if(G70.audioProxima<agora+0.05)G70.audioProxima=agora+0.05;
+      if(G70.audioProxima>agora+0.6)G70.audioProxima=agora+0.05; /* atraso nao acumula */
+      fonte.start(G70.audioProxima);G70.audioProxima+=audioBuf.duration;
+    }
+  }catch(e){
+    if(G70.audioLigado&&m)m.textContent='🔇 Áudio: '+e.message;
+  }finally{
+    var estava=G70.audioLigado;G70.audioLigado=false;
+    if(estava&&G70.ouvir&&G70.aberto)
+      setTimeout(function(){if(G70.ouvir&&G70.aberto)g70AudioLigar();},2000);
+  }
+}
+function g70Microfone(){if(G70.micLigado)g70MicParar();else g70MicLigar();}
+function g70MicParar(){
+  G70.micLigado=false;g70MicBotao();
+  if(G70.micTimer)clearInterval(G70.micTimer);G70.micTimer=null;
+  if(G70.micProc)try{G70.micProc.disconnect();}catch(e){}G70.micProc=null;
+  if(G70.micStream)G70.micStream.getTracks().forEach(function(t){t.stop();});
+  G70.micStream=null;
+  if(G70.micCtx)try{G70.micCtx.close();}catch(e){}G70.micCtx=null;
+  G70.micFila=[];
+}
+async function g70MicLigar(){
+  var m=g45El('g70Msg');
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)
+      throw new Error('Este navegador nao libera o microfone. Abra a Central no Chrome instalado.');
+    G70.micStream=await navigator.mediaDevices.getUserMedia(
+      {audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    var AC=window.AudioContext||window.webkitAudioContext;
+    G70.micCtx=new AC();
+    if(G70.micCtx.state==='suspended')await G70.micCtx.resume();
+    var fonte=G70.micCtx.createMediaStreamSource(G70.micStream);
+    var proc=G70.micCtx.createScriptProcessor(4096,1,1);G70.micProc=proc;
+    var taxa=G70.micCtx.sampleRate,razao=taxa/16000;
+    proc.onaudioprocess=function(ev){
+      if(!G70.micLigado)return;
+      var entrada=ev.inputBuffer.getChannelData(0);
+      var n=Math.floor(entrada.length/razao),pcm=new Int16Array(n);
+      for(var i=0;i<n;i++){var v=entrada[Math.floor(i*razao)];
+        pcm[i]=Math.max(-32768,Math.min(32767,Math.round(v*32767)));}
+      G70.micFila.push(pcm);
+      if(G70.micFila.length>12)G70.micFila.splice(0,G70.micFila.length-12);
+    };
+    fonte.connect(proc);proc.connect(G70.micCtx.destination);
+    G70.micLigado=true;g70MicBotao();
+    if(m)m.textContent='🎤 Falando pelo tablet: sua voz sai no computador.';
+    G70.micTimer=setInterval(async function(){
+      if(!G70.micLigado||!G70.micFila.length)return;
+      var pedacos=G70.micFila.splice(0,G70.micFila.length);
+      var total=pedacos.reduce(function(a,p){return a+p.length;},0);
+      var junto=new Int16Array(total),pos=0;
+      pedacos.forEach(function(p){junto.set(p,pos);pos+=p.length;});
+      try{await fetch(smkBase()+'/api/remoto/microfone',{method:'POST',
+        headers:{'X-MK-Chave':String(smkCfg().chave||''),'Content-Type':'application/octet-stream'},
+        body:junto.buffer});}catch(e){}
+    },250);
+  }catch(e){
+    g70MicParar();
+    if(m)m.textContent='🎤 Microfone: '+(e.name==='NotAllowedError'
+      ?'permissao negada. Toque no cadeado do navegador e permita o microfone.':e.message);
+  }
+}
 function g70MostrarQuadro(jpeg){
   /* v75: nunca fila de quadro velho — se ainda decodifica, guarda so o
      mais novo e descarta os do meio (latencia nao acumula). */
@@ -5546,7 +5675,6 @@ function g70Entrada(modo){
   if(m)m.textContent=(G70.entrada==='mouse')
     ?'🖱️ Mouse manual: arraste o dedo pra mover o cursor, toque pra clicar, segure pra botão direito.'
     :'👆 Touchscreen: toque direto onde você quer clicar.';
-  g70MostrarBarra();
 }
 function g70CaixaImagem(){
   var tv=g45El('g70Tv');if(!tv)return null;
@@ -5645,7 +5773,7 @@ async function g66Comando(corpo){
     if(m2)m2.textContent='✅ '+(j.aviso||'Feito.');
     /* v75: nao reabre a barra a cada toque (tapava a tela) */
   }catch(e){var t='❌ '+e.message;
-    if(m)m.textContent=t;if(m2)m2.textContent=t;g70MostrarBarra();}
+    if(m)m.textContent=t;if(m2)m2.textContent=t;}
 }
 function g66Rolar(q){g66Comando({acao:'rolar',x:.5,y:.5,qtd:q});}
 function g66Tecla(t){g66Comando({acao:'tecla',tecla:t});}
