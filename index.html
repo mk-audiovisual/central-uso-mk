@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v83 — Painel Corporativo</title>
+<title>Central MK v84 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -568,7 +568,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v83</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v84</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -5350,137 +5350,7 @@ function g45QrPrincipal(){var el=g45El('g45QrPrincipal');if(!el)return;
 async function g45ImprimirFolhaQr(){
   try{var svg=await g45SvgQr(),end=g45Esc(g45EnderecoQr()),hoje=new Date().toLocaleDateString('pt-BR');
     var w=window.open('','_blank');if(!w){g45Msg('O navegador bloqueou a janela de impressão. Libere pop-up para esta página.',1);return;}
-    w.document.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Servidor MK — QR de acesso</title><style>@page{size:A4;margin:12mm}body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#0a0a0a;color:#f5e9c8;-webkit-print-color-adjust:exact;print-color-adjust:exact}.folha{min-height:96vh;border:3px solid #b8912f;border-radius:18px;padding:28px;text-align:center}h1{color:#e8c15a;font-size:34px;margin:0}.sub{color:#d8c690;font-size:17px;margin:6px 0 18px}.qr{background:#fff;display:inline-block;padding:18px;border-radius:14px}.qr svg{width:120mm;height:120mm}ol{text-align:left;font-size:19px;line-height:1.55;max-width:150mm;margin:20px auto}.aviso{border:2px solid #c0392b;color:#ffb3a7;border-radius:12px;padding:14px;font-size:18px;max-width:150mm;margin:14px auto}.end{font-size:15px;color:#d8c690;word-break:break-all}.rodape{margin-top:16px;color:#e8c15a;font-weight:700}</style></head><body><div class="folha"><h1>Servidor MK</h1><div class="sub">QR de acesso ao servidor de casa · Mikael e Claudinho</div><div class="qr">'+svg+'</div><ol><li>Abra o aplicativo (Plataforma 360 ou Galeria) no aparelho que vai ligar.</li><li>Toque na <b>engrenagem ⚙ → Servidores → 🖥 Servidor MK</b> e depois em <b>📷 Escanear QR</b>.</li><li>Aponte a câmera para este código: endereço + chave preenchem sozinhos e a ligação é testada.</li></ol><div class="aviso">⚠️ <b>Este papel é igual à senha do servidor: quem pegar, entra.</b> Guarde em lugar seguro, não fotografe para mandar a ninguém. Se trocar a chave, este QR perde a validade — imprima outro.</div><div class="end">Endereço dentro do QR: '+end+'<br>Impresso em '+hoje+'. Endereço de túnel muda ao reiniciar o computador; se mudar, imprima folha nova.</div><div class="rodape">MK Audiovisual — o seu sonho junto com a nossa tecnologia.</div></div><script>window.onload=()=>setTimeout(()=>window.print(),350)<\/script>
-<!-- Central v82 — Chamada de voz fluida (dono 31/12/2026): conversa continua de verdade,
-     mic reabre sozinho apos cada resposta, sem apertar botao a cada frase. -->
-<style>
-#mkLigarBtn{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:9998;background:linear-gradient(180deg,#2e9e4f,#1e7a38);color:#fff;border:2px solid #d4af37;border-radius:999px;padding:16px 24px;font-size:18px;letter-spacing:.2px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.5);cursor:pointer;display:none}
-#mkLigarBtn:active{transform:scale(.97)}
-#mkChamada{position:fixed;inset:0;z-index:10000;background:radial-gradient(ellipse at 50% 30%,#1a2436,#05070c 75%);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:34px 18px calc(26px + env(safe-area-inset-bottom));text-align:center}
-#mkChamada.aberta{display:flex}
-#mkChamada .nome{font-size:26px;font-weight:800;color:#f3d67b}
-#mkChamada .estado{font-size:17px;opacity:.92;margin-top:6px;min-height:24px}
-#mkChamada .onda{display:flex;gap:6px;align-items:center;height:90px}
-#mkChamada .onda i{width:9px;border-radius:9px;background:#d4af37;height:16px;transition:height .18s}
-#mkChamada.ouvindo .onda i{animation:mkOnda .7s infinite alternate}
-#mkChamada.falando .onda i{background:#4fc3f7;animation:mkOnda .45s infinite alternate}
-#mkChamada .onda i:nth-child(2n){animation-delay:.15s}#mkChamada .onda i:nth-child(3n){animation-delay:.3s}
-@keyframes mkOnda{from{height:14px}to{height:78px}}
-#mkChamadaTxt{max-width:640px;font-size:18px;line-height:1.5;min-height:84px;padding:0 8px}
-#mkChamada .botoes{display:flex;gap:26px;align-items:center}
-#mkChamada button{border:0;border-radius:50%;width:76px;height:76px;font-size:32px;cursor:pointer;color:#fff}
-#mkDesligar{background:#c62828}
-#mkCortar{background:#37474f}
-#mkChamada .rotulo{font-size:13px;margin-top:6px;opacity:.9}
-#mkChamada .limite{font-size:13px;opacity:.75;max-width:560px;line-height:1.45}
-</style>
-<button type="button" id="mkLigarBtn">📞 Ligar pro assistente</button>
-<section id="mkChamada" aria-label="Chamada de voz com o MK Assistente">
-  <div><div class="nome">MK Assistente</div><div class="estado" id="mkChamadaEstado">ligando…</div></div>
-  <div class="onda"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <div id="mkChamadaTxt"></div>
-  <div>
-    <div class="botoes">
-      <div><button type="button" id="mkCortar" title="Falar por cima">🎤</button><div class="rotulo">falar por cima</div></div>
-      <div><button type="button" id="mkDesligar" title="Desligar">📞</button><div class="rotulo">desligar</div></div>
-    </div>
-    <p class="limite">Chamada de voz da Central: fala que eu escuto, respondo falando e já volto a te ouvir, sem apertar botão. Executo os comandos reais da Central e do Servidor MK; modificação só com a tua senha. Voz e ouvido são deste aparelho.</p>
-  </div>
-</section>
-<script id="v82-chamada-js">
-(function(){
-"use strict";
-var btn=document.getElementById("mkLigarBtn"),tela=document.getElementById("mkChamada"),
-    est=document.getElementById("mkChamadaEstado"),txt=document.getElementById("mkChamadaTxt"),
-    msgs=document.getElementById("mkIaMsgs");
-var emChamada=false,rec=null,esperandoResposta=false,ultimaFalada="",wake=null;
-function logado(){var g=document.getElementById("mkGate49");
-  if(g&&getComputedStyle(g).display!=="none")return false;
-  return sessionStorage.getItem("mk-admin")==="1"||window.ADMIN_OK===true;}
-setInterval(function(){btn.style.display=(logado()&&!emChamada)?"block":"none";},1000);
-function estado(classe,rotulo){tela.className="aberta "+classe;est.textContent=rotulo;}
-function vozPt(){try{var vs=speechSynthesis.getVoices().filter(function(v){return /^pt/i.test(v.lang);});
-  return vs.filter(function(v){return /br/i.test(v.lang);})[0]||vs[0]||null;}catch(e){return null;}}
-function falarNaChamada(t){
-  if(!emChamada)return;
-  txt.textContent=t;estado("falando","falando… toca no microfone pra falar por cima");
-  if(!("speechSynthesis" in window)){ouvir();return;}
-  try{speechSynthesis.cancel();
-    var u=new SpeechSynthesisUtterance(String(t).replace(/[🖥💾🗄⚠️📺🗺🔒❓✅❌🔄⏻🔁↩🎤🔇🔊✕➤📞•]/g," "));
-    u.lang="pt-BR";u.rate=1.0;var v=vozPt();if(v)u.voice=v;
-    u.onend=u.onerror=function(){if(emChamada)ouvir();};
-    speechSynthesis.speak(u);
-  }catch(e){ouvir();}
-}
-function ouvir(){
-  if(!emChamada||esperandoResposta)return;
-  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){estado("","este navegador não transcreve voz aqui");txt.textContent="Abre a Central no Chrome deste aparelho pra chamada de voz, ou usa o chat escrito do assistente.";return;}
-  try{
-    rec=new SR();rec.lang="pt-BR";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
-    var final="";
-    rec.onstart=function(){estado("ouvindo","ouvindo você… pode falar");};
-    rec.onresult=function(ev){
-      var parcial="";
-      for(var i=ev.resultIndex;i<ev.results.length;i++){
-        if(ev.results[i].isFinal)final+=ev.results[i][0].transcript;
-        else parcial+=ev.results[i][0].transcript;
-      }
-      txt.textContent=parcial||final;
-      if(final.trim()){
-        var dito=final.trim();final="";
-        if(/^(desligar|desliga|encerrar|tchau|pode desligar)$/i.test(dito)){desligar();return;}
-        esperandoResposta=true;estado("","pensando…");
-        try{rec.stop();}catch(e){}
-        if(window.__mkIa&&window.__mkIa.enviar)window.__mkIa.enviar(dito);
-        else{esperandoResposta=false;ouvir();}
-        setTimeout(function(){if(emChamada&&esperandoResposta){esperandoResposta=false;ouvir();}},25000);
-      }
-    };
-    rec.onerror=function(ev){
-      if(!emChamada)return;
-      if(ev&&ev.error==="not-allowed"){estado("","microfone bloqueado");txt.textContent="Libera o microfone pra Central nas permissões do navegador e liga de novo.";}
-      else if(ev&&ev.error!=="aborted"&&!esperandoResposta)setTimeout(ouvir,600);
-    };
-    rec.onend=function(){rec=null;if(emChamada&&!esperandoResposta&&tela.className.indexOf("falando")<0)setTimeout(ouvir,350);};
-    rec.start();
-  }catch(e){setTimeout(ouvir,800);}
-}
-/* Resposta nova do assistente no chat vira fala na chamada e reabre o ouvido. */
-if(msgs&&window.MutationObserver){
-  new MutationObserver(function(muts){
-    if(!emChamada)return;
-    muts.forEach(function(m){m.addedNodes.forEach(function(n){
-      if(n.className&&String(n.className).indexOf("mkIaMsg")>=0&&String(n.className).indexOf("dele")<0){
-        var t=n.textContent||"";
-        if(t&&t!==ultimaFalada){ultimaFalada=t;esperandoResposta=false;falarNaChamada(t);}
-      }});});
-  }).observe(msgs,{childList:true});
-}
-function ligar(){
-  if(!logado())return;
-  emChamada=true;esperandoResposta=false;ultimaFalada="";
-  btn.style.display="none";tela.className="aberta";
-  try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(w){wake=w;}).catch(function(){});}catch(e){}
-  falarNaChamada("Oi, Claudinho. Ligado. Pode falar comigo: estado do servidor, disco, backup, avisos, abrir a TV, o mapa. Eu respondo falando e volto a te ouvir sozinho.");
-}
-function desligar(){
-  emChamada=false;esperandoResposta=false;
-  try{if(rec)rec.stop();}catch(e){}
-  try{speechSynthesis.cancel();}catch(e){}
-  try{if(wake)wake.release();}catch(e){}
-  tela.className="";btn.style.display=logado()?"block":"none";
-}
-btn.onclick=ligar;
-document.getElementById("mkDesligar").onclick=desligar;
-document.getElementById("mkCortar").onclick=function(){
-  try{speechSynthesis.cancel();}catch(e){}
-  esperandoResposta=false;ouvir();
-};
-window.__mkChamada={ligar:ligar,desligar:desligar};
-})();
-</script>
-</body></html>');
+    w.document.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Servidor MK — QR de acesso</title><style>@page{size:A4;margin:12mm}body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#0a0a0a;color:#f5e9c8;-webkit-print-color-adjust:exact;print-color-adjust:exact}.folha{min-height:96vh;border:3px solid #b8912f;border-radius:18px;padding:28px;text-align:center}h1{color:#e8c15a;font-size:34px;margin:0}.sub{color:#d8c690;font-size:17px;margin:6px 0 18px}.qr{background:#fff;display:inline-block;padding:18px;border-radius:14px}.qr svg{width:120mm;height:120mm}ol{text-align:left;font-size:19px;line-height:1.55;max-width:150mm;margin:20px auto}.aviso{border:2px solid #c0392b;color:#ffb3a7;border-radius:12px;padding:14px;font-size:18px;max-width:150mm;margin:14px auto}.end{font-size:15px;color:#d8c690;word-break:break-all}.rodape{margin-top:16px;color:#e8c15a;font-weight:700}</style></head><body><div class="folha"><h1>Servidor MK</h1><div class="sub">QR de acesso ao servidor de casa · Mikael e Claudinho</div><div class="qr">'+svg+'</div><ol><li>Abra o aplicativo (Plataforma 360 ou Galeria) no aparelho que vai ligar.</li><li>Toque na <b>engrenagem ⚙ → Servidores → 🖥 Servidor MK</b> e depois em <b>📷 Escanear QR</b>.</li><li>Aponte a câmera para este código: endereço + chave preenchem sozinhos e a ligação é testada.</li></ol><div class="aviso">⚠️ <b>Este papel é igual à senha do servidor: quem pegar, entra.</b> Guarde em lugar seguro, não fotografe para mandar a ninguém. Se trocar a chave, este QR perde a validade — imprima outro.</div><div class="end">Endereço dentro do QR: '+end+'<br>Impresso em '+hoje+'. Endereço de túnel muda ao reiniciar o computador; se mudar, imprima folha nova.</div><div class="rodape">MK Audiovisual — o seu sonho junto com a nossa tecnologia.</div></div><scr'+'ipt>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>');
     w.document.close();
   }catch(e){g45Msg('Não consegui montar a folha: '+e.message,1);}}
 function g45BaixarConfig(){var a=document.createElement('a');
@@ -8164,6 +8034,136 @@ micBtn.onclick=function(){
   }catch(e){ouvindo=null;responder("Não consegui abrir o microfone agora. Escreva pra mim que eu executo igual.","aviso");}
 };
 window.__mkIa={classificar:mkIaClassificar,enviar:enviar,abrir:abrirChat};
+})();
+</script>
+
+<!-- Central v82 — Chamada de voz fluida (dono 31/12/2026): conversa continua de verdade,
+     mic reabre sozinho apos cada resposta, sem apertar botao a cada frase. -->
+<style>
+#mkLigarBtn{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:9998;background:linear-gradient(180deg,#2e9e4f,#1e7a38);color:#fff;border:2px solid #d4af37;border-radius:999px;padding:16px 24px;font-size:18px;letter-spacing:.2px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.5);cursor:pointer;display:none}
+#mkLigarBtn:active{transform:scale(.97)}
+#mkChamada{position:fixed;inset:0;z-index:10000;background:radial-gradient(ellipse at 50% 30%,#1a2436,#05070c 75%);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:34px 18px calc(26px + env(safe-area-inset-bottom));text-align:center}
+#mkChamada.aberta{display:flex}
+#mkChamada .nome{font-size:26px;font-weight:800;color:#f3d67b}
+#mkChamada .estado{font-size:17px;opacity:.92;margin-top:6px;min-height:24px}
+#mkChamada .onda{display:flex;gap:6px;align-items:center;height:90px}
+#mkChamada .onda i{width:9px;border-radius:9px;background:#d4af37;height:16px;transition:height .18s}
+#mkChamada.ouvindo .onda i{animation:mkOnda .7s infinite alternate}
+#mkChamada.falando .onda i{background:#4fc3f7;animation:mkOnda .45s infinite alternate}
+#mkChamada .onda i:nth-child(2n){animation-delay:.15s}#mkChamada .onda i:nth-child(3n){animation-delay:.3s}
+@keyframes mkOnda{from{height:14px}to{height:78px}}
+#mkChamadaTxt{max-width:640px;font-size:18px;line-height:1.5;min-height:84px;padding:0 8px}
+#mkChamada .botoes{display:flex;gap:26px;align-items:center}
+#mkChamada button{border:0;border-radius:50%;width:76px;height:76px;font-size:32px;cursor:pointer;color:#fff}
+#mkDesligar{background:#c62828}
+#mkCortar{background:#37474f}
+#mkChamada .rotulo{font-size:13px;margin-top:6px;opacity:.9}
+#mkChamada .limite{font-size:13px;opacity:.75;max-width:560px;line-height:1.45}
+</style>
+<button type="button" id="mkLigarBtn">📞 Ligar pro assistente</button>
+<section id="mkChamada" aria-label="Chamada de voz com o MK Assistente">
+  <div><div class="nome">MK Assistente</div><div class="estado" id="mkChamadaEstado">ligando…</div></div>
+  <div class="onda"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="mkChamadaTxt"></div>
+  <div>
+    <div class="botoes">
+      <div><button type="button" id="mkCortar" title="Falar por cima">🎤</button><div class="rotulo">falar por cima</div></div>
+      <div><button type="button" id="mkDesligar" title="Desligar">📞</button><div class="rotulo">desligar</div></div>
+    </div>
+    <p class="limite">Chamada de voz da Central: fala que eu escuto, respondo falando e já volto a te ouvir, sem apertar botão. Executo os comandos reais da Central e do Servidor MK; modificação só com a tua senha. Voz e ouvido são deste aparelho.</p>
+  </div>
+</section>
+<script id="v82-chamada-js">
+(function(){
+"use strict";
+var btn=document.getElementById("mkLigarBtn"),tela=document.getElementById("mkChamada"),
+    est=document.getElementById("mkChamadaEstado"),txt=document.getElementById("mkChamadaTxt"),
+    msgs=document.getElementById("mkIaMsgs");
+var emChamada=false,rec=null,esperandoResposta=false,ultimaFalada="",wake=null;
+function logado(){var g=document.getElementById("mkGate49");
+  if(g&&getComputedStyle(g).display!=="none")return false;
+  return sessionStorage.getItem("mk-admin")==="1"||window.ADMIN_OK===true;}
+setInterval(function(){btn.style.display=(logado()&&!emChamada)?"block":"none";},1000);
+function estado(classe,rotulo){tela.className="aberta "+classe;est.textContent=rotulo;}
+function vozPt(){try{var vs=speechSynthesis.getVoices().filter(function(v){return /^pt/i.test(v.lang);});
+  return vs.filter(function(v){return /br/i.test(v.lang);})[0]||vs[0]||null;}catch(e){return null;}}
+function falarNaChamada(t){
+  if(!emChamada)return;
+  txt.textContent=t;estado("falando","falando… toca no microfone pra falar por cima");
+  if(!("speechSynthesis" in window)){ouvir();return;}
+  try{speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(String(t).replace(/[🖥💾🗄⚠️📺🗺🔒❓✅❌🔄⏻🔁↩🎤🔇🔊✕➤📞•]/g," "));
+    u.lang="pt-BR";u.rate=1.0;var v=vozPt();if(v)u.voice=v;
+    u.onend=u.onerror=function(){if(emChamada)ouvir();};
+    speechSynthesis.speak(u);
+  }catch(e){ouvir();}
+}
+function ouvir(){
+  if(!emChamada||esperandoResposta)return;
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){estado("","este navegador não transcreve voz aqui");txt.textContent="Abre a Central no Chrome deste aparelho pra chamada de voz, ou usa o chat escrito do assistente.";return;}
+  try{
+    rec=new SR();rec.lang="pt-BR";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+    var final="";
+    rec.onstart=function(){estado("ouvindo","ouvindo você… pode falar");};
+    rec.onresult=function(ev){
+      var parcial="";
+      for(var i=ev.resultIndex;i<ev.results.length;i++){
+        if(ev.results[i].isFinal)final+=ev.results[i][0].transcript;
+        else parcial+=ev.results[i][0].transcript;
+      }
+      txt.textContent=parcial||final;
+      if(final.trim()){
+        var dito=final.trim();final="";
+        if(/^(desligar|desliga|encerrar|tchau|pode desligar)$/i.test(dito)){desligar();return;}
+        esperandoResposta=true;estado("","pensando…");
+        try{rec.stop();}catch(e){}
+        if(window.__mkIa&&window.__mkIa.enviar)window.__mkIa.enviar(dito);
+        else{esperandoResposta=false;ouvir();}
+        setTimeout(function(){if(emChamada&&esperandoResposta){esperandoResposta=false;ouvir();}},25000);
+      }
+    };
+    rec.onerror=function(ev){
+      if(!emChamada)return;
+      if(ev&&ev.error==="not-allowed"){estado("","microfone bloqueado");txt.textContent="Libera o microfone pra Central nas permissões do navegador e liga de novo.";}
+      else if(ev&&ev.error!=="aborted"&&!esperandoResposta)setTimeout(ouvir,600);
+    };
+    rec.onend=function(){rec=null;if(emChamada&&!esperandoResposta&&tela.className.indexOf("falando")<0)setTimeout(ouvir,350);};
+    rec.start();
+  }catch(e){setTimeout(ouvir,800);}
+}
+/* Resposta nova do assistente no chat vira fala na chamada e reabre o ouvido. */
+if(msgs&&window.MutationObserver){
+  new MutationObserver(function(muts){
+    if(!emChamada)return;
+    muts.forEach(function(m){m.addedNodes.forEach(function(n){
+      if(n.className&&String(n.className).indexOf("mkIaMsg")>=0&&String(n.className).indexOf("dele")<0){
+        var t=n.textContent||"";
+        if(t&&t!==ultimaFalada){ultimaFalada=t;esperandoResposta=false;falarNaChamada(t);}
+      }});});
+  }).observe(msgs,{childList:true});
+}
+function ligar(){
+  if(!logado())return;
+  emChamada=true;esperandoResposta=false;ultimaFalada="";
+  btn.style.display="none";tela.className="aberta";
+  try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(w){wake=w;}).catch(function(){});}catch(e){}
+  falarNaChamada("Oi, Claudinho. Ligado. Pode falar comigo: estado do servidor, disco, backup, avisos, abrir a TV, o mapa. Eu respondo falando e volto a te ouvir sozinho.");
+}
+function desligar(){
+  emChamada=false;esperandoResposta=false;
+  try{if(rec)rec.stop();}catch(e){}
+  try{speechSynthesis.cancel();}catch(e){}
+  try{if(wake)wake.release();}catch(e){}
+  tela.className="";btn.style.display=logado()?"block":"none";
+}
+btn.onclick=ligar;
+document.getElementById("mkDesligar").onclick=desligar;
+document.getElementById("mkCortar").onclick=function(){
+  try{speechSynthesis.cancel();}catch(e){}
+  esperandoResposta=false;ouvir();
+};
+window.__mkChamada={ligar:ligar,desligar:desligar};
 })();
 </script>
 
