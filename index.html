@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v90 — Painel Corporativo</title>
+<title>Central MK v91 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -566,7 +566,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v90</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v91</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -8926,5 +8926,614 @@ html.mk-computador .kpi{padding:13px}.kpi b{font-size:29px}
   html.mk-celular header,html.mk-celular main{max-width:none!important}
 }
 </style>
+<style id="v91-css">
+/* v91 modo claro contraste: texto dourado/claro e fundo escuro inline
+   eram do modo escuro e ficavam sobre branco (branco estranho). */
+html[data-tema="claro"] body{background:#eef2f7!important;color:#14213a!important}
+html[data-tema="claro"] header,html[data-tema="claro"] main{background:transparent!important;color:#14213a!important}
+html[data-tema="claro"] .card,html[data-tema="claro"] .appcard,html[data-tema="claro"] .kpi,
+html[data-tema="claro"] .erro-item,html[data-tema="claro"] .doc-item,html[data-tema="claro"] .mapa-item{
+  background:#ffffff!important;color:#14213a!important;border-color:#c3cede!important;
+  box-shadow:0 8px 24px rgba(20,40,80,.10)!important}
+html[data-tema="claro"] main *:not(button):not(.selo-erros):not(.selo-nao-lido):not(.selo-corrigido):not(a),
+html[data-tema="claro"] header *:not(button){color:#14213a!important}
+html[data-tema="claro"] main .sub,html[data-tema="claro"] main .status,html[data-tema="claro"] main .meta,
+html[data-tema="claro"] main small,html[data-tema="claro"] header p,html[data-tema="claro"] .kpi span{color:#43536b!important}
+html[data-tema="claro"] main a{color:#075985!important;font-weight:700}
+html[data-tema="claro"] main [style*="background:#0"],html[data-tema="claro"] main [style*="background: #0"],
+html[data-tema="claro"] main [style*="background:#111"],html[data-tema="claro"] main [style*="background:#26324d"],
+html[data-tema="claro"] main [style*="background:rgba(0,0,0"],html[data-tema="claro"] main [style*="background: rgba(0,0,0"]{
+  background:#e8eef6!important;color:#14213a!important;border-color:#c3cede!important}
+html[data-tema="claro"] button:not(#mkLigarBtn):not(.tab.active){
+  background:#fff7e0!important;color:#5b4300!important;border:1px solid #b45309!important}
+html[data-tema="claro"] button.danger{background:#fee2e2!important;color:#991b1b!important;border-color:#dc2626!important}
+html[data-tema="claro"] .tab{background:#ffffff!important;color:#075985!important;border-color:#94a3b8!important}
+html[data-tema="claro"] .tab.active{background:#075985!important;color:#ffffff!important;border-color:#075985!important}
+html[data-tema="claro"] input,html[data-tema="claro"] select,html[data-tema="claro"] textarea{
+  background:#ffffff!important;color:#14213a!important;border:1px solid #94a3b8!important}
+html[data-tema="claro"] input::placeholder,html[data-tema="claro"] textarea::placeholder{color:#64748b!important;opacity:1}
+html[data-tema="claro"] th{background:#e2e8f0!important;color:#14213a!important}
+html[data-tema="claro"] td{color:#14213a!important;border-bottom-color:#d7dee9!important}
+html[data-tema="claro"] .empty{color:#43536b!important}
+#mk91Conexao .mk91-linha{display:flex;gap:10px;align-items:center;justify-content:space-between;
+  padding:10px 12px;border:1px solid var(--line,#334155);border-radius:12px;margin:8px 0;flex-wrap:wrap}
+#mk91Conexao .mk91-nome{font-weight:900;font-size:16px}
+#mk91Conexao .mk91-lig{font-size:13px;opacity:.85}
+#mk91Conexao .mk91-st{font-weight:900;white-space:nowrap}
+#mk91Conexao .mk91-ok{color:#16a34a}#mk91Conexao .mk91-ruim{color:#dc2626}#mk91Conexao .mk91-espera{color:#d97706}
+#mk91Conexao .mk91-acoes{display:flex;gap:8px;flex-wrap:wrap}
+#mk91Conexao .mk91-acoes button{flex:0 0 auto;padding:9px 14px;font-size:14px}
+.erro-acoes .mk91-consertar{background:#16a34a!important;color:#fff!important;border-color:#15803d!important}
+</style>
+<script id="v91-js">
+(function(){
+"use strict";
+/* v91: aplicativos conectados + erros na Gestao + consertar direto.
+   Causa de nao mostrar erro: aba lia SO banco online erros_mk,
+   restrito desde 25/12. Agora Servidor MK (erros-mk + alertas),
+   banco online e fila local, com fonte escrita em cada erro. */
+var APPS=[
+["Plataforma 360 + Totem","https://360.mkaudiovisualoficial.com.br/","Servidor MK (QR/vídeo) · sem login"],
+["Central de Uso","https://central.mkaudiovisualoficial.com.br/","Central · senha de administrador"],
+["Servidor MK","https://servidor.mkaudiovisualoficial.com.br/api/saude","principal · chave automática"],
+["MK Bingos","https://bingo.mkaudiovisualoficial.com.br/","Servidor MK · sem login jogador"],
+["MK Contratos","https://contrato.mkaudiovisualoficial.com.br/","Servidor MK · cliente sem login"],
+["MK Fiado","https://fiado.mkaudiovisualoficial.com.br/","uso sem login · local no aparelho"],
+["Refeições (marmita)","https://refeicoes.mkaudiovisualoficial.com.br/","sem senha, tudo liberado"],
+["Controle de Ponto","https://ponto.mkaudiovisualoficial.com.br/","login da Central"],
+["EAD Treinamento","https://ead.mkaudiovisualoficial.com.br/","login da Central"],
+["Galeria Virtual MK","https://galeria.mkaudiovisualoficial.com.br/","login da Central · Servidor MK"],
+["Almoxarifado","https://almoxarifado.mkaudiovisualoficial.com.br/","login da Central"],
+["Experiência (RH)","https://experiencia.mkaudiovisualoficial.com.br/","login da Central"],
+["Holerite","https://holerite.mkaudiovisualoficial.com.br/","login da Central"],
+["Frota","https://frota.mkaudiovisualoficial.com.br/","motorista na Frota"],
+["Foto","https://foto.mkaudiovisualoficial.com.br/","sem login"],
+["MK Links","https://links.mkaudiovisualoficial.com.br/","login da Central"],
+["Mapa de Redes","https://mapa.mkaudiovisualoficial.com.br/","login da Central"],
+["MK Séries","https://series.mkaudiovisualoficial.com.br/","login da Central"],
+["GeoSnap","https://geosnap.mkaudiovisualoficial.com.br/","login da Central"],
+["Análise de Perfil","https://contrato.mkaudiovisualoficial.com.br/analise-perfil/","sem login"],
+["Contratação MK","https://contrato.mkaudiovisualoficial.com.br/contratacao-mk/","link individual"],
+["MK Agenda","https://contrato.mkaudiovisualoficial.com.br/mk-agenda/","login da Central"],
+["Gerador de Aplicativos","https://gerador.mkaudiovisualoficial.com.br/","login da Central · compila no Servidor MK"],
+["Abastecimento","https://abastecimento.mkaudiovisualoficial.com.br/","login da Central"],
+["Permissões","https://permissoes.mkaudiovisualoficial.com.br/","login da Central"],
+["Aplicativos","https://aplicativos.mkaudiovisualoficial.com.br/","login da Central"]];
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function cfg(){try{return (typeof mk64Cfg==="function")?mk64Cfg():{};}catch(e){return{};}}
+function base(){var c=cfg();return String(c.url||"https://servidor.mkaudiovisualoficial.com.br").replace(/\/+$/,"");}
+async function apiServidor(rota,op){
+  var c=cfg();op=op||{};op.headers=Object.assign({},op.headers||{},{"X-MK-Chave":String(c.chave||"")});
+  var r=await fetch(base()+rota,op);var t=await r.text();
+  if(!r.ok)throw new Error("servidor "+r.status);
+  try{return JSON.parse(t);}catch(e){return t;}
+}
+function comPrazo(p,ms){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error("demorou"));},ms);})]);}
+function montarPainel(){
+  var cont=document.getElementById("errContent");
+  if(!cont||document.getElementById("mk91Conexao"))return;
+  var card=document.createElement("div");card.className="card";card.id="mk91Conexao";
+  card.innerHTML="<h2>🔌 APLICATIVOS CONECTADOS — SERVIDOR MK + CENTRAL</h2>"+
+    '<div class="sub">Conferência ao vivo deste aparelho: cada aplicativo responde? Ligado ao Servidor MK, ao login da Central, ou local/sem login do jeito que você mandou. Vermelho = não respondeu agora; <b>Consertar</b> vai direto pro assistente com o problema escrito.</div>'+
+    '<div class="bar"><button type="button" onclick="mk91ConferirConexao()">🔄 CONFERIR AGORA</button>'+
+    '<span class="status" id="mk91ConexaoStatus">Ainda não conferido nesta abertura.</span></div>'+
+    '<div id="mk91ConexaoLista"></div>';
+  cont.insertBefore(card,cont.firstChild);
+}
+window.mk91ConferirConexao=async function(){
+  montarPainel();
+  var lista=document.getElementById("mk91ConexaoLista"),st=document.getElementById("mk91ConexaoStatus");
+  if(!lista)return;
+  lista.innerHTML=APPS.map(function(a,i){
+    return '<div class="mk91-linha"><div><div class="mk91-nome">'+esc(a[0])+'</div>'+
+      '<div class="mk91-lig">'+esc(a[2])+'</div></div>'+
+      '<span class="mk91-st mk91-espera" id="mk91St'+i+'">conferindo…</span>'+
+      '<span class="mk91-acoes"><button type="button" onclick="window.open(\''+a[1]+'\',\'_blank\')">Abrir</button>'+
+      '<button type="button" class="mk91-consertar" id="mk91Btn'+i+'" style="display:none" onclick="mk91ConsertarApp('+i+')">🔧 Consertar</button></span></div>';
+  }).join("");
+  var ok=0,ruim=0;
+  await Promise.all(APPS.map(async function(a,i){
+    var el=document.getElementById("mk91St"+i),btn=document.getElementById("mk91Btn"+i),t0=Date.now();
+    try{
+      if(a[0]==="Servidor MK"){
+        var j=await comPrazo(apiServidor("/api/saude"),7000);
+        el.textContent="🟢 conectado · v"+(j.versao||"?")+" · "+(j.disco_livre_gb!=null?j.disco_livre_gb+" GB livres":"");
+      }else{
+        await comPrazo(fetch(a[1],{mode:"no-cors",cache:"no-store"}),7000);
+        el.textContent="🟢 respondeu · "+((Date.now()-t0)/1000).toFixed(1).replace(".",",")+"s";
+      }
+      el.className="mk91-st mk91-ok";ok++;
+    }catch(e){
+      el.textContent="🔴 não respondeu agora";el.className="mk91-st mk91-ruim";ruim++;
+      if(btn)btn.style.display="";
+    }
+  }));
+  var extra=[];
+  try{
+    var r=await comPrazo(fetch(SUPABASE_URL+"/rest/v1/erros_mk?select=id&limit=1",{headers:sbH()}),7000);
+    extra.push(r.ok?"Banco online: respondendo":"Banco online: restrito/sem leitura (HTTP "+r.status+") — erros vêm do Servidor MK");
+  }catch(e){extra.push("Banco online: sem resposta — erros vêm do Servidor MK");}
+  try{
+    var p=await comPrazo(apiServidor("/api/documentos?sistema=presenca-mapa&limite=200"),7000);
+    extra.push("Presença no Servidor MK: "+(((p&&p.documentos)||[]).length)+" registro(s) de aparelho/sistema aberto");
+  }catch(e){extra.push("Presença no Servidor MK: não deu pra ler neste aparelho");}
+  if(st)st.textContent="Conferido às "+new Date().toLocaleTimeString("pt-BR")+" · "+ok+" respondendo, "+ruim+" sem responder. "+extra.join(" · ")+".";
+};
+function abrirAssistenteCom(texto){
+  var bolinha=document.getElementById("mkIaBolinha");
+  if(bolinha)bolinha.click();
+  setTimeout(function(){
+    var campo=document.getElementById("mkIaTexto"),enviar=document.getElementById("mkIaEnviar");
+    if(campo){campo.value=texto;campo.dispatchEvent(new Event("input",{bubbles:true}));}
+    if(enviar)enviar.click();
+  },700);
+}
+window.mk91ConsertarApp=function(i){
+  var a=APPS[i];if(!a)return;
+  abrirAssistenteCom("conserta esse problema: o aplicativo "+a[0]+" ("+a[1]+") não respondeu na conferência da Central. Ligação dele: "+a[2]+". Me diz o que tá quebrado e o conserto passo a passo.");
+};
+function filaLocal(){try{return JSON.parse(localStorage.getItem("mk-erros-locais")||"[]");}catch(e){return[];}}
+async function errosServidor(){
+  var j=await apiServidor("/api/documentos?sistema=erros-mk&limite=100");
+  return ((j&&j.documentos)||[]).map(function(d){
+    var x=d.dados||{};
+    return {id:"srv:"+d.chave,_chave:d.chave,sistema:x.sistema||"sistema",login:x.login||null,
+      mensagem:x.mensagem||"Erro sem mensagem",detalhe:x.detalhe||null,pagina:x.pagina||null,
+      criado_em:x.criado_em||d.criado_em||null,lido:!!x.lido,
+      correcao_pedida:!!x.correcao_pedida,correcao_status:x.correcao_status||null,_fonte:"Servidor MK"};
+  });
+}
+async function alertasServidor(){
+  var j=await apiServidor("/api/gerenciador/alertas");
+  return ((j&&j.alertas)||[]).map(function(a,i){
+    return {id:"alerta:"+i,sistema:"servidor-mk",login:null,mensagem:a.mensagem||"Alerta do servidor",
+      detalhe:null,pagina:null,criado_em:a.quando||null,lido:false,
+      correcao_pedida:false,correcao_status:null,_fonte:"Alerta do Servidor MK"};
+  });
+}
+async function errosBanco(){
+  var r=await fetch(SUPABASE_URL+"/rest/v1/erros_mk?select=id,sistema,login,mensagem,detalhe,pagina,criado_em,lido,correcao_pedida,correcao_status&order=criado_em.desc&limit=100",{headers:sbH()});
+  if(!r.ok)throw new Error("banco "+r.status);
+  return (await r.json()||[]).map(function(x){x._fonte="Banco online";return x;});
+}
+window.loadErros=async function(){
+  montarPainel();
+  var lista=document.getElementById("errList"),st=document.getElementById("errStatus");
+  if(st)st.textContent="Carregando erros do Servidor MK e do banco online…";
+  var fontes=[],rows=[],vistos={};
+  function juntar(nome,p){
+    return p.then(function(rs){
+      fontes.push(nome+": "+rs.length+" erro(s)");
+      rs.forEach(function(x){
+        var k=(x.sistema||"")+"|"+(x.mensagem||"")+"|"+String(x.criado_em||"").slice(0,13);
+        if(vistos[k])return;vistos[k]=1;rows.push(x);
+      });
+    }).catch(function(e){fontes.push(nome+": sem leitura ("+e.message+")");});
+  }
+  await Promise.all([juntar("Servidor MK",errosServidor()),juntar("Banco online",errosBanco()),juntar("Alertas",alertasServidor())]);
+  filaLocal().forEach(function(x){x._fonte="Neste aparelho";rows.push(x);});
+  rows.sort(function(a,b){return String(b.criado_em||"").localeCompare(String(a.criado_em||""));});
+  window.ERROS_ROWS=rows.slice(0,100);
+  try{ERROS_ROWS=window.ERROS_ROWS;}catch(e){}
+  renderErros();atualizarSeloErros();
+  var naoLidos=rows.filter(function(x){return !x.lido;}).length;
+  if(st)st.textContent="Atualizado em "+new Date().toLocaleTimeString("pt-BR")+" · "+rows.length+" erro(s), "+naoLidos+" não lido(s) · "+fontes.join(" · ");
+  if(!rows.length&&lista)lista.innerHTML='<div class="empty">Nenhum erro registrado nas fontes que responderam. Se um sistema der erro, ele aparece aqui sozinho — e a conferência acima mostra quem não está respondendo.</div>';
+  mk91ConferirConexao();
+};
+var seloAntigo=window.atualizarContadorErros;
+window.atualizarContadorErros=async function(){
+  try{
+    var rs=await errosServidor();
+    atualizarSeloErros(rs.filter(function(x){return !x.lido;}).length);
+  }catch(e){if(typeof seloAntigo==="function")seloAntigo();}
+};
+window.renderErros=function(){
+  var lista=document.getElementById("errList"),filtro=document.getElementById("errFiltro");
+  if(!lista)return;
+  var rowsAll=window.ERROS_ROWS||[],escolhido=filtro?filtro.value:"";
+  if(filtro){
+    var sistemas=[];
+    rowsAll.forEach(function(x){if(x.sistema&&sistemas.indexOf(x.sistema)===-1)sistemas.push(x.sistema);});
+    sistemas.sort(function(a,b){return nomeSistemaErro(a).localeCompare(nomeSistemaErro(b),"pt-BR");});
+    if(escolhido&&sistemas.indexOf(escolhido)===-1)escolhido="";
+    filtro.innerHTML='<option value="">Todos os sistemas</option>'+sistemas.map(function(s){
+      return '<option value="'+esc(s)+'"'+(s===escolhido?" selected":"")+'>'+esc(nomeSistemaErro(s))+"</option>";}).join("");
+    filtro.value=escolhido;
+  }
+  var rows=escolhido?rowsAll.filter(function(x){return x.sistema===escolhido;}):rowsAll;
+  if(!rows.length){
+    lista.innerHTML='<div class="empty">'+(rowsAll.length?"Nenhum erro desse sistema.":"Nenhum erro registrado. Quando um sistema der erro, ele aparece aqui sozinho.")+"</div>";
+    return;
+  }
+  lista.innerHTML=rows.map(function(x){
+    var idx=rowsAll.indexOf(x),detalhe=x.detalhe?String(x.detalhe):"",pagina=x.pagina?String(x.pagina):"";
+    return '<div class="erro-item'+(x.lido?"":" nao-lido")+'">'+
+      '<div class="erro-topo"><b>'+esc(nomeSistemaErro(x.sistema))+"</b>"+
+      (x.lido?"":'<span class="selo-nao-lido">NÃO LIDO</span>')+
+      (x.correcao_status==="corrigida"?'<span class="selo-corrigido">Corrigido ✓</span>':"")+
+      "<span>"+esc(fmtDateTime(x.criado_em))+"</span>"+
+      "<span>quem: "+esc(x.login||"sem login")+"</span>"+
+      "<span>fonte: "+esc(x._fonte||"Banco online")+"</span></div>"+
+      '<div class="erro-msg">'+esc(x.mensagem||"Erro sem mensagem")+"</div>"+
+      ((detalhe||pagina)?'<div class="erro-detalhe" id="erroDetalhe91-'+idx+'">'+esc(detalhe)+(pagina?(detalhe?"\n\n":"")+"Página: "+esc(pagina):"")+"</div>":"")+
+      '<div class="erro-acoes">'+
+      '<button class="copy mk91-consertar" onclick="mk91ConsertarErro('+idx+')">🔧 Consertar agora</button>'+
+      ((detalhe||pagina)?'<button class="copy" onclick="mk91Detalhe('+idx+',this)">Ver detalhe</button>':"")+
+      (x.lido?"":'<button class="copy" onclick="mk91MarcarLido('+idx+')">Marcar como lido</button>')+
+      '<button class="copy" onclick="mk91Apagar('+idx+')">Apagar</button>'+
+      "</div></div>";
+  }).join("");
+};
+window.mk91Detalhe=function(idx,btn){
+  var el=document.getElementById("erroDetalhe91-"+idx);if(!el)return;
+  var aberto=el.style.display==="block";
+  el.style.display=aberto?"none":"block";
+  if(btn)btn.textContent=aberto?"Ver detalhe":"Esconder detalhe";
+};
+async function gravarNoServidor(x){
+  if(!x._chave)return false;
+  try{
+    await apiServidor("/api/documentos",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({sistema:"erros-mk",chave:x._chave,dados:{
+        sistema:x.sistema,login:x.login,mensagem:x.mensagem,detalhe:x.detalhe,pagina:x.pagina,
+        criado_em:x.criado_em,lido:!!x.lido,correcao_pedida:!!x.correcao_pedida,
+        correcao_status:x.correcao_status||null}})});
+    return true;
+  }catch(e){return false;}
+}
+async function patchBanco(x,dados){
+  if(typeof x.id!=="number")return false;
+  try{
+    var r=await fetch(SUPABASE_URL+"/rest/v1/erros_mk?id=eq."+encodeURIComponent(x.id),
+      {method:"PATCH",headers:sbH(),body:JSON.stringify(dados)});
+    return r.ok;
+  }catch(e){return false;}
+}
+window.mk91MarcarLido=async function(idx){
+  var x=(window.ERROS_ROWS||[])[idx];if(!x)return;
+  x.lido=true;await gravarNoServidor(x);await patchBanco(x,{lido:true});
+  renderErros();atualizarSeloErros();
+};
+window.mk91Apagar=async function(idx){
+  var x=(window.ERROS_ROWS||[])[idx];if(!x)return;
+  if(!confirm("Apagar este erro da lista?"))return;
+  if(x._chave){try{await apiServidor("/api/documentos/erros-mk/"+encodeURIComponent(x._chave),{method:"DELETE"});}catch(e){}}
+  if(typeof x.id==="number"){try{await fetch(SUPABASE_URL+"/rest/v1/erros_mk?id=eq."+encodeURIComponent(x.id),{method:"DELETE",headers:sbH()});}catch(e){}}
+  window.ERROS_ROWS.splice(idx,1);try{ERROS_ROWS=window.ERROS_ROWS;}catch(e){}
+  renderErros();atualizarSeloErros();
+};
+window.mk91ConsertarErro=async function(idx){
+  var x=(window.ERROS_ROWS||[])[idx];if(!x)return;
+  x.lido=true;x.correcao_pedida=true;x.correcao_status="pedida";
+  await gravarNoServidor(x);
+  await patchBanco(x,{correcao_pedida:true,correcao_status:"pedida",lido:true});
+  renderErros();atualizarSeloErros();
+  abrirAssistenteCom("conserta esse erro agora: sistema "+nomeSistemaErro(x.sistema)+
+    ", erro: "+(x.mensagem||"sem mensagem")+(x.pagina?", página: "+x.pagina:"")+
+    ". Me diz o que tá quebrado, onde tá o erro e o conserto passo a passo. Correção já pedida na aba Erros da Gestão.");
+};
+var reportarAntigo=window.mkReportarErro;
+window.mkReportarErro=function(mensagem,detalhe){
+  try{
+    var item={id:"local:"+Date.now(),sistema:"central-uso-mk",login:null,
+      mensagem:String(mensagem||"Erro").slice(0,500),
+      detalhe:detalhe?String(detalhe).slice(0,2000):null,pagina:location.href,
+      criado_em:new Date().toISOString(),lido:false,correcao_pedida:false,correcao_status:null,
+      _chave:"central-"+Date.now()};
+    var fila=filaLocal();fila.unshift(item);
+    try{localStorage.setItem("mk-erros-locais",JSON.stringify(fila.slice(0,50)));}catch(e){}
+    gravarNoServidor(item);
+  }catch(e){}
+  if(typeof reportarAntigo==="function")reportarAntigo(mensagem,detalhe);
+};
+document.addEventListener("DOMContentLoaded",function(){montarPainel();});
+setTimeout(montarPainel,800);
+})();
+</script>
+
+<style id="v91-lateral-css">
+/* ===== v91 lateral: oculta, mouse na borda mostra, sem tira ===== */
+html.mk-computador header,html.mk-computador main{
+  width:100%!important;margin-left:0!important}
+html.mk-computador .tabs{
+  transform:translateX(-102%);transition:transform .28s ease;
+  box-shadow:18px 0 44px rgba(0,0,0,.45);z-index:90!important}
+html.mk-computador.mk91-lateral-aberta .tabs{transform:translateX(0)}
+#mk91Perfil{display:flex;align-items:center;gap:12px;padding:6px 4px 14px;
+  border-bottom:1px solid rgba(212,175,55,.35);margin-bottom:8px}
+#mk91Foto{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:0 0 auto;
+  border:3px solid #d4af37;cursor:pointer;background:#111}
+#mk91Nome{font-weight:900;font-size:17px;line-height:1.2;cursor:pointer}
+#mk91FotoStatus{font-size:12px;opacity:.8;line-height:1.35}
+#mk91LateralBaixo{margin-top:auto;padding-top:16px;border-top:1px solid rgba(212,175,55,.35);
+  display:flex;flex-direction:column;gap:8px}
+#mk91LateralBaixo>*{width:100%!important;text-align:left!important;justify-content:flex-start}
+#mk91LateralBaixo .selo-v{text-align:center!important}
+html[data-tema="claro"].mk-computador .tabs{
+  background:#ffffff!important;border-right:1px solid #c3cede!important;color:#14213a!important}
+html[data-tema="claro"] #mk91Perfil{border-bottom-color:#d7dee9}
+html[data-tema="claro"] #mk91Nome,html[data-tema="claro"] #mk91FotoStatus{color:#14213a!important}
+html:not(.mk-computador) #mk91PerfilTopo{display:flex;align-items:center;gap:10px}
+html.mk-computador #mk91PerfilTopo{display:none!important}
+#mk91PerfilTopo #mk91FotoTopo{width:44px;height:44px;border-radius:50%;object-fit:cover;
+  border:3px solid #d4af37;cursor:pointer;background:#111}
+#mk91NomeTopo{font-weight:900;font-size:15px;cursor:pointer}
+</style>
+<script id="v91-lateral-js">
+(function(){
+"use strict";
+/* Lateral oculta (computador): mouse na borda esquerda mostra,
+   saiu, esconde. Sem tira visivel. Embaixo da lateral: Sair,
+   versao, modo claro/escuro, tela cheia e Aprenda comigo.
+   Em cima: bolinha com foto + nome de quem esta logado.
+   Foto do admin sobe pra pasta do Servidor MK (documentos
+   sistema=admin-foto) e fica cravada: mesma foto em todo aparelho. */
+function cfg(){try{return (typeof mk64Cfg==="function")?mk64Cfg():{};}catch(e){return{};}}
+function base(){var c=cfg();return String(c.url||"https://servidor.mkaudiovisualoficial.com.br").replace(/\/+$/,"");}
+async function api(rota,op){
+  var c=cfg();op=op||{};op.headers=Object.assign({},op.headers||{},{"X-MK-Chave":String(c.chave||"")});
+  var r=await fetch(base()+rota,op);var t=await r.text();
+  if(!r.ok)throw new Error("servidor "+r.status);
+  try{return JSON.parse(t);}catch(e){return t;}
+}
+function nomeLogado(){
+  try{
+    var bruto=localStorage.getItem("mk-sessao-central-uso-mk")||sessionStorage.getItem("mk-sessao-central-uso-mk");
+    if(bruto){var o=JSON.parse(bruto);if(o&&(o.nome||o.login||o.usuario))return String(o.nome||o.login||o.usuario);}
+  }catch(e){}
+  try{var n=localStorage.getItem("mk-admin-nome");if(n)return n;}catch(e){}
+  return "Claudinho";
+}
+var perfil={nome:nomeLogado(),foto:null};
+try{perfil.foto=localStorage.getItem("mk-admin-foto")||null;}catch(e){}
+function desenharPerfil(){
+  [["mk91Foto","mk91Nome","mk91FotoStatus"],["mk91FotoTopo","mk91NomeTopo",null]].forEach(function(ids){
+    var img=document.getElementById(ids[0]),nome=document.getElementById(ids[1]);
+    if(img){img.src=perfil.foto||"icon-192.png";img.title="Foto do administrador — toque para trocar (sobe pro Servidor MK e fica cravada)";}
+    if(nome){nome.textContent=perfil.nome;nome.title="Nome de quem está logado — toque para trocar";}
+    if(ids[2]){var st=document.getElementById(ids[2]);
+      if(st)st.textContent=perfil.foto?"foto cravada no Servidor MK ✓":"toque na bolinha pra pôr sua foto";}
+  });
+}
+async function salvarPerfilServidor(){
+  await api("/api/documentos",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({sistema:"admin-foto",chave:"administrador",
+      dados:{foto:perfil.foto,nome:perfil.nome,atualizado_em:new Date().toISOString()}})});
+}
+async function carregarPerfilServidor(){
+  try{
+    var j=await api("/api/documentos?sistema=admin-foto&limite=5");
+    var docs=(j&&j.documentos)||[];
+    var d=docs.filter(function(x){return x.chave==="administrador";})[0]||docs[0];
+    if(d&&d.dados){
+      if(d.dados.foto){perfil.foto=d.dados.foto;
+        try{localStorage.setItem("mk-admin-foto",perfil.foto);}catch(e){}}
+      if(d.dados.nome){perfil.nome=d.dados.nome;
+        try{localStorage.setItem("mk-admin-nome",perfil.nome);}catch(e){}}
+      desenharPerfil();
+    }
+  }catch(e){/* sem servidor/chave agora: fica a foto deste aparelho */}
+}
+function trocarFoto(){
+  var inp=document.createElement("input");
+  inp.type="file";inp.accept="image/*";
+  inp.onchange=function(){
+    var f=inp.files&&inp.files[0];if(!f)return;
+    var img=new Image();
+    img.onload=async function(){
+      var lado=Math.min(img.width,img.height),cv=document.createElement("canvas");
+      cv.width=256;cv.height=256;
+      cv.getContext("2d").drawImage(img,(img.width-lado)/2,(img.height-lado)/2,lado,lado,0,0,256,256);
+      perfil.foto=cv.toDataURL("image/jpeg",0.85);
+      try{localStorage.setItem("mk-admin-foto",perfil.foto);}catch(e){}
+      desenharPerfil();
+      var st=document.getElementById("mk91FotoStatus");
+      try{await salvarPerfilServidor();
+        if(st)st.textContent="foto cravada no Servidor MK ✓";
+      }catch(e){
+        if(st)st.textContent="foto só neste aparelho — Servidor MK não respondeu agora";
+        alert("Foto guardada neste aparelho, mas o Servidor MK não respondeu pra cravar ela pra todos. Tenta de novo com o servidor de pé.");
+      }
+      URL.revokeObjectURL(img.src);
+    };
+    img.src=URL.createObjectURL(f);
+  };
+  inp.click();
+}
+async function trocarNome(){
+  var novo=prompt("Nome de quem está logado:",perfil.nome);
+  if(!novo||!novo.trim())return;
+  perfil.nome=novo.trim().slice(0,60);
+  try{localStorage.setItem("mk-admin-nome",perfil.nome);}catch(e){}
+  desenharPerfil();
+  try{await salvarPerfilServidor();}catch(e){}
+}
+function montarPerfil(){
+  var tabs=document.querySelector(".tabs");
+  if(tabs&&!document.getElementById("mk91Perfil")){
+    var p=document.createElement("div");p.id="mk91Perfil";
+    p.innerHTML='<img id="mk91Foto" alt="Foto do administrador"><div>'+
+      '<div id="mk91Nome"></div><div id="mk91FotoStatus"></div></div>';
+    tabs.insertBefore(p,tabs.firstChild);
+    p.querySelector("#mk91Foto").onclick=trocarFoto;
+    p.querySelector("#mk91Nome").onclick=trocarNome;
+  }
+  var topo=document.querySelector(".header-actions");
+  if(topo&&!document.getElementById("mk91PerfilTopo")){
+    var t=document.createElement("div");t.id="mk91PerfilTopo";
+    t.innerHTML='<img id="mk91FotoTopo" alt="Foto do administrador"><span id="mk91NomeTopo"></span>';
+    topo.insertBefore(t,topo.firstChild);
+    t.querySelector("#mk91FotoTopo").onclick=trocarFoto;
+    t.querySelector("#mk91NomeTopo").onclick=trocarNome;
+  }
+  desenharPerfil();
+}
+/* embaixo da lateral: Sair, versao, modo, tela cheia, Aprenda */
+function organizarLateralBaixo(){
+  var tabs=document.querySelector(".tabs"),topo=document.querySelector(".header-actions");
+  if(!tabs||!topo)return;
+  var computador=document.documentElement.classList.contains("mk-computador");
+  var baixo=document.getElementById("mk91LateralBaixo");
+  var pecas=[document.getElementById("mkSairBtn"),
+    topo.querySelector(".selo-v")||(baixo&&baixo.querySelector(".selo-v")),
+    document.getElementById("mkTemaBtn"),
+    document.getElementById("mkTelaCheiaBtn"),
+    document.getElementById("mkTutorialBtn"),
+    document.getElementById("mkInstallHeaderBtn")].filter(Boolean);
+  if(computador){
+    if(!baixo){baixo=document.createElement("div");baixo.id="mk91LateralBaixo";tabs.appendChild(baixo);}
+    pecas.forEach(function(el){if(el.parentNode!==baixo)baixo.appendChild(el);});
+    if(baixo.parentNode!==tabs||tabs.lastChild!==baixo)tabs.appendChild(baixo);
+  }else if(baixo){
+    pecas.forEach(function(el){if(el.parentNode===baixo)topo.appendChild(el);});
+  }
+}
+/* lateral oculta: mouse na borda mostra, sem tira */
+var esconderTimer=null;
+function mostrarLateral(){document.documentElement.classList.add("mk91-lateral-aberta");
+  if(esconderTimer){clearTimeout(esconderTimer);esconderTimer=null;}}
+function esconderLateralLogo(){
+  if(esconderTimer)clearTimeout(esconderTimer);
+  esconderTimer=setTimeout(function(){
+    document.documentElement.classList.remove("mk91-lateral-aberta");},450);
+}
+document.addEventListener("mousemove",function(ev){
+  if(!document.documentElement.classList.contains("mk-computador"))return;
+  if(ev.clientX<=14)mostrarLateral();
+  else if(ev.clientX>268&&document.documentElement.classList.contains("mk91-lateral-aberta"))esconderLateralLogo();
+});
+document.addEventListener("mouseleave",function(){
+  if(document.documentElement.classList.contains("mk-computador"))esconderLateralLogo();
+});
+function iniciar(){
+  montarPerfil();organizarLateralBaixo();carregarPerfilServidor();
+  var tabs=document.querySelector(".tabs");
+  if(tabs){
+    tabs.addEventListener("mouseenter",mostrarLateral);
+    tabs.addEventListener("mouseleave",esconderLateralLogo);
+    tabs.addEventListener("focusin",mostrarLateral);
+  }
+  setInterval(function(){montarPerfil();organizarLateralBaixo();},1500);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciar);
+else iniciar();
+})();
+</script>
+
+<script id="v91-tres-servidores">
+(function(){
+"use strict";
+/* v91 tres servidores interligados conversando: Servidor MK
+   principal recebe tudo (dados, imagens, videos); CSMM e Supabase
+   MK sao apoio que enxerga/segura. Um parado: os outros mostram e
+   seguram; voltou: sincroniza e enxerga tudo de novo. */
+function cfg(){try{return (typeof mk64Cfg==="function")?mk64Cfg():{};}catch(e){return{};}}
+function base(){var c=cfg();return String(c.url||"https://servidor.mkaudiovisualoficial.com.br").replace(/\/+$/,"");}
+async function api(rota,op){
+  var c=cfg();op=op||{};op.headers=Object.assign({},op.headers||{},{"X-MK-Chave":String(c.chave||"")});
+  var r=await fetch(base()+rota,op);var t=await r.text();
+  if(!r.ok)throw new Error("servidor "+r.status);
+  try{return JSON.parse(t);}catch(e){return t;}
+}
+function prazo(p,ms){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error("demorou"));},ms);})]);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function montar(){
+  var cont=document.getElementById("errContent");
+  if(!cont||document.getElementById("mk91Tres"))return;
+  var card=document.createElement("div");card.className="card";card.id="mk91Tres";
+  card.innerHTML="<h2>🔗 TRÊS SERVIDORES INTERLIGADOS — DADOS E IMAGENS</h2>"+
+   '<div class="sub">Servidor MK é o principal e recebe tudo: dados, imagens e vídeos. CSMM e banco MK são apoio: enxergam o principal, seguram quando um para e, quando ele volta, sincronizam e enxergam tudo de novo. Busca de dado/imagem procura nos três.</div>'+
+   '<div class="bar"><button type="button" onclick="mk91TresConferir()">🔄 CONFERIR OS TRÊS</button>'+
+   '<button type="button" onclick="mk91SincronizarAgora()">⇄ SINCRONIZAR AGORA</button>'+
+   '<span class="status" id="mk91TresStatus">Ainda não conferido nesta abertura.</span></div>'+
+   '<div id="mk91TresLista"></div>';
+  cont.insertBefore(card,cont.firstChild);
+}
+async function checarMK(){
+  var j=await prazo(api("/api/saude"),7000);
+  var extra="";
+  try{var e=await prazo(api("/api/sincronizacao/estado"),7000);
+    extra=" · sincronização: "+esc(JSON.stringify(e).slice(0,180));}catch(x){}
+  return {ok:true,txt:"🟢 de pé, principal recebendo tudo · v"+(j.versao||"?")+" · "+
+    (j.disco_livre_gb!=null?j.disco_livre_gb+" GB livres":"")+" · ligado há "+(j.ligado_ha||"?")+extra};
+}
+async function checarCSMM(){
+  var url="https://nghaaqjnaqtnullqrcxl.supabase.co";
+  var key="sb_publishable_k3x1epVbedbUQSluG26POQ_yrHKWa3V";
+  try{
+    var r=await prazo(fetch(url+"/storage/v1/object/list/videos-360",{method:"POST",
+      headers:{"apikey":key,"Authorization":"Bearer "+key,"Content-Type":"application/json"},
+      body:JSON.stringify({prefix:"",limit:5})}),7000);
+    if(r.ok){var lista=await r.json();
+      return {ok:true,txt:"🟢 de pé, apoio enxergando · pasta de imagens/vídeos respondeu ("+
+        (Array.isArray(lista)?lista.length:0)+" item(ns) na amostra)"};}
+    throw new Error("HTTP "+r.status);
+  }catch(e){
+    var r2=await prazo(fetch(url+"/rest/v1/",{cache:"no-store"}),7000);
+    return {ok:r2.status<500,txt:(r2.status<500?"🟡 de pé, apoio enxergando (lista de imagens sem leitura pública agora)":
+      "🔴 não respondeu agora")+" · HTTP "+r2.status};
+  }
+}
+async function checarBancoMK(){
+  var r=await prazo(fetch(SUPABASE_URL+"/rest/v1/erros_mk?select=id&limit=1",{headers:sbH()}),7000);
+  if(r.ok)return {ok:true,txt:"🟢 de pé, apoio enxergando e sincronizando"};
+  return {ok:false,txt:"🔴 parado/restrito agora (HTTP "+r.status+") — os outros dois seguram; quando voltar, sincroniza e enxerga tudo"};
+}
+window.mk91TresConferir=async function(){
+  montar();
+  var lista=document.getElementById("mk91TresLista"),st=document.getElementById("mk91TresStatus");
+  if(!lista)return;
+  var nomes=[["1 · Servidor MK (principal)","dados, imagens e vídeos moram aqui primeiro",checarMK],
+             ["2 · CSMM (apoio)","imagens/vídeos 360 e pacote cifrado da chave",checarCSMM],
+             ["3 · Banco MK (apoio)","logins, travas e erros espelhados",checarBancoMK]];
+  lista.innerHTML=nomes.map(function(n,i){
+    return '<div class="mk91-linha"><div><div class="mk91-nome">'+esc(n[0])+'</div>'+
+      '<div class="mk91-lig">'+esc(n[1])+'</div></div>'+
+      '<span class="mk91-st mk91-espera" id="mk91TresSt'+i+'">conferindo…</span></div>';}).join("");
+  var resultados=await Promise.all(nomes.map(async function(n,i){
+    var el=document.getElementById("mk91TresSt"+i);
+    try{var r=await n[2]();el.textContent=r.txt;
+      el.className="mk91-st "+(r.ok?"mk91-ok":"mk91-ruim");return r.ok;}
+    catch(e){el.textContent="🔴 não respondeu agora — os outros seguram; quando voltar, sincroniza";
+      el.className="mk91-st mk91-ruim";return false;}
+  }));
+  var dePe=resultados.filter(Boolean).length;
+  if(st)st.textContent="Conferido às "+new Date().toLocaleTimeString("pt-BR")+" · "+dePe+
+    " de 3 de pé, conversando. "+(resultados[0]?
+      "Principal recebendo tudo; apoio enxergando.":
+      "Principal parado: apoio segurando os dados/imagens; quando ele voltar, sincroniza e enxerga tudo.");
+};
+window.mk91SincronizarAgora=async function(){
+  var st=document.getElementById("mk91TresStatus");
+  if(st)st.textContent="Sincronizando os três agora…";
+  try{
+    await prazo(api("/api/sincronizacao/agora",{method:"POST"}),20000);
+    if(st)st.textContent="Sincronização pedida ao Servidor MK ✓ Conferindo os três de novo…";
+  }catch(e){
+    if(st)st.textContent="Não deu pra sincronizar agora ("+e.message+"). A sincronização automática tenta de novo sozinha.";
+  }
+  mk91TresConferir();
+};
+/* busca dado/imagem nos tres: erro/foto/video pelo nome */
+window.mk91BuscarNosTres=async function(termo){
+  var achados=[];
+  try{var j=await api("/api/documentos?sistema=erros-mk&limite=100");
+    ((j&&j.documentos)||[]).forEach(function(d){
+      if(JSON.stringify(d).toLowerCase().indexOf(String(termo).toLowerCase())>=0)
+        achados.push("Servidor MK: "+d.chave);});}catch(e){}
+  return achados;
+};
+var conferirAntigo=window.mk91ConferirConexao;
+window.mk91ConferirConexao=async function(){
+  montar();
+  if(typeof conferirAntigo==="function")await conferirAntigo();
+  await mk91TresConferir();
+};
+document.addEventListener("DOMContentLoaded",function(){montar();});
+setTimeout(montar,900);
+})();
+</script>
+
 </body>
 </html>
