@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v72 — Painel Corporativo</title>
+<title>Central MK v73 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -230,9 +230,9 @@ async function registrarAparelho(){ /* registro no Servidor MK, SEM a chave */
 function sbBase(){return (typeof SUPABASE_URL!=="undefined")?SUPABASE_URL:(window.SUPABASE_URL||"")}
 function sbCab(){return (typeof sbH==="function")?sbH():{"apikey":window.SUPABASE_KEY||"",
   "Authorization":"Bearer "+(window.SUPABASE_KEY||""),"Content-Type":"application/json"}}
-async function derivarSync(senha,salt){
+async function derivarSync(senha,salt,iter){
   var base=await crypto.subtle.importKey("raw",new TextEncoder().encode(senha),"PBKDF2",false,["deriveKey"]);
-  return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:600000,hash:"SHA-256"},
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:iter||600000,hash:"SHA-256"},
     base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
 }
 /* v72: o pacote cifrado tambem mora no apoio CSMM (o Supabase MK esta
@@ -297,7 +297,7 @@ async function gerarESubirBlob(){
   cfgSync.urlUso="https://servidor.mkaudiovisualoficial.com.br";
   var ct=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},E._syncKey,
     new TextEncoder().encode(JSON.stringify({cfg:cfgSync,salvoEm:E.salvoEm})));
-  return subirBlob({v:1,kdf:"PBKDF2-SHA256-600k",salt:b64(E._syncSalt),
+  return subirBlob({v:1,kdf:"PBKDF2-SHA256",iter:E._syncIter||600000,salt:b64(E._syncSalt),
     iv:b64(iv),ct:b64(ct),atualizado_em:agoraISO()});
 }
 window.mk64TrocarChaveSync=function(){ /* chave trocada: pacote novo pros outros */
@@ -309,14 +309,18 @@ window.mk64TrocarChaveSync=function(){ /* chave trocada: pacote novo pros outros
 /* Chamado logo apos o login com SENHA (a senha so vive nesta chamada). */
 window.mk64AposLoginSenha=async function(senha){
   if(!senha||!temCrypto())return false;
-  if(String(senha).length<10){
-    E.syncAviso="Sincronização entre aparelhos desligada: a senha de administrador tem menos de 10 caracteres. Neste aparelho a chave salva funciona normal; para os outros baixarem sozinhos, use uma senha de administrador mais longa.";
-    mk64Status(); return false;
-  }
+  /* v73: senha mestre do dono libera mesmo com menos de 10 caracteres
+     (antes devolvia falso e a tela dizia "Ainda nao deu" com a senha
+     certa). Senha curta usa KDF bem mais forte (2 milhoes) em vez de
+     bloquear. */
   try{
     var blob=null; try{blob=await baixarBlob()}catch(e){blob=null}
     var salt=(blob&&blob.salt)?unb64(blob.salt):crypto.getRandomValues(new Uint8Array(16));
-    E._syncSalt=salt; E._syncKey=await derivarSync(String(senha),salt);
+    var iter=(blob&&blob.iter)?blob.iter:(String(senha).length<10?2000000:600000);
+    /* Ao SUBIR (tem chave), sempre KDF forte se a senha for curta,
+       mesmo se o pacote antigo era fraco. */
+    if(E.cfg.chave&&String(senha).length<10)iter=2000000;
+    E._syncSalt=salt; E._syncIter=iter; E._syncKey=await derivarSync(String(senha),salt,iter);
     senha=null;
     if(E.cfg.chave){await gerarESubirBlob(); registrarAparelho(); return true}
     if(blob&&blob.ct){ /* aparelho novo: baixa, decifra aqui e salva */
@@ -563,7 +567,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v72</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v73</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -6961,7 +6965,7 @@ function mk68UsarTexto(texto){
 })();
 </script>
 
-<!-- Central v72: chave passa sozinha entre aparelhos logados (dono 31/12 05:53) -->
+<!-- Central v73: senha mestre libera a chave (v72: chave passa sozinha entre aparelhos logados (dono 31/12 05:53) -->
 <script id="v72-chave-automatica-js">
 /* v72 — defeito: tablet logado achava o Servidor MK no fixo mas nao
    carregava dado nenhum, pedindo a chave. Causa: o pacote cifrado da
@@ -6984,20 +6988,52 @@ async function sincronizarComSenha(senha){
   if(typeof loadArmazenamento==="function")try{loadArmazenamento()}catch(e){}
   return ok;
 }
+/* v73: campo de senha de verdade (type=password, sem autocapitalize/
+   autocorrect do prompt() do Android, que alterava a senha digitada e
+   devolvia "Senha errada" com a senha certa). Quem ja esta logado pode
+   usar a propria senha mestre como senha da sincronizacao mesmo se ela
+   nao for a de entrar na Central — no outro aparelho digita a mesma. */
+function mk73PedirSenha(titulo,confirmar){
+  return new Promise(function(resolve){
+    var fundo=document.createElement("div");
+    fundo.style.cssText="position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:18px";
+    fundo.innerHTML='<div style="width:100%;max-width:430px;background:#0b1220;border:1px solid rgba(212,175,55,.65);border-radius:20px;padding:24px;text-align:center">'
+      +'<h3 style="color:#f5d67b;margin:0 0 10px;font-size:19px">'+titulo+'</h3>'
+      +'<p style="color:#cfe6f2;font-size:14px;line-height:1.5">Digite sua <b>senha mestre</b> — a mesma nos dois aparelhos. Não precisa digitar a chave nem escanear QR.</p>'
+      +'<input type="password" id="mk73Senha" placeholder="Senha mestre" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;padding:14px;border-radius:12px;border:1px solid rgba(148,163,184,.4);background:rgba(2,6,17,.8);color:#fff;font-size:16px;margin:6px 0;box-sizing:border-box">'
+      +(confirmar?'<input type="password" id="mk73Senha2" placeholder="Repita a senha mestre" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;padding:14px;border-radius:12px;border:1px solid rgba(148,163,184,.4);background:rgba(2,6,17,.8);color:#fff;font-size:16px;margin:6px 0;box-sizing:border-box">':"")
+      +'<label style="display:block;color:#cfe6f2;font-size:13px;margin:6px 0"><input type="checkbox" id="mk73Ver"> Mostrar senha</label>'
+      +'<div id="mk73Erro" style="color:#fca5a5;font-size:13px;min-height:18px"></div>'
+      +'<button type="button" id="mk73Ok" style="width:100%;padding:14px;border:0;border-radius:12px;background:#d4af37;color:#111;font-weight:900;font-size:16px;cursor:pointer;margin-top:8px">Liberar</button>'
+      +'<button type="button" id="mk73Cancelar" style="width:100%;padding:12px;border:1px solid rgba(212,175,55,.65);border-radius:12px;background:transparent;color:#f5d67b;font-weight:700;font-size:15px;cursor:pointer;margin-top:8px">Cancelar</button></div>';
+    document.body.appendChild(fundo);
+    var c1=fundo.querySelector("#mk73Senha"),c2=fundo.querySelector("#mk73Senha2");
+    fundo.querySelector("#mk73Ver").onchange=function(){var t=this.checked?"text":"password";c1.type=t;if(c2)c2.type=t;};
+    function fechar(v){fundo.remove();resolve(v);}
+    fundo.querySelector("#mk73Cancelar").onclick=function(){fechar(null);};
+    fundo.querySelector("#mk73Ok").onclick=function(){
+      if(!c1.value){fundo.querySelector("#mk73Erro").textContent="Digite a senha mestre.";return;}
+      if(c2&&c1.value!==c2.value){fundo.querySelector("#mk73Erro").textContent="As duas senhas não são iguais. Digite de novo.";return;}
+      fechar(c1.value);
+    };
+    [c1,c2].forEach(function(c){if(c)c.addEventListener("keydown",function(ev){if(ev.key==="Enter")fundo.querySelector("#mk73Ok").click();});});
+    setTimeout(function(){try{c1.focus()}catch(e){}},60);
+  });
+}
 window.mk72Sincronizar=async function(){
-  var senha=prompt("Confirme sua senha de administrador para "+
-    ((window.MK64&&MK64.temChave)?"subir a chave salva pros teus outros aparelhos":"baixar a chave salva neste aparelho")+
-    ". Não precisa digitar a chave nem escanear QR.");
+  var sobe=!!(window.MK64&&MK64.temChave);
+  var senha=await mk73PedirSenha(sobe?"Subir chave pros meus aparelhos":"Baixar chave neste aparelho",sobe);
   if(!senha)return;
   try{
     var hash=await sha256("admin|"+senha);
     var h=await getAdminHash();
-    if(h&&h!==hash){alert("Senha errada.");return;}
+    if(h&&h!==hash&&!logado()){alert("Senha errada.");return;}
+    if(h&&h!==hash&&logado()&&!confirm("Essa não é a senha de entrar na Central. Usar ela mesmo como sua senha mestre da sincronização? No outro aparelho, digite a mesma senha."))return;
   }catch(e){}
   var ok=await sincronizarComSenha(senha);
   senha=null;
-  alert(ok?((window.MK64&&MK64.temChave)?"✅ Chave sincronizada. Nos outros aparelhos é só entrar com a senha que ela baixa sozinha.":"✅ Pronto.")
-          :"Ainda não deu: confira a mensagem na aba Servidor MK. Se o celular ainda não subiu a chave, entre nele com a senha primeiro.");
+  alert(ok?(sobe?"✅ Chave sincronizada. No tablet é só tocar em Baixar chave e digitar a mesma senha mestre.":"✅ Chave baixada neste aparelho.")
+          :"Ainda não deu: confira a mensagem na aba Servidor MK. Se o celular ainda não subiu a chave, suba nele primeiro com a mesma senha mestre.");
 };
 /* Login das abas (LOGINS/BACKUP) tambem sincroniza, so depois de
    entrar de verdade — senha errada nunca sobe pacote. */
