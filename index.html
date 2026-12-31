@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v70 — Painel Corporativo</title>
+<title>Central MK v71 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -534,7 +534,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v70</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v71</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -6866,5 +6866,70 @@ function mk68UsarTexto(texto){
   if(st)st.innerHTML='📷 QR lido ✅ Endereço'+(chave?' e chave preenchidos':' preenchido')+' — conferindo a ligação com o Servidor MK…';}
 </script>
 
+<!-- Central v71: tablet acha o Servidor MK no endereco fixo sem QR (dono 31/12 05:14) -->
+<script id="v71-fixo-sem-qr-js">
+/* v71 — defeito: no tablet (Central v70, mesmo login) o Servidor MK nao
+   era reconhecido; no celular sim. Causas: (1) a procura sozinha so
+   rodava se ja houvesse chave/endereco guardados NESTE aparelho — aparelho
+   novo/sem chave nunca procurava; (2) a aba Servidor MK mandava
+   "preencha endereco e chave" sem procurar, e mesmo achando nao trocava
+   esse aviso; (3) ao restaurar o cofre, so procurava se tivesse chave.
+   Correcao: procurar SEMPRE (abrir, cofre pronto, aba Servidor, voltar
+   pra tela, internet voltar), endereco fixo servidor.* PRIMEIRO, aceitar
+   so servico "Servidor MK", guardar o endereco achado neste aparelho e
+   mostrar ligado. Chave continua so para acoes de dono: sem chave neste
+   aparelho, o endereco fica achado/guardado e a tela diz o que falta,
+   sem inventar login e sem escanear QR. */
+(function(){
+  if(typeof MK59==="undefined"||typeof mk59Achar!=="function")return;
+  MK59.tunelConhecido="https://duncan-verse-bands-honor.trycloudflare.com";
+  /* Fixo primeiro; guardados e reservas depois, sem repetir. */
+  mk59Candidatos=function(){
+    var c=smkCfg(),lista=[],vistos={};
+    [MK59.fixo,c.urlUso,"http://127.0.0.1:8787","http://localhost:8787",c.url,MK59.tunelConhecido,MK59.casa]
+    .forEach(function(u){u=mk59Limpar(u);if(u&&!vistos[u]){vistos[u]=1;lista.push(u);}});
+    return lista;
+  };
+  function status(html){var st=document.getElementById("smkStatus");if(st)st.innerHTML=html;}
+  window.mk71Procurar=async function(forcar){
+    var base="";
+    try{base=await mk59Achar(!!forcar);}catch(e){}
+    if(base){
+      var campo=document.getElementById("smkUrl");
+      if(campo&&smkCfg().url)campo.value=smkCfg().url;
+      var fixo=(base===MK59.fixo);
+      if(smkCfg().chave&&!MK59.chaveRecusada){
+        status("✅ <b>Ligado</b> · Servidor MK achado sozinho"+(fixo?" no <b>endereço fixo</b>":"")+
+          " · <b>"+base.replace("https://","")+"</b> — sem escanear QR. Conferindo…");
+        if(typeof g45Carregar==="function")g45Carregar();
+      }else if(MK59.chaveRecusada){
+        status("⚠️ Achei o Servidor MK"+(fixo?" no endereço fixo":"")+" (<b>"+base.replace("https://","")+
+          "</b>), mas a chave guardada neste aparelho foi recusada. Confira a chave uma vez e toque em Salvar e conferir agora.");
+      }else{
+        status("✅ <b>Servidor MK achado e guardado neste aparelho</b>"+(fixo?" no <b>endereço fixo</b>":"")+
+          " · <b>"+base.replace("https://","")+"</b> — sem escanear QR."+
+          "<br>🔓 Neste aparelho ainda falta a chave, que só serve para as ações de dono: confira a chave uma vez (campo acima) e ela fica salva aqui.");
+      }
+      if(typeof g46Servidores==="function")g46Servidores();
+      if(typeof g45QrPrincipal==="function")g45QrPrincipal();
+    }
+    return base;
+  };
+  /* Aba Servidor MK: procura sempre, mesmo sem chave/endereco guardados,
+     e o aviso de "preencha" nao fica na tela se o servidor responder. */
+  if(typeof smkAbrir==="function"){
+    var _smkAbrirV70=smkAbrir;
+    smkAbrir=function(){_smkAbrirV70();mk71Procurar(true);};
+  }
+  /* Ao abrir e quando o cofre ficar pronto: sem exigir chave guardada. */
+  function tentar(){mk71Procurar(false);}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(tentar,400);});
+  else setTimeout(tentar,400);
+  addEventListener("mk64-pronto",function(){mk71Procurar(true);});
+  addEventListener("online",function(){if(!MK59.achou)mk71Procurar(true);});
+  document.addEventListener("visibilitychange",function(){
+    if(!document.hidden&&!MK59.achou)mk71Procurar(true);});
+})();
+</script>
 </body>
 </html>
