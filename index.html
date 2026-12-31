@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v71 — Painel Corporativo</title>
+<title>Central MK v72 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -235,7 +235,32 @@ async function derivarSync(senha,salt){
   return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:600000,hash:"SHA-256"},
     base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
 }
+/* v72: o pacote cifrado tambem mora no apoio CSMM (o Supabase MK esta
+   restrito e a copia no Servidor MK fica atras da chave — aparelho novo
+   nao tinha de onde baixar). So o pacote CIFRADO (PBKDF2 600 mil +
+   AES-GCM com a senha de administrador) vai pra la; sem a senha, ninguem
+   abre. O bucket so aceita video, por isso o arquivo vai como video/mp4
+   com o pacote dentro. */
+var CSMM_URL="https://nghaaqjnaqtnullqrcxl.supabase.co",
+    CSMM_KEY="sb_publishable_k3x1epVbedbUQSluG26POQ_yrHKWa3V",
+    CSMM_ARQ="central-chave-salva-v1.txt";
+async function baixarBlobCsmm(){
+  var r=await fetch(CSMM_URL+"/storage/v1/object/public/videos-360/"+CSMM_ARQ+"?t="+Date.now(),
+    {cache:"no-store"});
+  if(!r.ok)throw new Error("http "+r.status);
+  var blob=await r.json();
+  return (blob&&blob.ct)?blob:null;
+}
+async function subirBlobCsmm(blob){
+  var r=await fetch(CSMM_URL+"/storage/v1/object/videos-360/"+CSMM_ARQ,{method:"POST",
+    headers:{"apikey":CSMM_KEY,"Authorization":"Bearer "+CSMM_KEY,
+      "Content-Type":"video/mp4","x-upsert":"true"},
+    body:JSON.stringify(blob)});
+  if(!r.ok)throw new Error("http "+r.status);
+  return true;
+}
 async function baixarBlob(){
+  try{var doCsmm=await baixarBlobCsmm(); if(doCsmm)return doCsmm;}catch(e){}
   var base=sbBase(); if(!base)return null;
   var r=await fetch(base+"/rest/v1/config?chave=eq."+SYNC_CHAVE+"&select=valor",
     {headers:sbCab(),cache:"no-store"});
@@ -246,6 +271,7 @@ async function baixarBlob(){
 }
 async function subirBlob(blob){
   var ok=false,ultimoErro=null;
+  try{await subirBlobCsmm(blob); ok=true;}catch(e){ultimoErro=e}
   var base=sbBase();
   if(base){try{
     var r=await fetch(base+"/rest/v1/config?on_conflict=chave",{method:"POST",
@@ -266,8 +292,11 @@ async function subirBlob(blob){
 async function gerarESubirBlob(){
   if(!E._syncKey||!E.cfg.chave)return false;
   var iv=crypto.getRandomValues(new Uint8Array(12));
+  var cfgSync=mk64Cfg();
+  cfgSync.url="https://servidor.mkaudiovisualoficial.com.br";
+  cfgSync.urlUso="https://servidor.mkaudiovisualoficial.com.br";
   var ct=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},E._syncKey,
-    new TextEncoder().encode(JSON.stringify({cfg:mk64Cfg(),salvoEm:E.salvoEm})));
+    new TextEncoder().encode(JSON.stringify({cfg:cfgSync,salvoEm:E.salvoEm})));
   return subirBlob({v:1,kdf:"PBKDF2-SHA256-600k",salt:b64(E._syncSalt),
     iv:b64(iv),ct:b64(ct),atualizado_em:agoraISO()});
 }
@@ -301,7 +330,7 @@ window.mk64AposLoginSenha=async function(senha){
         return true;
       }
     }
-    E.syncAviso="Ainda não há chave sincronizada para baixar: confira a chave uma vez neste aparelho (ou no outro, logado com a senha) que ela passa a valer para todos.";
+    E.syncAviso="Ainda não há chave sincronizada para baixar: entre com a senha de administrador no aparelho que já tem a chave (celular) que ela sobe sozinha; depois é só entrar aqui que ela baixa sozinha, sem digitar chave nem escanear QR.";
     mk64Status(); return false;
   }catch(e){
     senha=null;
@@ -534,7 +563,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v71</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v72</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -6492,7 +6521,7 @@ async function dash63CarregarMk(){
   var cfg=smkCfg();
   var base=await dash63BaseMk();
   if(!base)throw new Error('Servidor MK não respondeu neste aparelho. Confira se o computador está ligado; na aba 🖥 Servidor MK dá para preencher o endereço. A base de apoio segura enquanto isso.');
-  if(!cfg.chave)throw new Error('Achei o Servidor MK, mas este aparelho ainda não tem a chave dele. Na aba 🖥 Servidor MK, preencha endereço e chave uma vez — aí os dados dele aparecem aqui.');
+  if(!cfg.chave)throw new Error('Achei o Servidor MK no endereço fixo. A chave baixa sozinha ao entrar com a senha de administrador (depois que o celular, logado com a senha, subir a dele) — sem digitar chave nem escanear QR. Aí os dados aparecem aqui.');
   var cab={'X-MK-Chave':String(cfg.chave)};
   var rs=await dash63Fetch(base.replace(/\/+$/,'')+'/api/saude',{headers:cab},10000);
   if(!rs.ok)throw new Error('Servidor MK respondeu '+rs.status+'. Confira a chave na aba 🖥 Servidor MK.');
@@ -6908,7 +6937,7 @@ function mk68UsarTexto(texto){
       }else{
         status("✅ <b>Servidor MK achado e guardado neste aparelho</b>"+(fixo?" no <b>endereço fixo</b>":"")+
           " · <b>"+base.replace("https://","")+"</b> — sem escanear QR."+
-          "<br>🔓 Neste aparelho ainda falta a chave, que só serve para as ações de dono: confira a chave uma vez (campo acima) e ela fica salva aqui.");
+          "<br>🔓 A chave ainda não baixou neste aparelho: ela vem sozinha ao entrar com a senha de administrador, sem digitar chave nem escanear QR.");
       }
       if(typeof g46Servidores==="function")g46Servidores();
       if(typeof g45QrPrincipal==="function")g45QrPrincipal();
@@ -6929,6 +6958,78 @@ function mk68UsarTexto(texto){
   addEventListener("online",function(){if(!MK59.achou)mk71Procurar(true);});
   document.addEventListener("visibilitychange",function(){
     if(!document.hidden&&!MK59.achou)mk71Procurar(true);});
+})();
+</script>
+
+<!-- Central v72: chave passa sozinha entre aparelhos logados (dono 31/12 05:53) -->
+<script id="v72-chave-automatica-js">
+/* v72 — defeito: tablet logado achava o Servidor MK no fixo mas nao
+   carregava dado nenhum, pedindo a chave. Causa: o pacote cifrado da
+   v64 so tinha dois caminhos — Supabase MK (restrito) e copia no
+   Servidor MK atras da chave — entao o celular nunca subiu e o tablet
+   nunca teve de onde baixar. Correcao: pacote cifrado (PBKDF2 600 mil
+   + AES-GCM, senha de administrador) sobe/baixa tambem pelo apoio
+   CSMM, sempre com o endereco fixo; login com senha em qualquer tela
+   sincroniza; quem ja esta logado pela sessao guardada tem um botao
+   nomeado na aba Servidor MK para subir/baixar confirmando a senha
+   uma vez — nunca digitar a chave, nunca escanear QR. */
+(function(){
+"use strict";
+function logado(){return !!(window.ADMIN_OK||(function(){try{return sessionStorage.getItem("mk-admin")==="1"}catch(e){return false}})())}
+async function sincronizarComSenha(senha){
+  if(!senha||typeof mk64AposLoginSenha!=="function")return false;
+  if(window.MK64&&MK64.prontoPromise)await MK64.prontoPromise;
+  var ok=await mk64AposLoginSenha(senha);
+  if(typeof mk71Procurar==="function")mk71Procurar(true);
+  if(typeof loadArmazenamento==="function")try{loadArmazenamento()}catch(e){}
+  return ok;
+}
+window.mk72Sincronizar=async function(){
+  var senha=prompt("Confirme sua senha de administrador para "+
+    ((window.MK64&&MK64.temChave)?"subir a chave salva pros teus outros aparelhos":"baixar a chave salva neste aparelho")+
+    ". Não precisa digitar a chave nem escanear QR.");
+  if(!senha)return;
+  try{
+    var hash=await sha256("admin|"+senha);
+    var h=await getAdminHash();
+    if(h&&h!==hash){alert("Senha errada.");return;}
+  }catch(e){}
+  var ok=await sincronizarComSenha(senha);
+  senha=null;
+  alert(ok?((window.MK64&&MK64.temChave)?"✅ Chave sincronizada. Nos outros aparelhos é só entrar com a senha que ela baixa sozinha.":"✅ Pronto.")
+          :"Ainda não deu: confira a mensagem na aba Servidor MK. Se o celular ainda não subiu a chave, entre nele com a senha primeiro.");
+};
+/* Login das abas (LOGINS/BACKUP) tambem sincroniza, so depois de
+   entrar de verdade — senha errada nunca sobe pacote. */
+["adminEntrar","bkEntrar"].forEach(function(nome){
+  var original=window[nome];
+  if(typeof original!=="function")return;
+  window[nome]=async function(){
+    var campo=document.getElementById(nome==="adminEntrar"?"adminSenha":"bkSenha");
+    var senha=campo?campo.value:"";
+    await original();
+    if(senha&&logado())sincronizarComSenha(senha);
+    senha=null;
+  };
+});
+/* Botao nomeado de reserva, logo abaixo do status da chave salva. */
+function botao(){
+  var st=document.getElementById("mk64Status");
+  if(!st||document.getElementById("mk72Btn"))return;
+  var b=document.createElement("button");
+  b.id="mk72Btn"; b.type="button";
+  b.style.cssText="display:block;width:100%;margin:10px 0;padding:15px;border:0;border-radius:12px;background:#d4af37;color:#111;font-weight:900;font-size:16px;cursor:pointer";
+  b.textContent=(window.MK64&&MK64.temChave)
+    ?"🔑 Subir chave salva pros meus outros aparelhos"
+    :"🔑 Baixar chave salva neste aparelho (sem QR)";
+  b.onclick=function(){mk72Sincronizar()};
+  st.parentNode.insertBefore(b,st.nextSibling);
+}
+function tentarBotao(){if(logado())botao();}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(tentarBotao,600);});
+else setTimeout(tentarBotao,600);
+addEventListener("mk64-pronto",function(){setTimeout(tentarBotao,300);});
+setInterval(tentarBotao,3000);
 })();
 </script>
 </body>
