@@ -1,5 +1,5 @@
-/* Central MK — Service Worker v93: lateral empurra a pagina */
-var CACHE = "central-uso-v93-lateral-empurra";
+/* Central MK — Service Worker v94: localizacao do computador principal fixa */
+var CACHE = "central-uso-v94-local-fixa";
 var FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-180.png", "tutorial-central.mp4", "mk-push.js", "mk-presenca.js"];
 self.addEventListener("install", function (e) {
   e.waitUntil(

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v93 — Painel Corporativo</title>
+<title>Central MK v94 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -29,7 +29,7 @@
   try{
     if(window.caches&&caches.keys)caches.keys().then(function(ks){
       ks.forEach(function(k){
-        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v93-lateral-empurra')caches.delete(k);
+        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v94-local-fixa')caches.delete(k);
       });
     }).catch(function(){});
   }catch(e){}
@@ -596,7 +596,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v93</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v94</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -9626,6 +9626,194 @@ setTimeout(montar,900);
       });
     }
   }catch(e){}
+})();
+</script>
+
+<script id="v94-local-fixa-js">
+(function(){
+"use strict";
+/* ===== v94 (dono 31/12 08:31): localizacao da Central principal, a do
+   COMPUTADOR, FIXA aqui — "esse computador nao vai sair daqui".
+   Causa do ponto andando: computador sem GPS pega localizacao pela
+   internet (IP/Wi-Fi) e ela muda/erra cidade e ate pais.
+   Agora: fixa UMA vez neste computador (botao no mapa, ou clicando no
+   mapa pra ajustar o ponto exato), grava no Servidor MK (documentos
+   sistema=central-local-fixa, chave=computador-principal) + neste
+   aparelho. Depois disso a presenca do computador manda SEMPRE o
+   ponto fixo (nao pede GPS, nao anda), e o ponto fixo aparece no
+   mapa de todo aparelho, rotulado 📌 fixo. Celular/tablet continuam
+   com localizacao real ao vivo, sem mudanca. */
+var CHAVE_LOCAL="mk-central-local-fixa";
+var fixa=null;
+function ehComputador(){
+  try{return !!(window.matchMedia&&matchMedia("(pointer:fine)").matches&&window.innerWidth>=900);}
+  catch(e){return false;}
+}
+function cfg(){try{return (typeof mk64Cfg==="function")?mk64Cfg():{};}catch(e){return{};}}
+function baseUrl(){var c=cfg();return String(c.url||"https://servidor.mkaudiovisualoficial.com.br").replace(/\/+$/,"");}
+async function api94(rota,op){
+  var c=cfg();op=op||{};op.headers=Object.assign({},op.headers||{},{"X-MK-Chave":String(c.chave||"")});
+  var r=await fetch(baseUrl()+rota,op);var t=await r.text();
+  if(!r.ok)throw new Error("servidor "+r.status);
+  try{return JSON.parse(t);}catch(e){return t;}
+}
+function valida(o){
+  if(!o)return null;
+  var lat=Number(o.lat),lng=Number(o.lng);
+  if(!isFinite(lat)||!isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)return null;
+  return {lat:lat,lng:lng,precisao:Number(o.precisao||0),fixado_em:o.fixado_em||null,
+          aparelho:String(o.aparelho||""),origem:String(o.origem||"")};
+}
+function lerLocal(){try{return valida(JSON.parse(localStorage.getItem(CHAVE_LOCAL)||"null"));}catch(e){return null;}}
+function gravarLocal(){try{if(fixa)localStorage.setItem(CHAVE_LOCAL,JSON.stringify(fixa));}catch(e){}}
+fixa=lerLocal();
+async function salvarServidor(){
+  await api94("/api/documentos",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({sistema:"central-local-fixa",chave:"computador-principal",dados:fixa})});
+}
+async function carregarServidor(){
+  try{
+    var j=await api94("/api/documentos?sistema=central-local-fixa&limite=5");
+    var docs=(j&&j.documentos)||[];
+    var d=docs.filter(function(x){return x.chave==="computador-principal";})[0]||docs[0];
+    var v=d?valida(d.dados):null;
+    if(v){fixa=v;gravarLocal();desenharBotao();forcarMapa();}
+  }catch(e){/* sem servidor/chave agora: vale o fixo deste aparelho */}
+}
+function aparelhoId(){try{return (typeof mapaAparelhoId==="function")?mapaAparelhoId():"";}catch(e){return "";}}
+function status94(html,segurar){try{if(typeof mapaStatus==="function")mapaStatus(html,segurar);}catch(e){}}
+function forcarMapa(){try{if(typeof mapaAtualizar==="function")mapaAtualizar(false);}catch(e){}}
+async function fixarComPos(lat,lng,precisao,origem){
+  fixa={lat:Number(lat),lng:Number(lng),precisao:Number(precisao||0),
+        fixado_em:new Date().toISOString(),aparelho:aparelhoId(),origem:origem||"computador"};
+  gravarLocal();desenharBotao();
+  var noServidor=false;
+  try{await salvarServidor();noServidor=true;}catch(e){}
+  status94("📌 <b>Localização do computador principal FIXA aqui</b> — "+fixa.lat.toFixed(5)+", "+fixa.lng.toFixed(5)+
+    ". Esse computador não sai daqui: o ponto não anda mais, não depende da internet e aparece igual em todo aparelho."+
+    (fixa.precisao>1000?"<br>🟡 A captura veio aproximada pela internet (±"+Math.round(fixa.precisao/1000)+" km). Se o ponto não caiu na casa, toque em <b>🎯 Ajustar ponto no mapa</b> e clique no lugar exato — fica cravado ali.":"")+
+    (noServidor?"<br>✅ Cravado no Servidor MK.":"<br>⚠️ Guardado neste computador; o Servidor MK não respondeu agora pra cravar pra todos — ao abrir de novo ele tenta de novo."),true);
+  enviarFixa(true);forcarMapa();
+  return fixa;
+}
+function fixarAqui(){
+  try{if(typeof mapaInit==="function")mapaInit();}catch(e){}
+  if(!navigator.geolocation){status94("⚠️ Este aparelho não oferece localização pra fixar.",true);return;}
+  status94("📌 Pegando a localização deste computador pra fixar aqui… se o navegador perguntar, toque em <b>Permitir</b>.",true);
+  navigator.geolocation.getCurrentPosition(function(pos){
+    fixarComPos(pos.coords.latitude,pos.coords.longitude,pos.coords.accuracy||0,"computador");
+  },function(err){
+    status94(err&&err.code===1
+      ?"🔒 Localização <b>não permitida</b> neste computador. Permita no cadeado do navegador → Localização → <b>Permitir</b>, ou toque em <b>🎯 Ajustar ponto no mapa</b> e clique na casa — fixa do mesmo jeito, sem GPS."
+      :"⚠️ Não consegui pegar a localização agora. Toque em <b>🎯 Ajustar ponto no mapa</b> e clique no lugar exato da casa.",true);
+  },{enableHighAccuracy:true,maximumAge:10000,timeout:15000});
+}
+var ajustando=false;
+function ajustarNoMapa(){
+  try{if(typeof mapaInit==="function")mapaInit();}catch(e){}
+  if(typeof MAPA==="undefined"||!MAPA.map){status94("⚠️ O mapa ainda não abriu. Abra o mapa e toque de novo em <b>🎯 Ajustar ponto no mapa</b>.",true);return;}
+  if(ajustando)return;ajustando=true;
+  status94("🎯 <b>Clique no mapa no lugar exato</b> onde fica o computador principal. O clique fixa o ponto ali pra sempre.",true);
+  MAPA.map.once("click",function(ev){ajustando=false;fixarComPos(ev.latlng.lat,ev.latlng.lng,10,"clique-no-mapa");});
+}
+async function desfixar(){
+  if(!confirm("Desfixar a localização do computador principal? O ponto volta a andar pela internet."))return;
+  fixa=null;try{localStorage.removeItem(CHAVE_LOCAL);}catch(e){}
+  try{await api94("/api/documentos/central-local-fixa/computador-principal",{method:"DELETE"});}catch(e){}
+  desenharBotao();forcarMapa();
+  status94("📌 Localização desfixada. Toque em <b>📌 Fixar este computador aqui</b> pra fixar de novo.",true);
+}
+/* Presenca do computador = ponto fixo, sempre. Nao pede GPS, nao anda. */
+var ultimoEnvioFixa=0;
+async function enviarFixa(forcar){
+  if(!fixa||!ehComputador())return false;
+  try{if(typeof mapaCfgOk==="function"&&!mapaCfgOk())return false;}catch(e){}
+  var agora=Date.now();if(!forcar&&agora-ultimoEnvioFixa<20000)return true;ultimoEnvioFixa=agora;
+  try{
+    if(typeof MAPA!=="undefined"&&!MAPA.abertoDesde)MAPA.abertoDesde=agora;
+    await api94("/api/presenca",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({aparelho:aparelhoId(),sistema:"central",
+        nome:"Central MK — computador principal 📌 fixo",
+        lat:fixa.lat,lng:fixa.lng,precisao:fixa.precisao||10,fixo:true,
+        ts:agora,aberto_desde:(typeof MAPA!=="undefined"&&MAPA.abertoDesde)||agora})});
+    return true;
+  }catch(e){return false;}
+}
+setInterval(function(){enviarFixa(false);},25000);
+/* Intercepta o envio comum: no computador com ponto fixo, a posicao
+   que anda (internet) NUNCA sai — sai a fixa. */
+if(typeof mapaEnviarPresenca==="function"){
+  var envioOriginal=mapaEnviarPresenca;
+  window.mapaEnviarPresenca=function(pos){
+    if(fixa&&ehComputador())return enviarFixa(false);
+    return envioOriginal(pos);
+  };
+}
+/* "Mostrar minha localizacao" no computador fixo mostra o ponto fixo. */
+if(typeof mapaMostrarEu==="function"){
+  var mostrarOriginal=mapaMostrarEu;
+  window.mapaMostrarEu=function(pos){
+    if(fixa&&ehComputador()){
+      try{
+        if(typeof MAPA!=="undefined"&&MAPA.map)MAPA.map.flyTo([fixa.lat,fixa.lng],15,{duration:1.1});
+      }catch(e){}
+      status94("📌 <b>Computador principal — localização fixa aqui</b>: "+fixa.lat.toFixed(5)+", "+fixa.lng.toFixed(5)+
+        ". Não anda, não depende da internet. Pra mudar, <b>🎯 Ajustar ponto no mapa</b>.",true);
+      enviarFixa(true);forcarMapa();return;
+    }
+    return mostrarOriginal(pos);
+  };
+}
+/* Ponto fixo sempre no mapa (todo aparelho), sem duplicar a presenca
+   do proprio computador. */
+if(typeof mapaRender==="function"){
+  var renderOriginal=mapaRender;
+  window.mapaRender=function(pontos){
+    if(fixa){
+      pontos=(pontos||[]).filter(function(p){
+        return !(p.sistema==="central"&&(p.aparelho===fixa.aparelho||p.fixo||/fixo/.test(String(p.nome||""))));
+      });
+      pontos.unshift({chave:"central-fixa-principal",sistema:"central",
+        nome:"Central MK — computador principal 📌 fixo",lat:fixa.lat,lng:fixa.lng,
+        precisao:fixa.precisao||10,ts:Date.now(),fixo:true});
+    }
+    return renderOriginal(pontos);
+  };
+}
+function desenharBotao(){
+  var opcoes=document.querySelector("#cardMapaVivo .mapa-opcoes");
+  if(!opcoes)return;
+  var cx=document.getElementById("mk94FixaCx");
+  if(!cx){
+    cx=document.createElement("div");cx.id="mk94FixaCx";
+    cx.style.cssText="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;width:100%";
+    opcoes.parentNode.insertBefore(cx,opcoes.nextSibling);
+  }
+  if(!ehComputador()){
+    cx.innerHTML=fixa?'<div class="mapa-status">📌 Computador principal com localização <b>fixa</b> no mapa — ele não sai de lá.</div>':"";
+    return;
+  }
+  cx.innerHTML=
+    '<button type="button" id="mk94Fixar" style="flex:1 1 220px;padding:14px 16px;border-radius:14px;border:1px solid rgba(43,255,136,.6);background:rgba(43,255,136,.14);color:#b9ffd9;font-size:16px;font-weight:800;cursor:pointer">'+
+      (fixa?"📌 Computador principal FIXO aqui ✓ — refixar":"📌 Fixar este computador aqui")+"</button>"+
+    '<button type="button" id="mk94Ajustar" style="flex:1 1 200px;padding:14px 16px;border-radius:14px;border:1px solid rgba(212,175,55,.55);background:rgba(212,175,55,.12);color:#f5d67b;font-size:16px;font-weight:800;cursor:pointer">🎯 Ajustar ponto no mapa</button>'+
+    (fixa?'<button type="button" id="mk94Desfixar" style="flex:0 1 140px;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#9db8c9;font-size:14px;font-weight:700;cursor:pointer">Desfixar</button>':"");
+  document.getElementById("mk94Fixar").onclick=fixarAqui;
+  document.getElementById("mk94Ajustar").onclick=ajustarNoMapa;
+  var d=document.getElementById("mk94Desfixar");if(d)d.onclick=desfixar;
+}
+function iniciar(){
+  desenharBotao();carregarServidor();
+  if(fixa&&ehComputador())enviarFixa(true);
+  /* o card do mapa pode montar depois (login/abas): tenta de novo */
+  var tentativas=0;var t=setInterval(function(){
+    tentativas++;desenharBotao();
+    if(document.getElementById("mk94FixaCx")||tentativas>20)clearInterval(t);
+  },1500);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciar);
+else iniciar();
+window.__mk94={getFixa:function(){return fixa;},fixarComPos:fixarComPos,ehComputador:ehComputador,enviarFixa:enviarFixa};
 })();
 </script>
 </body>
