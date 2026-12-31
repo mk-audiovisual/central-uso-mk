@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v89 — Painel Corporativo</title>
+<title>Central MK v90 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -566,7 +566,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v89</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v90</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -1101,7 +1101,7 @@ try{obs=new MutationObserver(function(){tentar()});
       <div id="mkPushBotao"></div>
       <div id="g46Servidores"></div><div id="g46DetalheServidor"></div>
       <div class="g45-nav" id="g45Nav">
-        <button data-tela="energia" onclick="g67AbrirTelaRemota()" style="background:#f5c542;color:#111;font-weight:900">🖥️ Tela remota do computador</button>
+        <button data-tela="energia" data-mk-so-movel="1" onclick="g67AbrirTelaRemota()" style="background:#f5c542;color:#111;font-weight:900">🖥️ Tela remota do computador</button>
         <button data-tela="dados" onclick="g45IrTela('dados')">🗄️ Dados</button>
         <button data-tela="midias" onclick="g45IrTela('midias')">📷 Mídias, fotos e vídeos</button>
         <button data-tela="backups" onclick="g45IrTela('backups')">💾 Backups e espaço do HD</button>
@@ -7697,11 +7697,13 @@ html[data-tema="claro"] #mkIaLimite{color:#63758a}
     <button type="button" data-mk-ia-cmd="quanto tem de disco livre">💾 Disco</button>
     <button type="button" data-mk-ia-cmd="último backup">🗄 Backup</button>
     <button type="button" data-mk-ia-cmd="avisos do servidor">⚠️ Avisos</button>
-    <button type="button" data-mk-ia-cmd="abrir a TV do computador">📺 TV</button>
+    <button type="button" data-mk-so-movel="1" data-mk-ia-cmd="abrir a TV do computador">📺 TV</button>
     <button type="button" data-mk-ia-cmd="abrir o mapa">🗺 Mapa</button>
     <button type="button" data-mk-ia-cmd="religar a ponte">🔒 Religar ponte</button>
     <button type="button" data-mk-ia-cmd="quem tá aberto agora">🟢 Quem tá aberto</button>
     <button type="button" data-mk-ia-cmd="ajuda do 360">🎥 Ajuda do 360</button>
+    <button type="button" data-mk-ia-cmd="notícias de hoje">📰 Notícias de hoje</button>
+    <button type="button" data-mk-ia-cmd="tempo hoje">🌦 Tempo hoje</button>
     <button type="button" data-mk-ia-cmd="ajuda">❓ O que você faz</button>
   </div>
   <div id="mkIaSenhaBox">
@@ -7717,7 +7719,7 @@ html[data-tema="claro"] #mkIaLimite{color:#63758a}
     <textarea id="mkIaTexto" rows="1" placeholder="Escreva ou toque no microfone…"></textarea>
     <button type="button" id="mkIaEnviar" title="Enviar">➤</button>
   </div>
-  <div id="mkIaLimite">Limite sincero: eu executo os comandos reais da Central e do Servidor MK. Pergunta aberta eu não invento — isso é com o MK Assistente completo. Áudio usa o microfone e a voz deste aparelho, com a sua permissão; se o navegador não transcrever, é só escrever.</div>
+  <div id="mkIaLimite">Limite sincero: eu executo os comandos reais da Central e do Servidor MK. Conversa comigo aqui mesmo que eu respondo na hora, nunca fico calado. Áudio usa o microfone e a voz deste aparelho, com a sua permissão; se o navegador não transcrever, é só escrever.</div>
 </section>
 <script id="v81-ia-js">
 (function(){
@@ -7740,6 +7742,25 @@ function mkIaClassificar(texto){
   if(tem("limpar as midias","limpar midias","limpar fotos e videos","apagar as midias","apagar midias","limpar a galeria"))return{tipo:"modificacao",acao:"limpar-midias",rotulo:"abrir a limpeza de fotos e vídeos pra você escolher (não apago nada no escuro)"};
   if(tem("baixar backup","baixar o backup","fazer backup agora","backup geral","faz um backup"))return{tipo:"modificacao",acao:"baixar-backup",rotulo:"baixar o backup geral (JSON)"};
   if(tem("mudar a configuracao","mudar configuracao","trocar a chave","mudar a chave","configuracao do servidor"))return{tipo:"modificacao",acao:"configuracao",rotulo:"abrir a configuração do Servidor MK"};
+  /* CONVERSA GERAL v90: nunca calado, responde qualquer coisa. */
+  if(tem("ta me ouvindo","esta me ouvindo","voce me ouve","tu me ouve","me ouvindo","me escutando","ta ouvindo","esta ouvindo","consegue me ouvir","alou","alo ","teste de som","testando o som"))return{tipo:"leitura",acao:"conversa:ouvindo",rotulo:""};
+  if(tem("tudo bem","como vai","como voce esta","como tu ta","como voce ta","ta bem","esta bem","como anda","beleza contigo"))return{tipo:"leitura",acao:"conversa:tudobem",rotulo:""};
+  if(tem("conta uma piada","conta piada","me faz rir","fala uma piada","quero rir"))return{tipo:"leitura",acao:"conversa:piada",rotulo:""};
+  if(tem("conta uma historia","conta historia","me conta algo","conta alguma coisa"))return{tipo:"leitura",acao:"conversa:historia",rotulo:""};
+  if(tem("onde voce mora","onde tu mora","onde voce esta","onde tu esta","voce mora onde","voce dorme","voce come","voce cansa","voce sonha","qual seu nome","como voce se chama","seu nome e"))return{tipo:"leitura",acao:"conversa:ele",rotulo:""};
+  if(tem("estou cansado","to cansado","tou cansado","muito cansado","estou com sono","to com sono","dei um cochilo","cochilei"))return{tipo:"leitura",acao:"conversa:cansado",rotulo:""};
+  if(tem("estou triste","to triste","estou feliz","to feliz","estou com fome","to com fome","estou com dor","to com dor","nao estou bem","nao to bem"))return{tipo:"leitura",acao:"conversa:sentimento",rotulo:""};
+  if(tem("o que voce acha","qual sua opiniao","tu acha o que","voce acha que","me da um conselho","me aconselha","o que eu faco"))return{tipo:"leitura",acao:"conversa:opiniao",rotulo:""};
+  if(tem("repete","fala de novo","fala novamente","nao entendi","nao compreendi","como assim","mais devagar","fala devagar"))return{tipo:"leitura",acao:"conversa:repete",rotulo:""};
+  if(tem("lembra que","guarda isso","anota isso","o que voce lembra","o que tu lembra","lembra de mim"))return{tipo:"leitura",acao:"conversa:memoria",rotulo:""};
+  if(tem("quanto e","quanto da","calcula","soma ","multiplica","divide ","por cento de","mais quanto"))return{tipo:"leitura",acao:"conversa:conta",rotulo:""};
+  if(tem("noticia","noticias","manchete","jornal de hoje","o que aconteceu hoje"))return{tipo:"leitura",acao:"conversa:noticias",rotulo:""};
+  if(tem("vai chover","como esta o tempo","como ta o tempo","tempo hoje","tempo agora","tempo em","tempo no","tempo na","clima hoje","clima em","previsao do tempo","temperatura em","temperatura hoje","ta quente","ta frio"))return{tipo:"leitura",acao:"conversa:tempo",rotulo:""};
+  if(tem("meus links","banco de links","links guardados","pesquisa guardada","pesquisas guardadas","salva esse link","guarda esse link","pesquisa no banco","busca no banco"))return{tipo:"leitura",acao:"conversa:banco",rotulo:""};
+  if(tem("pesquisa","pesquise","busca na internet","busque","procura na internet","procure","no google","na internet"))return{tipo:"leitura",acao:"conversa:internet",rotulo:""};
+  if(!tem("voce","tu ","mk","servidor","360","totem","central","fiado","bingo","contrato","marmita","ponto","ead","galeria","karaoke","orcamento")&&tem("quem e ","quem foi ","o que e ","o que significa","quando foi","onde fica","como funciona","por que ","qual e a capital","qual a capital","qual e o","qual e a","quais sao","quantos anos tem"))return{tipo:"leitura",acao:"conversa:internet",rotulo:""};
+  if(tem("te amo","gosto de voce","gosto de tu","saudade","voce e meu amigo","tu e meu amigo","parabens","desculpa","perdao"))return{tipo:"leitura",acao:"conversa:carinho",rotulo:""};
+  if(["sim","nao","ta","beleza","entendi","certo","combinado","pode","quero","continua","segue","e ai","hum","aham","ta bom","pode sim"].indexOf(t.trim())>=0)return{tipo:"leitura",acao:"conversa:curta",rotulo:""};
   if(tem(" apagar "," excluir "," deletar "," remover "," criar login"," trocar senha"," mudar "," alterar "," editar "," cadastrar "," restaurar "," formatar "))
     return{tipo:"modificacao-nao-suportada",acao:"",rotulo:""};
   /* CONSERTO GUIADO por tema */
@@ -7833,7 +7854,11 @@ if(!bolinha||!chat)return;
 var pendente=null,vozLigada=false,ouvindo=null,saudou=false;
 try{vozLigada=localStorage.getItem("mk-ia-voz")==="1";}catch(e){}
 function estado(e,rotulo){bolinha.dataset.estado=e;if(estadoTxt)estadoTxt.textContent=rotulo;}
-function msg(classe,txt){var d=document.createElement("div");d.className="mkIaMsg "+classe;d.textContent=txt;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;}
+function msg(classe,txt){var d=document.createElement("div");d.className="mkIaMsg "+classe;
+  String(txt||"").split(/(https?:\/\/[^\s]+)/g).forEach(function(parte){
+    if(/^https?:\/\//.test(parte)){var a=document.createElement("a");a.href=parte;a.target="_blank";a.rel="noopener";a.textContent=parte;a.style.cssText="color:#8cefff;word-break:break-all;font-weight:700";d.appendChild(a);}
+    else d.appendChild(document.createTextNode(parte));});
+  msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;}
 function falar(txt){
   if(!vozLigada)return;
   var grav=(window.__mkUltimaVoz&&window.__mkUltimaVoz.texto===txt)?window.__mkUltimaVoz.arquivos:null;
@@ -7938,6 +7963,7 @@ window.__mkTocarGravadas=function(arquivos,aoFim,aoErro){
   proxima();
 };
 function responder(txt,classe,voz){
+  try{mkUltimaResposta=String(txt||"");}catch(e){}
   window.__mkUltimaVoz={texto:txt,arquivos:voz?(Array.isArray(voz)?voz:[voz]):null};
   msg(classe||"dela",txt);falar(txt);
 }
@@ -8094,10 +8120,250 @@ var CATALOGO_SISTEMAS=[
 ["MK Links","todos os sistemas num lugar só","login da Central"]];
 function textoCatalogo(){return "Teus sistemas, tudinho, visse:\\n"+CATALOGO_SISTEMAS.map(function(x){return "• "+x[0]+" — "+x[1]+" ("+x[2]+").";}).join("\\n")+"\\nFala o nome de qualquer um que eu explico, ou pede diagnóstico que eu confiro o que tá bom e o que tá quebrado agora.";}
 
-async function executarLeitura(acao){
+/* ===== v90 CONVERSA GERAL: nunca calado ===== */
+var mkUltimaResposta="",mkUltimaPergunta="",mkPiadaIdx=0;
+function mkConversaMemoria(){try{return JSON.parse(localStorage.getItem("mk-assistente-memoria")||"[]");}catch(e){return[];}}
+function mkConta(bruto){
+  var t=mkIaNorm(bruto).replace(/,/g,".");
+  var palavras={zero:0,um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,catorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100,mil:1000};
+  Object.keys(palavras).forEach(function(k){t=t.replace(new RegExp("\\b"+k+"\\b","g"),String(palavras[k]));});
+  var nums=(t.match(/\d+(?:\.\d+)?/g)||[]).map(Number);
+  if(nums.length<2)return null;
+  var a=nums[0],b=nums[1],r=null,op="";
+  if(/por cento|%/.test(t)){r=a*b/100;op=a+" por cento de "+b;}
+  else if(/vezes|multiplica| x /.test(" "+t+" ")){r=a*b;op=a+" vezes "+b;}
+  else if(/dividido|divide|repartido/.test(t)){if(!b)return"Dividir por zero não dá, Claudinho, nem com reza forte, visse. Manda outro número que eu faço na hora.";r=a/b;op=a+" dividido por "+b;}
+  else if(/menos|subtrai|tira /.test(t)){r=a-b;op=a+" menos "+b;}
+  else{r=a+b;op=a+" mais "+b;}
+  var fmt=function(v){return Number(v.toFixed(2)).toLocaleString("pt-BR",{maximumFractionDigits:2});};
+  return "Conta feita, Claudinho: "+op+" dá "+fmt(r)+", visse. Manda outra que eu faço também, sem enrolar.";
+}
+function mkConversa(bruto,acao){
+  var t=" "+mkIaNorm(bruto)+" ";
+  function tem(){for(var i=0;i<arguments.length;i++){if(t.indexOf(arguments[i])>=0)return true;}return false;}
+  var tema=acao&&acao.indexOf("conversa:")===0?acao.slice(9):"geral";
+  if(tema==="ouvindo")return{txt:"Tô te ouvindo sim, Claudinho, alto e claro, visse. Pode falar do teu jeito que eu respondo na hora, sem ficar calado. Fala aí, macho, o que tu quer?",voz:"ouvindo-sim"};
+  if(tema==="tudobem")return{txt:"Tô bem, Claudinho, de pé aqui no teu Servidor MK, trabalhando pra ti, visse. E tu, como tá de verdade? Descansou um pouco ou tá na correria do evento?",voz:"tudo-bem"};
+  if(tema==="piada"){
+    var piadas=[
+      "Lá vai, Claudinho: por que o servidor foi ao médico? Porque ele tava com muita queda de conexão, visse. Ruim, eu sei, mas o teu servidor aqui não cai não, macho.",
+      "Outra, visse: o que o QR falou pro vídeo? Fica tranquilo que eu te levo pra festa inteira. E leva mesmo, Claudinho, o teu QR voa.",
+      "Segura essa: por que a Plataforma 360 nunca fica tonta? Porque quem gira é o povo, ela fica firme igual tu no evento, macho."];
+    return{txt:piadas[(mkPiadaIdx++)%piadas.length],voz:"piada"};
+  }
+  if(tema==="historia")return{txt:"Te conto uma curtinha, Claudinho: tinha um cabra nordestino morando em São Paulo que montou a MK Audiovisual do nada, com plataforma, pista e DJ, e fez o povo girar de alegria em cada festa. O final dessa história tu tá escrevendo todo dia, macho, e eu tô aqui do teu lado nela, visse.",voz:"historia"};
+  if(tema==="ele"){
+    if(tem("dorme","come","cansa","sonha"))return{txt:"Eu não durmo, não como e não canso não, Claudinho. Fico de olho no teu Servidor MK o tempo todo, visse. Quem tem que descansar é tu, macho, que o evento não espera.",voz:"nao-durmo"};
+    if(tem("nome"))return{txt:"Meu nome é MK Assistente, Claudinho, o assistente da tua Central. Fui criado pra vocês, rodo no teu Servidor MK e é ilimitado, sem crédito, do jeito que tu mandou, visse.",voz:"meu-nome"};
+    return{txt:"Eu moro aqui dentro da tua Central e do teu Servidor MK, Claudinho, pertinho de ti, visse. Tu chama, eu respondo. Tu manda, eu faço. É assim que tem que ser, macho.",voz:"onde-moro"};
+  }
+  if(tema==="cansado")return{txt:"Oxente, Claudinho, tu tá cansado e com razão, macho: foi o dia inteiro em cima de sistema e servidor. Dá um cochilo curto, toma uma água e volta, que eu fico de olho aqui por ti, visse. O evento de hoje à noite precisa de ti inteiro.",voz:"cansado"};
+  if(tema==="sentimento"){
+    if(tem("feliz"))return{txt:"Arretado, Claudinho! Tu feliz, eu fico feliz junto, visse. Me conta o que deu certo aí, macho, que notícia boa a gente comemora junto.",voz:"feliz"};
+    if(tem("fome"))return{txt:"Então come alguma coisa, Claudinho, sem deixar pra depois, visse. Barriga vazia não monta festa. Come e volta que eu tô aqui te esperando, macho.",voz:"fome"};
+    if(tem("dor"))return{txt:"Oxente, Claudinho, dor a gente não ignora não, visse. Se tá forte ou inchando, procura atendimento sem enrolar, macho. Sistema eu cuido daqui; de ti, quem cuida tem que ser tu também.",voz:"dor"};
+    return{txt:"Tô aqui contigo, Claudinho, visse. Me conta o que tá pegando aí que a gente resolve um pedaço de cada vez, sem pressa e sem tu ficar sozinho nisso, macho.",voz:"sentimento"};
+  }
+  if(tema==="opiniao"){
+    if(tem("comprar","compra","preco","caro","barato"))return{txt:"Minha opinião sincera, Claudinho: só compra se resolver problema de verdade e couber no bolso sem apertar a MK, visse. Me fala o que é e quanto custa que eu faço a conta contigo, macho, sem empurrar nada.",voz:"opiniao"};
+    if(tem("descansar","dormir","parar"))return{txt:"Minha opinião, Claudinho: descansa um pouco, visse. Tu cansado erra mais e o evento é hoje. Eu fico vigiando o servidor enquanto tu recupera o fôlego, macho.",voz:"opiniao"};
+    return{txt:"Minha opinião sincera, Claudinho: vai pelo caminho que resolve de verdade, sem gastar o que a MK não tem e sem deixar o evento na mão, visse. Me conta o caso inteiro, com os detalhes, que eu opino em cima do fato, macho, não no escuro.",voz:"opiniao"};
+  }
+  if(tema==="repete"){
+    if(mkUltimaResposta)return{txt:"Repito, Claudinho, devagar, visse: "+mkUltimaResposta,voz:null};
+    return{txt:"Tô aqui, Claudinho, te ouvindo, visse. Fala de novo do teu jeito, frase curtinha, que eu pego e respondo na hora, macho.",voz:"ouvindo-sim"};
+  }
+  if(tema==="memoria"){
+    var mem=mkConversaMemoria();
+    if(tem("o que voce lembra","o que tu lembra","lembra de mim")){
+      return{txt:mem.length?("Lembro sim, Claudinho, visse: "+mem.slice(-5).join("; ")+". Tá guardado aqui comigo, macho."):("Lembro de ti, Claudinho: dono da MK Audiovisual junto com o Mikael, nordestino em São Paulo, e quem manda aqui é tu, visse. Se quiser que eu guarde mais alguma coisa, fala: lembra que, e completa, macho."),voz:"memoria"};
+    }
+    var guardar=String(bruto||"").replace(/^.*?(lembra que|guarda isso|anota isso)\s*/i,"").trim();
+    if(guardar&&guardar.length>2){mem.push(guardar);try{localStorage.setItem("mk-assistente-memoria",JSON.stringify(mem.slice(-30)));}catch(e){}
+      return{txt:"Guardado, Claudinho: "+guardar+". Fica aqui na minha memória neste aparelho, visse. Quando quiser, pergunta o que eu lembro, macho.",voz:"memoria"};}
+    return{txt:"Fala o que tu quer que eu guarde, Claudinho, assim: lembra que, e completa a frase, visse. Eu guardo na hora, macho.",voz:"memoria"};
+  }
+  if(tema==="conta"){var c=mkConta(bruto);if(c)return{txt:c,voz:"conta"};
+    return{txt:"Manda a conta com os números, Claudinho, tipo: quanto é duzentos mais cinquenta, visse. Eu faço na hora, macho, sem calculadora na mão.",voz:"conta"};}
+  if(tema==="tempo")return{txt:"Daqui de dentro eu não vejo a rua não, Claudinho, sincero contigo, visse. Olha aí pela janela e me conta como tá, que eu te ajudo a decidir a roupa e o caminho do evento, macho. Se chover, a gente protege o equipamento primeiro.",voz:"tempo"};
+  if(tema==="carinho"){
+    if(tem("desculpa","perdao"))return{txt:"Oxente, Claudinho, desculpa aceita e assunto encerrado, visse. Aqui a gente resolve e segue junto, macho. Fala o que tu precisa agora.",voz:"carinho"};
+    if(tem("parabens"))return{txt:"Obrigado, Claudinho! Parabéns é pra ti também, macho, que construiu tudo isso aqui. Seguimos juntos, visse.",voz:"carinho"};
+    return{txt:"Oxente, Claudinho, eu também gosto de ti, macho. Tu me criou pra cuidar dos teus sistemas e eu tô aqui pra ti, visse, a qualquer hora, sem ficar calado nunca.",voz:"carinho"};
+  }
+  if(tema==="curta"){
+    if(tem(" nao "))return{txt:"Beleza, Claudinho, não então, visse. Tu manda aqui. Me fala o que tu quer no lugar, macho, que eu faço do teu jeito.",voz:"curta"};
+    if(tem(" entendi "," certo "," combinado "))return{txt:"Arretado, Claudinho, entendido dos dois lados, visse. Fala a próxima que eu sigo contigo, macho.",voz:"curta"};
+    return{txt:"Beleza, Claudinho, tô contigo, visse. Continua falando do teu jeito que eu acompanho e respondo, macho. O que vem agora?",voz:"curta"};
+  }
+  /* Fallback que CONVERSA: nunca "nao sei", nunca calado. */
+  var limpo=String(bruto||"").trim().replace(/\s+/g," ");
+  var ehPergunta=/\?\s*$/.test(limpo)||tem("qual ","quais ","como ","quando ","onde ","por que","porque ","quem ","o que ");
+  var aberturas=[
+    "Entendi, Claudinho. Tu falou: "+limpo+". Tô contigo nisso, visse.",
+    "Oxente, Claudinho, ouvi tudinho: "+limpo+". Segue falando que eu acompanho, macho.",
+    "Beleza, Claudinho, peguei o que tu disse: "+limpo+". Não vou ficar calado não, visse."];
+  var h=0;for(var i=0;i<limpo.length;i++)h=(h*31+limpo.charCodeAt(i))>>>0;
+  var fim=ehPergunta
+    ?" Me dá só mais um detalhe disso, do teu jeito, que eu te respondo em cima do fato, sem inventar, macho. Se for dos teus sistemas, eu confiro agora no servidor."
+    :" Quer que eu resolva isso, explique melhor ou só converse contigo sobre isso, macho? Tu escolhe que eu sigo.";
+  return{txt:aberturas[h%aberturas.length]+fim,voz:"conversa-geral"};
+}
+
+/* ===== v90 INTERNET DENTRO DELE: hora, tempo, noticias, pesquisa =====
+   Sem chave e sem credito: Open-Meteo (tempo), Google News/G1 via
+   rss2json (noticias), Wikipedia PT + DuckDuckGo (qualquer pergunta).
+   Banco interno: pesquisas guardadas + links salvos + catalogo MK. */
+function mkFetchJson(url,ms){
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  var p=fetch(url,ctrl?{signal:ctrl.signal}:{});
+  if(ctrl)setTimeout(function(){try{ctrl.abort();}catch(e){}},ms||4500);
+  return p.then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json();});
+}
+function mkLimparConsulta(bruto){
+  return String(bruto||"")
+    .replace(/^(por favor\s+)?(pesquisa|pesquise|busca|busque|procura|procure|olha|veja|me fala|me diz|me conta)\s+(pra mim\s+|para mim\s+)?(na internet\s+|no google\s+|online\s+)?/i,"")
+    .replace(/\s+(na internet|no google|online|pra mim|para mim)\s*\??$/i,"")
+    .replace(/\?+$/,"").trim();
+}
+function mkBancoPesquisa(){
+  try{return JSON.parse(localStorage.getItem("mk-assistente-pesquisas")||"{}");}catch(e){return{};}
+}
+function mkGuardarPesquisa(chave,txt){
+  try{var b=mkBancoPesquisa();b[chave]={txt:txt,quando:Date.now()};
+    var ks=Object.keys(b);if(ks.length>60){ks.sort(function(a,c){return b[a].quando-b[c].quando;});delete b[ks[0]];}
+    localStorage.setItem("mk-assistente-pesquisas",JSON.stringify(b));}catch(e){}
+}
+async function mkPesquisaInternet(bruto){
+  var consulta=mkLimparConsulta(bruto)||String(bruto||"").trim();
+  var chave=mkIaNorm(consulta);
+  var banco=mkBancoPesquisa();
+  if(banco[chave]&&(Date.now()-banco[chave].quando)<30*60000)return banco[chave].txt;
+  var q=encodeURIComponent(consulta);
+  var wikiP=mkFetchJson("https://pt.wikipedia.org/w/api.php?action=opensearch&search="+q+"&limit=4&namespace=0&format=json&origin=*",4500)
+    .then(function(j){
+      var titulos=(j&&j[1])||[],urls=(j&&j[3])||[];
+      if(!titulos.length)return null;
+      return mkFetchJson("https://pt.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(titulos[0]),4500)
+        .then(function(s){return{titulo:s.title||titulos[0],resumo:s.extract||"",url:(s.content_urls&&s.content_urls.desktop&&s.content_urls.desktop.page)||urls[0]||"",outros:titulos.slice(1).map(function(t,i){return{titulo:t,url:urls[i+1]||""};})};})
+        .catch(function(){return{titulo:titulos[0],resumo:"",url:urls[0]||"",outros:[]};});
+    }).catch(function(){return null;});
+  var ddgP=mkFetchJson("https://api.duckduckgo.com/?q="+q+"&format=json&no_html=1&skip_disambig=1&t=mk-assistente",4500)
+    .then(function(j){
+      var txt=(typeof j.Answer==="string"&&j.Answer)||j.AbstractText||j.Definition||"";
+      var rel=((j.RelatedTopics)||[]).filter(function(x){return x&&x.Text&&x.FirstURL;}).slice(0,3)
+        .map(function(x){return{titulo:x.Text.slice(0,110),url:x.FirstURL};});
+      return txt||rel.length?{txt:txt,url:j.AbstractURL||j.DefinitionURL||"",fonte:j.AbstractSource||"",rel:rel}:null;
+    }).catch(function(){return null;});
+  var res=await Promise.all([wikiP,ddgP]);
+  var wiki=res[0],ddg=res[1],partes=[];
+  if(ddg&&ddg.txt)partes.push(ddg.txt);
+  if(wiki&&wiki.resumo&&(!ddg||wiki.resumo.slice(0,60)!==String(ddg.txt).slice(0,60)))
+    partes.push((wiki.titulo?wiki.titulo+": ":"")+wiki.resumo);
+  var links=[];
+  if(wiki&&wiki.url)links.push("• "+(wiki.titulo||"Wikipedia")+"\n"+wiki.url);
+  if(ddg&&ddg.url&&(!wiki||ddg.url!==wiki.url))links.push("• Fonte: "+(ddg.fonte||"internet")+"\n"+ddg.url);
+  if(wiki&&wiki.outros)wiki.outros.forEach(function(o){if(o.url)links.push("• "+o.titulo+"\n"+o.url);});
+  if(ddg&&ddg.rel)ddg.rel.forEach(function(o){links.push("• "+o.titulo+"\n"+o.url);});
+  links.push("• Pesquisa completa\nhttps://duckduckgo.com/?q="+q);
+  var txt;
+  if(partes.length){
+    txt="Achei na internet, Claudinho, rapidinho, visse:\n"+partes.join("\n").slice(0,900)
+      +"\n\nLinks pra tocar:\n"+links.slice(0,5).join("\n")
+      +"\nGuardei no meu banco de pesquisa aqui dentro; perguntando de novo eu trago na hora, macho.";
+  }else{
+    txt="Pesquisei na internet agora, Claudinho, visse: não veio resumo pronto pra \""+consulta+"\", mas deixei a pesquisa aberta no link pra tu tocar e ver tudinho:\nhttps://duckduckgo.com/?q="+q
+      +"\nMe fala um detalhe a mais que eu refino a busca na hora, macho. Calado eu não fico.";
+  }
+  mkGuardarPesquisa(chave,txt);
+  return txt;
+}
+async function mkNoticias(bruto){
+  var tema=String(bruto||"")
+    .replace(/.*?(not[ií]cias?|manchetes?|jornal)\s*(de hoje|do dia|agora)?\s*(sobre|de|do|da)?\s*/i,"")
+    .replace(/\?+$/,"").trim();
+  if(/^(hoje|agora|do dia|brasil)?$/i.test(tema))tema="";
+  var feed=tema
+    ?"https://news.google.com/rss/search?q="+encodeURIComponent(tema)+"&hl=pt-BR&gl=BR&ceid=BR:pt-419"
+    :"https://g1.globo.com/rss/g1/";
+  var j=null;
+  try{j=await mkFetchJson("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(feed),6000);}catch(e){}
+  if((!j||!j.items||!j.items.length)&&tema){
+    try{j=await mkFetchJson("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent("https://news.google.com/rss?hl=pt-BR&gl=BR&ceid=BR:pt-419"),6000);}catch(e){}
+  }
+  var itens=((j&&j.items)||[]).slice(0,5);
+  if(!itens.length)return"Busquei as notícias agora, Claudinho, visse, mas a fonte não respondeu neste instante. Toca no link que abre direto e me pergunta de novo em um minuto que eu trago as manchetes aqui, macho:\nhttps://news.google.com/topstories?hl=pt-BR&gl=BR&ceid=BR:pt-419";
+  var linhas=itens.map(function(it,i){
+    var quando="";
+    try{var d=new Date(it.pubDate);if(!isNaN(d))quando=" ("+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+")";}catch(e){}
+    return (i+1)+") "+String(it.title||"").trim()+quando+"\n"+(it.link||"");
+  });
+  return "Notícias de hoje"+(tema?" sobre "+tema:"")+", Claudinho, buscadas agora na internet, visse:\n"
+    +linhas.join("\n")+"\nToca no link da que tu quiser ler inteira, macho.";
+}
+function mkTempoTexto(codigo){
+  var m={0:"céu limpo",1:"quase limpo",2:"parcialmente nublado",3:"nublado",45:"neblina",48:"neblina",
+    51:"garoa fraca",53:"garoa",55:"garoa forte",61:"chuva fraca",63:"chuva",65:"chuva forte",
+    71:"neve fraca",73:"neve",75:"neve forte",80:"pancadas de chuva",81:"pancadas de chuva",
+    82:"pancadas fortes de chuva",95:"trovoada",96:"trovoada com granizo",99:"trovoada com granizo"};
+  return m[codigo]||"tempo variando";
+}
+async function mkTempo(bruto){
+  var cidade="Francisco Morato";
+  var m=String(bruto||"").match(/(?:tempo|clima|temperatura|previs[aã]o)(?:\s+de\s+hoje|\s+agora)?\s+(?:em|no|na|de|pra|para)\s+(.+?)\??$/i);
+  if(m&&m[1]&&!/^(hoje|agora)$/i.test(m[1].trim()))cidade=m[1].trim();
+  var g=await mkFetchJson("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(cidade)+"&count=1&language=pt&format=json",4500);
+  var lugar=g&&g.results&&g.results[0];
+  if(!lugar)return"Busquei o tempo agora, Claudinho, visse, mas não achei essa cidade: "+cidade+". Me fala o nome certinho, macho, que eu trago na hora.";
+  var url="https://api.open-meteo.com/v1/forecast?latitude="+lugar.latitude+"&longitude="+lugar.longitude
+    +"&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m"
+    +"&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=2";
+  var f=await mkFetchJson(url,4500);
+  var c=f.current||{},d=f.daily||{};
+  var nome=lugar.name+(lugar.admin1?", "+lugar.admin1:"");
+  var chuva=(d.precipitation_probability_max&&d.precipitation_probability_max[0]!=null)
+    ?" Chance de chuva hoje: "+Math.round(d.precipitation_probability_max[0])+" por cento.":"";
+  var amanha=(d.temperature_2m_max&&d.temperature_2m_max[1]!=null)
+    ?" Amanhã: máxima de "+Math.round(d.temperature_2m_max[1])+" graus.":"";
+  return "Tempo agora em "+nome+", Claudinho, buscado na internet neste instante, visse: "
+    +Math.round(c.temperature_2m)+" graus, sensação de "+Math.round(c.apparent_temperature)
+    +", "+mkTempoTexto(c.weather_code)+", umidade de "+Math.round(c.relative_humidity_2m)
+    +" por cento e vento de "+Math.round(c.wind_speed_10m)+" quilômetros por hora. Hoje vai de "
+    +Math.round(d.temperature_2m_min[0])+" a "+Math.round(d.temperature_2m_max[0])+" graus."+chuva+amanha
+    +" Se for montar evento, olho no céu e equipamento protegido, macho.";
+}
+function mkLinksSalvos(){try{return JSON.parse(localStorage.getItem("mk-assistente-links")||"[]");}catch(e){return[];}}
+function mkBancoLinks(bruto){
+  var t=" "+mkIaNorm(bruto)+" ";
+  var urlM=String(bruto||"").match(/https?:\/\/[^\s]+/i);
+  var links=mkLinksSalvos();
+  if(urlM&&/(salva|guarda|anota)/.test(t)){
+    links.push({url:urlM[0],quando:new Date().toISOString()});
+    try{localStorage.setItem("mk-assistente-links",JSON.stringify(links.slice(-80)));}catch(e){}
+    return "Link guardado no meu banco aqui dentro, Claudinho, visse:\n"+urlM[0]+"\nPergunta meus links que eu trago tudinho, macho.";
+  }
+  var termo=mkIaNorm(mkLimparConsulta(bruto).replace(/.*?(banco|links?|pesquisa guardada)\s*/i,""));
+  var achados=[];
+  links.forEach(function(l){if(!termo||mkIaNorm(l.url).indexOf(termo)>=0)achados.push("• Link guardado\n"+l.url);});
+  var banco=mkBancoPesquisa();
+  Object.keys(banco).forEach(function(k){if(!termo||k.indexOf(termo)>=0)achados.push("• Pesquisa guardada: "+k);});
+  if(typeof CATALOGO_SISTEMAS!=="undefined")CATALOGO_SISTEMAS.forEach(function(x){
+    if(termo&&mkIaNorm(x[0]+" "+x[1]).indexOf(termo)>=0)achados.push("• "+x[0]+" — "+x[1]);});
+  if(achados.length)return "Achei no meu banco aqui dentro, Claudinho, visse:\n"+achados.slice(0,10).join("\n")
+    +"\nQuer que eu pesquise isso na internet também, macho?";
+  return "Meu banco aqui dentro guarda tuas pesquisas, teus links e o catálogo dos teus sistemas, Claudinho, visse. "
+    +"Pra guardar um link, fala: salva esse link, e cola o endereço. Pra pesquisar qualquer coisa, fala: pesquisa, e o assunto, que eu busco na internet e trago com link, macho.";
+}
+
+async function executarLeitura(acao,bruto){
   estado("pensando","pensando…");
   try{
 
+    if(acao==="conversa:noticias"){responder(await mkNoticias(bruto),null,"noticias");return;}
+    if(acao==="conversa:tempo"){responder(await mkTempo(bruto),null,"tempo-agora");return;}
+    if(acao==="conversa:internet"){responder(await mkPesquisaInternet(bruto),null,"achei-internet");return;}
+    if(acao==="conversa:banco"){responder(mkBancoLinks(bruto),null,"banco-links");return;}
+    if(acao.indexOf("conversa:")===0){var cv=mkConversa(bruto,acao);responder(cv.txt,null,cv.voz);return;}
     if(acao==="tchau"){responder("Beleza, Claudinho, desligando, visse. Chama quando precisar, tá ligado.",null,"tchau");return;}
     if(acao==="apresentacoes"){responder(APRESENTACOES,null,"apresentacoes");return;}
     if(acao==="sistemas"){
@@ -8138,7 +8404,7 @@ async function executarLeitura(acao){
       responder(txt,null,quebrado.length?"diagnostico-quebrado":"diagnostico-bom");return;
     }
     if(acao==="ajuda"){responder(AJUDA,null,"ajuda");return;}
-    if(acao==="identidade"){responder("Oxente, sincero contigo, visse: eu não sou a Muse e não sou tu. Sou o MK Assistente da tua Central, com um pouco do teu jeito nordestino que tu mandou botar aqui. Consulto o Servidor MK de verdade, abro áreas, ajudo nos sistemas e, com a tua senha, executo a lista de modificações. Conversa aberta, igual à da chamada principal, é lá com o assistente completo, tá ligado.",null,"identidade");return;}
+    if(acao==="identidade"){responder("Oxente, sincero contigo, visse: eu não sou a Muse e não sou tu. Sou o MK Assistente da tua Central, com um pouco do teu jeito nordestino que tu mandou botar aqui. Consulto o Servidor MK de verdade, abro áreas, ajudo nos sistemas e, com a tua senha, executo a lista de modificações. E conversa comigo aqui mesmo, do teu jeito, que eu respondo na hora e nunca fico calado, tá ligado.",null,"identidade");return;}
     if(acao.indexOf("ajuda:")===0){responder(AJUDAS[acao.slice(6)]||AJUDA,null,AJUDAS[acao.slice(6)]?("ajuda-"+acao.slice(6)):"ajuda");return;}
     if(acao==="saudacao"){responder("Oxente, Claudinho. Fala comigo, visse: estado do servidor, disco, backup, quem tá aberto agora, ajuda do 360, abrir a TV ou o mapa. Modificação, só com a tua senha, tá ligado.",null,"saudacao");return;}
     if(acao==="presenca"){
@@ -8163,6 +8429,7 @@ async function executarLeitura(acao){
       return;
     }
     if(acao==="hora"){var d=new Date();responder("Agora são "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+" de "+d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})+".");return;}
+    if(acao==="tv"&&window.__mkEhComputador){responder("Oxente, Claudinho, a tela remota é só no tablet, no celular, no iPad e no iPhone, visse, do jeito que tu mandou. No computador ela fica escondida. Pega o tablet que eu abro na hora, macho.",null,"tv-so-movel");return;}
     if(acao==="tv"){estado("fazendo","abrindo a TV do computador…");if(typeof g67AbrirTelaRemota==="function")g67AbrirTelaRemota();responder("Abrindo a tela remota do computador. Toque em 📺 Abrir tela como TV pra ver ao vivo e mexer daqui.",null,"abrindo-tv");return;}
     if(acao==="mapa"){estado("fazendo","abrindo o mapa ao vivo…");abrirAba("uso");var card=document.getElementById("cardMapaVivo");if(card)card.scrollIntoView({behavior:"smooth",block:"start"});if(typeof mapaAtualizar==="function")mapaAtualizar(true);responder("Mapa ao vivo aberto e atualizando: onde os sistemas estão abertos agora.",null,"abrindo-mapa");return;}
     if(acao.indexOf("aba:")===0){estado("fazendo","abrindo a área…");abrirAba(acao.slice(4));responder("Área aberta pra você. Áreas com senha continuam pedindo a senha delas, do jeito que já era.",null,"abrindo-area");return;}
@@ -8185,7 +8452,8 @@ async function executarLeitura(acao){
       responder("Oxente, crédito nenhum, Claudinho. Eu fui criado pra vocês e rodo no teu Servidor MK: é ilimitado, sem contador, sem acabar, visse.",null,"ilimitado");
       return;
     }
-  }catch(e){responder("❌ Não consegui conferir agora: "+(e&&e.message?e.message:e),"aviso","nao-consegui");}
+    var cv2=mkConversa(bruto,acao);responder(cv2.txt,null,cv2.voz);return;
+  }catch(e){var cv3=mkConversa(bruto,"conversa:geral");responder("Oxente, Claudinho, tropecei conferindo isso agora, visse, mas calado eu não fico: "+cv3.txt,"aviso",cv3.voz);}
   finally{if(bolinha.dataset.estado!=="falando")estado("parada","parada, esperando você");}
 }
 async function executarModificacao(cmd){
@@ -8265,12 +8533,15 @@ async function confirmarSenha(){
 document.getElementById("mkIaSenhaOk").onclick=confirmarSenha;
 senhaIn.addEventListener("keydown",function(ev){if(ev.key==="Enter")confirmarSenha();});
 async function enviar(bruto){
-  var t=String(bruto||"").trim();if(!t)return;
+  var t=String(bruto||"").trim();
+  if(!t){var cv0=mkConversa("tá me ouvindo","conversa:ouvindo");responder(cv0.txt,null,cv0.voz);return;}
+  mkUltimaPergunta=t;
+  try{
   if(!logado()){responder("Faça login na Central primeiro. Sem login, eu não consulto nem modifico nada.","aviso");return;}
   msg("dele",t);texto.value="";texto.style.height="auto";
   estado("pensando","pensando…");
   var cmd=mkIaClassificar(t);
-  if(cmd.tipo==="leitura"){await executarLeitura(cmd.acao);return;}
+  if(cmd.tipo==="leitura"){await executarLeitura(cmd.acao,t);return;}
   if(cmd.tipo==="modificacao"){
     var ate=0;try{ate=+localStorage.getItem("mk-ia-travado-ate")||0;}catch(e){}
     if(ate>Date.now()){estado("parada","parada, esperando você");responder("Modificação travada neste aparelho por senha errada. Libera em "+Math.ceil((ate-Date.now())/60000)+" min. Nada foi alterado.","aviso");return;}
@@ -8281,7 +8552,11 @@ async function enviar(bruto){
     responder("Oxente, isso é modificação, visse, e eu não faço esse tipo de mudança pelo chat. Nem com senha eu invento caminho. Modificação só do dono Claudinho, na área certa da Central. Pede ajuda que eu mostro o que executo com a tua senha, tá ligado.","aviso","modificacao-bloqueada");
     return;
   }
-  responder("Oxente, isso aí eu não invento não, visse. Mas eu sei de tudo da MK: pede diagnóstico que eu confiro o que tá bom e o que tá quebrado agora, fala meus sistemas que eu listo tudinho, fala o nome de um sistema que eu explico, ou fala o que quebrou que eu te guio no conserto. Pergunta fora da MK é com o assistente completo na conversa principal, tá ligado.",null,"nao-sei");
+  if(/\?\s*$/.test(t)||/^(qual|quais|como|quando|onde|quem|o que|por ?que)\b/i.test(mkIaNorm(t))){
+    try{responder(await mkPesquisaInternet(t),null,"achei-internet");return;}catch(e){}
+  }
+  var cv9=mkConversa(t,"conversa:geral");responder(cv9.txt,null,cv9.voz);
+  }catch(e){try{var cv8=mkConversa(t,"conversa:geral");responder(cv8.txt,null,cv8.voz);}catch(e2){responder("Tô te ouvindo sim, Claudinho, alto e claro, visse. Fala de novo do teu jeito que eu respondo, macho.",null,"ouvindo-sim");}}
 }
 document.getElementById("mkIaEnviar").onclick=function(){enviar(texto.value);};
 texto.addEventListener("keydown",function(ev){if(ev.key==="Enter"&&!ev.shiftKey){ev.preventDefault();enviar(texto.value);}});
@@ -8386,7 +8661,7 @@ window.__mkIa={classificar:mkIaClassificar,enviar:enviar,abrir:abrirChat};
       <div><button type="button" id="mkCortar" title="Falar por cima">🎤</button><div class="rotulo">falar por cima</div></div>
       <div><button type="button" id="mkDesligar" title="Desligar">📞</button><div class="rotulo">desligar</div></div>
     </div>
-    <p class="limite">Chamada de voz da Central: fala que eu escuto, respondo falando e já volto a te ouvir, sem apertar botão. Executo os comandos reais da Central e do Servidor MK; modificação só com a tua senha. A carinha é a tua foto real, sem deformar; o anel e a onda mostram ouvindo, falando e trabalhando. Resposta na voz padrão MK gravada; voz do aparelho só em emergência, avisando.</p>
+    <p class="limite">Chamada de voz da Central: fala que eu escuto, respondo falando e já volto a te ouvir, sem apertar botão. Converso contigo do teu jeito e executo os comandos reais da Central e do Servidor MK; modificação só com a tua senha. A carinha é a tua foto real, sem deformar; o anel e a onda mostram ouvindo, falando e trabalhando. Resposta na voz padrão MK gravada; voz do aparelho só em emergência, avisando.</p>
   </div>
 </section>
 <script id="v82-chamada-js">
@@ -8497,6 +8772,13 @@ function ouvir(){
         return;
       }
       esperandoResposta=true;estado("pensando","pensando…");
+      var qtdAntes=msgs?msgs.childElementCount:0;
+      setTimeout(function(){
+        if(emChamada&&esperandoResposta&&msgs&&msgs.childElementCount<=qtdAntes+1){
+          esperandoResposta=false;
+          falarNaChamada("Tô te ouvindo sim, Claudinho, alto e claro, visse. Fala de novo do teu jeito que eu respondo na hora, macho.",["ouvindo-sim"]);
+        }
+      },6000);
       try{rec.stop();}catch(e){}
       if(window.__mkIa&&window.__mkIa.enviar)window.__mkIa.enviar(dito);
       else{esperandoResposta=false;ouvir();}
@@ -8535,7 +8817,7 @@ if(msgs&&window.MutationObserver){
     muts.forEach(function(m){m.addedNodes.forEach(function(n){
       if(n.className&&String(n.className).indexOf("mkIaMsg")>=0&&String(n.className).indexOf("dele")<0){
         var t=n.textContent||"";
-        if(t&&t!==ultimaFalada){ultimaFalada=t;esperandoResposta=false;
+        if(t){ultimaFalada=t;esperandoResposta=false;
           var grav=(window.__mkUltimaVoz&&window.__mkUltimaVoz.texto===t)?window.__mkUltimaVoz.arquivos:null;
           falarNaChamada(t,grav);}
       }});});
@@ -8576,5 +8858,73 @@ window.__mkChamada={ligar:ligar,desligar:desligar,minimizar:function(){
 })();
 </script>
 
+<style>html.mk-computador #cardTelaRemota,html.mk-computador [data-mk-so-movel],html.mk-computador #g66BtnRemoto{display:none!important}</style>
+<script id="v90-tela-remota-so-movel">
+(function(){
+  var ua=navigator.userAgent||"";
+  var tablet=/iPad|Tablet/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1)
+    ||(/Android/i.test(ua)&&!/Mobile/i.test(ua));
+  var celular=!tablet&&(/Android|iPhone|iPod|Mobile/i.test(ua)
+    ||(navigator.userAgentData&&navigator.userAgentData.mobile===true));
+  var movel=tablet||celular;
+  window.__mkEhComputador=!movel;
+  document.documentElement.classList.add(movel?(tablet?"mk-tablet":"mk-celular"):"mk-computador");
+  /* Celular: tres pontinhos. Tablet/computador: nunca tres pontinhos. */
+  function tresPontinhos(){
+    var b=document.getElementById("v42Btn");
+    if(b&&celular&&b.getAttribute("data-tres")!=="1"){
+      b.setAttribute("data-tres","1");
+      b.innerHTML="⋮<small>MENU</small>";
+      b.setAttribute("aria-label","Abrir menu de abas (três pontinhos)");
+    }
+  }
+  tresPontinhos();setInterval(tresPontinhos,800);
+})();
+</script>
+<style id="v90-layout-aparelho">
+/* COMPUTADOR: lateral fixa + largura cheia, sem faixa preta dos lados */
+html.mk-computador body{overflow-x:hidden}
+html.mk-computador header,html.mk-computador main{
+  max-width:none!important;width:calc(100% - 252px)!important;
+  margin-left:252px!important;margin-right:0!important;
+  padding-left:22px!important;padding-right:22px!important}
+html.mk-computador header{padding-top:14px!important;padding-bottom:2px!important}
+html.mk-computador header h1{font-size:25px}
+html.mk-computador .v42-bar{display:none!important}
+html.mk-computador .tabs{
+  position:fixed!important;left:0;top:0;bottom:0;width:252px;z-index:70;
+  display:flex!important;flex-direction:column;flex-wrap:nowrap!important;
+  overflow-y:auto;overflow-x:hidden;gap:7px;margin:0!important;
+  padding:18px 14px!important;border:0;border-right:1px solid rgba(212,175,55,.4);
+  border-radius:0;background:linear-gradient(180deg,rgba(30,41,59,.97),rgba(5,7,13,.98))}
+html.mk-computador .tabs .tab{
+  flex:0 0 auto!important;width:100%;min-height:46px;padding:11px 14px!important;
+  font-size:14px!important;border-radius:13px;text-align:left!important}
+html.mk-computador .tabs .v42-group{flex:0 0 auto!important;margin:12px 2px 2px!important}
+html.mk-computador .card{padding:15px 17px;margin-bottom:11px}
+html.mk-computador .kpi{padding:13px}.kpi b{font-size:29px}
+/* Resumo numa tela: Uso em duas colunas, mapa mais baixo */
+@media(min-width:1200px){
+  html.mk-computador #viewUso{columns:2;column-gap:14px}
+  html.mk-computador #viewUso>.card,html.mk-computador #viewUso>.kpis{
+    break-inside:avoid;-webkit-column-break-inside:avoid}
+  html.mk-computador #cardMapaVivo #map{height:34vh!important;min-height:250px!important}
+}
+/* TABLET/iPad: abas no topo em grade, sem tres pontinhos, sem lateral */
+@media(min-width:641px) and (max-width:1180px){
+  html.mk-tablet .v42-bar{display:none!important}
+  html.mk-tablet body.v42-on .tabs,html.mk-tablet .tabs{
+    display:flex!important;position:static;flex-wrap:wrap;overflow:visible}
+  html.mk-tablet .tabs .tab{flex:1 1 150px}
+  html.mk-tablet header,html.mk-tablet main{max-width:none!important}
+}
+/* CELULAR: tres pontinhos redondo no topo, abas so quando abre */
+@media(max-width:640px){
+  html.mk-celular .v42-btn{
+    width:56px;height:56px;border-radius:50%!important;font-size:32px!important}
+  html.mk-celular .v42-btn small{font-size:8px!important;margin-top:-4px}
+  html.mk-celular header,html.mk-celular main{max-width:none!important}
+}
+</style>
 </body>
 </html>
