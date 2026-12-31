@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v95 — Painel Corporativo</title>
+<title>Central MK v96 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -29,7 +29,7 @@
   try{
     if(window.caches&&caches.keys)caches.keys().then(function(ks){
       ks.forEach(function(k){
-        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v95-aprenda-comigo')caches.delete(k);
+        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v96-consertar-direto')caches.delete(k);
       });
     }).catch(function(){});
   }catch(e){}
@@ -596,7 +596,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v95</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v96</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -9046,7 +9046,7 @@ function montarPainel(){
   if(!cont||document.getElementById("mk91Conexao"))return;
   var card=document.createElement("div");card.className="card";card.id="mk91Conexao";
   card.innerHTML="<h2>🔌 APLICATIVOS CONECTADOS — SERVIDOR MK + CENTRAL</h2>"+
-    '<div class="sub">Conferência ao vivo deste aparelho: cada aplicativo responde? Ligado ao Servidor MK, ao login da Central, ou local/sem login do jeito que você mandou. Vermelho = não respondeu agora; <b>Consertar</b> vai direto pro assistente com o problema escrito.</div>'+
+    '<div class="sub">Conferência ao vivo deste aparelho: cada aplicativo responde? Ligado ao Servidor MK, ao login da Central, ou local/sem login do jeito que você mandou. Vermelho = não respondeu agora; <b>Consertar</b> manda o pedido direto para o Claudinho consertar, gravado no Servidor MK.</div>'+
     '<div class="bar"><button type="button" onclick="mk91ConferirConexao()">🔄 CONFERIR AGORA</button>'+
     '<span class="status" id="mk91ConexaoStatus">Ainda não conferido nesta abertura.</span></div>'+
     '<div id="mk91ConexaoLista"></div>';
@@ -9987,6 +9987,296 @@ else iniciar();
 window.__mk95={ensinar:ensinar,acharAprendido:acharAprendido,semelhanca:semelhanca,
   getAprendido:function(){return aprendido;},getPerguntas:function(){return perguntas;},
   getAguardando:function(){return aguardandoEnsino;}};
+})();
+</script>
+<script id="v96-consertar-direto-js">
+(function(){
+"use strict";
+/* ===== v96 (dono 31/12 08:49): Consertar vai DIRETO pra Muse.
+   Qualquer erro de qualquer sistema na aba Erros (Gestao) e qualquer
+   aplicativo vermelho na conferencia: apertou Consertar, o pedido
+   completo grava no Servidor MK em documentos sistema=
+   "consertos-pedidos" (um documento por pedido, status "aguardando-aprovacao"),
+   pelo mesmo caminho autenticado da Central (mk64Cfg + X-MK-Chave,
+   chave nunca aparece). A vigia da Muse le esse documento e conserta.
+   Confirmacao na tela SO depois de gravar. Servidor fora: fila neste
+   aparelho (localStorage mk-consertos-fila), reenvia sozinho quando
+   voltar, avisando sincero que ainda nao chegou. */
+var LS_FILA="mk-consertos-fila",LS_ENVIADOS="mk-consertos-enviados";
+function cfg(){try{return (typeof mk64Cfg==="function")?mk64Cfg():{};}catch(e){return{};}}
+function base(){var c=cfg();return String(c.url||"https://servidor.mkaudiovisualoficial.com.br").replace(/\/+$/,"");}
+async function api(rota,op){
+  var c=cfg();op=op||{};
+  op.headers=Object.assign({},op.headers||{},{"X-MK-Chave":String(c.chave||"")});
+  var r=await fetch(base()+rota,op);var t=await r.text();
+  if(!r.ok)throw new Error("servidor "+r.status);
+  try{return JSON.parse(t);}catch(e){return t;}
+}
+function lerLS(k){try{return JSON.parse(localStorage.getItem(k)||"[]");}catch(e){return[];}}
+function gravarLS(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function quemLogado(){
+  try{
+    var bruto=localStorage.getItem("mk-sessao-central-uso-mk")||sessionStorage.getItem("mk-sessao-central-uso-mk");
+    if(bruto){var o=JSON.parse(bruto);if(o&&(o.nome||o.login||o.usuario))return String(o.nome||o.login||o.usuario);}
+  }catch(e){}
+  try{var n=localStorage.getItem("mk-admin-nome");if(n)return n;}catch(e){}
+  return "Claudinho";
+}
+function aparelho(){
+  var ua=String((navigator&&navigator.userAgent)||"");
+  var tipo="computador";
+  try{
+    if(document.documentElement.classList.contains("mk-computador"))tipo="computador";
+    else if(/iPad|Tablet/i.test(ua))tipo="tablet";
+    else if(/iPhone|Android.*Mobile|Mobile/i.test(ua))tipo="celular";
+    else if(navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<900)tipo="tablet/celular";
+  }catch(e){}
+  return {tipo:tipo,user_agent:ua.slice(0,300),
+    plataforma:String((navigator&&navigator.platform)||""),
+    tela:(typeof screen!=="undefined")?(screen.width+"x"+screen.height):"",
+    idioma:String((navigator&&navigator.language)||"")};
+}
+function novoId(){
+  return "conserto-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);
+}
+function montarPedido(d){
+  var agora=new Date();
+  return {
+    id:novoId(),tipo:d.tipo||"erro",
+    sistema:d.sistema||"sistema",sistema_nome:d.sistema_nome||d.sistema||"sistema",
+    erro:d.erro||"Erro sem mensagem",detalhe:d.detalhe||null,
+    pagina:d.pagina||null,fonte:d.fonte||"Central — aba Erros",
+    erro_criado_em:d.erro_criado_em||null,erro_id:(d.erro_id==null?null:d.erro_id),
+    login_do_erro:d.login_do_erro||null,
+    pedido_em:agora.toISOString(),
+    pedido_em_local:agora.toLocaleString("pt-BR"),
+    aparelho:aparelho(),quem_logado:quemLogado(),
+    status:"aguardando-aprovacao",origem:"Central v96 — botão Consertar (aba Erros da Gestão)",
+    versao_central:"v96"
+  };
+}
+async function gravarPedido(p){
+  await api("/api/documentos",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({sistema:"consertos-pedidos",chave:p.id,dados:p})});
+  return true;
+}
+function marcarEnviado(p){
+  var e=lerLS(LS_ENVIADOS);e.unshift({id:p.id,sistema:p.sistema,erro:p.erro,quando:p.pedido_em});
+  gravarLS(LS_ENVIADOS,e.slice(0,50));
+}
+function jaPedidoRecente(p){
+  var limite=Date.now()-10*60*1000;
+  return lerLS(LS_ENVIADOS).concat(lerLS(LS_FILA)).some(function(x){
+    return x.sistema===p.sistema&&x.erro===p.erro&&
+      new Date(x.quando||x.pedido_em||0).getTime()>limite;});
+}
+function aviso(txt,ok){
+  try{
+    var el=document.getElementById("mk96Aviso");
+    if(!el){el=document.createElement("div");el.id="mk96Aviso";
+      el.setAttribute("role","status");
+      el.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:99999;"+
+        "max-width:min(92vw,560px);padding:16px 20px;border-radius:16px;font-weight:900;font-size:17px;"+
+        "line-height:1.4;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.5)";
+      document.body.appendChild(el);}
+    el.style.background=ok?"#14532d":"#7f1d1d";el.style.color="#fff";
+    el.style.border="3px solid "+(ok?"#22c55e":"#f59e0b");
+    el.textContent=txt;el.style.display="block";
+    clearTimeout(el._t);el._t=setTimeout(function(){el.style.display="none";},9000);
+  }catch(e){}
+  ["errStatus","mk91ConexaoStatus"].forEach(function(id){
+    var s=document.getElementById(id);if(s)s.textContent=txt;});
+}
+function falarAssistente(txt){
+  try{
+    if(window.__mkIa&&window.__mkIa.abrir)window.__mkIa.abrir();
+    if(window.__mkIa&&window.__mkIa.responder)
+      setTimeout(function(){window.__mkIa.responder(txt,null,null);},350);
+  }catch(e){}
+}
+
+function perguntarAntes(p){
+  /* dono 31/12: mostrar/falar qual e o problema e SEMPRE perguntar
+     antes de consertar. Sem o sim dele, nada e enviado nem consertado. */
+  falarAssistente("Claudinho, o problema é esse, visse: "+p.sistema_nome+" — "+p.erro+
+    ". Posso mandar direto pra consertar? Nada conserta sozinho, macho: "+
+    "o pedido fica aguardando tua aprovação e te perguntam antes de mexer.");
+  return new Promise(function(resolve){
+    try{
+      var old=document.getElementById("mk96Pergunta");if(old)old.remove();
+      var box=document.createElement("div");box.id="mk96Pergunta";
+      box.style.cssText="position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.72);"+
+        "display:flex;align-items:center;justify-content:center;padding:18px";
+      var esc=function(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){
+        return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});};
+      box.innerHTML='<div style="background:#111827;color:#fff;border:3px solid #d4af37;'+
+        'border-radius:20px;max-width:560px;width:100%;padding:24px;line-height:1.45">'+
+        '<div style="font-size:22px;font-weight:900;margin-bottom:10px">🔧 Consertar — o problema é esse:</div>'+
+        '<div style="font-size:18px;margin-bottom:8px"><b>'+esc(p.sistema_nome)+'</b></div>'+
+        '<div style="font-size:17px;margin-bottom:8px">'+esc(p.erro)+'</div>'+
+        (p.detalhe?'<div style="opacity:.85;margin-bottom:8px">'+esc(p.detalhe)+'</div>':"")+
+        (p.pagina?'<div style="opacity:.85;word-break:break-all;margin-bottom:8px">'+esc(p.pagina)+'</div>':"")+
+        '<div style="font-size:17px;font-weight:700;margin:14px 0">Posso mandar direto para o Claudinho consertar? '+
+        'O pedido fica <b>aguardando tua aprovação</b> — nada conserta sozinho, te perguntam antes de mexer.</div>'+
+        '<div style="display:flex;gap:12px;flex-wrap:wrap">'+
+        '<button type="button" id="mk96Sim" style="flex:1;padding:16px;font-size:17px;font-weight:900;'+
+        'background:#16a34a;color:#fff;border:0;border-radius:14px">✅ Sim, manda consertar</button>'+
+        '<button type="button" id="mk96Nao" style="flex:1;padding:16px;font-size:17px;font-weight:900;'+
+        'background:#374151;color:#fff;border:0;border-radius:14px">Não, deixa pra lá</button></div></div>';
+      document.body.appendChild(box);
+      box.querySelector("#mk96Sim").onclick=function(){box.remove();resolve(true);};
+      box.querySelector("#mk96Nao").onclick=function(){box.remove();resolve(false);};
+    }catch(e){resolve(confirm("O problema é: "+p.sistema_nome+" — "+p.erro+
+      "\n\nPosso mandar direto para consertar? Fica aguardando tua aprovação."));}
+  });
+}
+async function enviarPedido(p,btn){
+  if(jaPedidoRecente(p)){
+    aviso("Esse conserto já foi pedido agora há pouco, Claudinho. Tá na fila do Claudinho consertar, visse.",true);
+    if(btn){btn.disabled=true;btn.textContent="✓ Pedido já enviado";}
+    return {ok:true,duplicado:true};
+  }
+  var aprovado=await perguntarAntes(p);
+  if(!aprovado){
+    aviso("Beleza, Claudinho: não mandei nada e nada foi consertado, visse.",true);
+    if(btn){btn.disabled=false;btn.textContent="🔧 Consertar";}
+    return {ok:false,cancelado:true};
+  }
+  if(btn){btn.disabled=true;btn.textContent="⏳ Enviando direto…";}
+  try{
+    await gravarPedido(p);marcarEnviado(p);
+    aviso("✅ Pedido enviado direto para o Claudinho consertar: "+p.sistema_nome+" — "+p.erro, true);
+    if(btn)btn.textContent="✓ Pedido enviado direto";
+    falarAssistente("Pronto, Claudinho, arretado! Apertei o Consertar e o pedido foi direto, visse: "+
+      p.sistema_nome+" — "+p.erro+". Gravei cravado no teu Servidor MK, status aguardando tua aprovação, nada conserta sozinho; a Muse vai te perguntar antes de consertar, "+
+      "pra ser consertado. Pra saber como tá, é só me perguntar: status dos consertos, macho.");
+    return {ok:true};
+  }catch(e){
+    var fila=lerLS(LS_FILA);fila.unshift(p);gravarLS(LS_FILA,fila.slice(0,50));
+    aviso("⚠️ Servidor MK fora agora, Claudinho: o pedido ficou guardado neste aparelho e reenvia sozinho quando ele voltar. Ainda NÃO chegou — não vou mentir pra tu.",false);
+    if(btn){btn.disabled=false;btn.textContent="🔧 Consertar (na fila deste aparelho)";}
+    return {ok:false,fila:true};
+  }
+}
+var reenviando=false;
+async function reenviarFila(){
+  if(reenviando)return;var fila=lerLS(LS_FILA);if(!fila.length)return;
+  reenviando=true;
+  var restam=[],enviou=0;
+  for(var i=0;i<fila.length;i++){
+    try{await gravarPedido(fila[i]);marcarEnviado(fila[i]);enviou++;}
+    catch(e){restam.push(fila[i]);}
+  }
+  gravarLS(LS_FILA,restam);reenviando=false;
+  if(enviou)aviso("✅ Servidor MK voltou: "+enviou+" pedido(s) de conserto que estavam na fila foram enviados direto para o Claudinho consertar.",true);
+  return enviou;
+}
+/* --- Consertar de qualquer aplicativo vermelho (todos os sistemas) --- */
+window.mk91ConsertarApp=function(i){
+  var btn=document.getElementById("mk91Btn"+i);
+  var linha=btn?btn.closest(".mk91-linha"):null;
+  var nome="Aplicativo",lig="",url=null;
+  if(linha){
+    var n=linha.querySelector(".mk91-nome");if(n)nome=n.textContent.trim();
+    var l=linha.querySelector(".mk91-lig");if(l)lig=l.textContent.trim();
+    var abrir=linha.querySelector(".mk91-acoes button");
+    var oc=abrir?String(abrir.getAttribute("onclick")||""):"";
+    var m=oc.match(/https?:\/\/[^'")]+/);if(m)url=m[0];
+  }
+  var p=montarPedido({tipo:"aplicativo-nao-responde",sistema:nome,sistema_nome:nome,
+    erro:"Não respondeu na conferência ao vivo da Central",
+    detalhe:lig?("Ligação dele: "+lig):null,pagina:url,
+    fonte:"Central — conferência de aplicativos conectados (aba Erros)"});
+  return enviarPedido(p,btn);
+};
+/* --- Consertar agora de qualquer erro da lista (todos os sistemas) --- */
+window.mk91ConsertarErro=async function(idx,btn){
+  var x=(window.ERROS_ROWS||[])[idx];if(!x)return;
+  var nome=x.sistema||"sistema";
+  try{if(typeof nomeSistemaErro==="function")nome=nomeSistemaErro(x.sistema);}catch(e){}
+  var p=montarPedido({tipo:"erro",sistema:x.sistema||"sistema",sistema_nome:nome,
+    erro:x.mensagem||"Erro sem mensagem",detalhe:x.detalhe||null,pagina:x.pagina||null,
+    fonte:x._fonte||"Banco online",erro_criado_em:x.criado_em||null,
+    erro_id:(x.id==null?null:x.id),login_do_erro:x.login||null});
+  var r=await enviarPedido(p,btn||null);
+  if(r&&r.ok&&!r.duplicado){
+    x.lido=true;x.correcao_pedida=true;x.correcao_status="pedida";
+    if(x._chave){try{await api("/api/documentos",{method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({sistema:"erros-mk",chave:x._chave,dados:{
+        sistema:x.sistema,login:x.login,mensagem:x.mensagem,detalhe:x.detalhe,
+        pagina:x.pagina,criado_em:x.criado_em,lido:true,correcao_pedida:true,
+        correcao_status:"pedida",conserto_pedido_id:p.id}})});}catch(e){}}
+    try{if(typeof renderErros==="function")renderErros();}catch(e){}
+    try{if(typeof atualizarSeloErros==="function")atualizarSeloErros();}catch(e){}
+  }
+  return r;
+};
+/* botao da lista passa o proprio botao (confirmacao nele tambem) */
+document.addEventListener("click",function(ev){
+  var b=ev.target&&ev.target.closest?ev.target.closest("button.mk91-consertar"):null;
+  if(!b)return;
+  var oc=String(b.getAttribute("onclick")||"");
+  var m=oc.match(/mk91ConsertarErro\((\d+)\)/);
+  if(m){ev.preventDefault();ev.stopPropagation();
+    window.mk91ConsertarErro(parseInt(m[1],10),b);}
+},true);
+/* --- Assistente reconhece e mostra status dos pedidos --- */
+function norm(s){return String(s||"").toLowerCase().normalize("NFD")
+  .replace(/[\u0300-\u036f]/g,"");}
+async function statusConsertos(){
+  var fila=lerLS(LS_FILA),linhas=[];
+  try{
+    var j=await api("/api/documentos?sistema=consertos-pedidos&limite=100");
+    var docs=((j&&j.documentos)||[]).map(function(d){return d.dados||{};})
+      .filter(function(p){return p&&p.id;})
+      .sort(function(a,b){return String(b.pedido_em||"").localeCompare(String(a.pedido_em||""));});
+    if(!docs.length&&!fila.length)
+      return "Nenhum pedido de conserto guardado ainda, Claudinho, visse. Quando tu apertar Consertar em qualquer erro da aba Erros, o pedido vai direto e aparece aqui com o status, macho.";
+    var pend=docs.filter(function(p){return p.status==="aguardando-aprovacao";}).length;
+    linhas.push("Pedidos de conserto no teu Servidor MK, Claudinho: "+docs.length+
+      " no total, "+pend+" aguardando tua aprovação (nada conserta sozinho), visse.");
+    docs.slice(0,10).forEach(function(p,i){
+      linhas.push((i+1)+") ["+String(p.status||"aguardando-aprovacao").toUpperCase()+"] "+
+        (p.sistema_nome||p.sistema)+" — "+p.erro+" · pedido em "+
+        (p.pedido_em_local||p.pedido_em||"")+" por "+(p.quem_logado||"")+
+        (p.resposta?(" · resposta: "+p.resposta):""));});
+  }catch(e){
+    linhas.push("Não consegui ler os pedidos no Servidor MK agora, Claudinho — ele não respondeu deste aparelho, visse.");
+  }
+  if(fila.length)linhas.push("⚠️ "+fila.length+" pedido(s) ainda na fila deste aparelho, esperando o Servidor MK voltar pra enviar direto.");
+  return linhas.join("\n");
+}
+var antes95=window.__mk95Antes;
+window.__mk95Antes=async function(t){
+  var n=norm(t);
+  if(/status dos consertos|pedidos de conserto|consertos pendentes|conserto.*(status|andamento)|ja consertou|consertou (o|a|meu)/.test(n)){
+    var txt=await statusConsertos();
+    if(window.__mkIa&&window.__mkIa.responder)window.__mkIa.responder(txt,null,null);
+    return true;
+  }
+  if(typeof antes95==="function")return antes95(t);
+  return false;
+};
+function chipConsertos(){
+  var cx=document.getElementById("mkIaChips");
+  if(!cx||document.getElementById("mk96Chip"))return;
+  var b=document.createElement("button");
+  b.type="button";b.id="mk96Chip";b.textContent="🔧 Consertos pedidos";
+  b.onclick=function(){if(window.__mkIa&&window.__mkIa.enviar)
+    window.__mkIa.enviar("status dos consertos");};
+  cx.appendChild(b);
+}
+function iniciar(){chipConsertos();reenviarFila();
+  var tent=0,t=setInterval(function(){tent++;chipConsertos();
+    if(document.getElementById("mk96Chip")||tent>20)clearInterval(t);},1500);
+  setInterval(reenviarFila,30000);}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciar);
+else iniciar();
+try{window.addEventListener("online",reenviarFila);}catch(e){}
+window.__mk96={montarPedido:montarPedido,enviarPedido:enviarPedido,
+  reenviarFila:reenviarFila,statusConsertos:statusConsertos,
+  getFila:function(){return lerLS(LS_FILA);}};
 })();
 </script>
 </body>
