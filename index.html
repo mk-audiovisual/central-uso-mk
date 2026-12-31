@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v88 — Painel Corporativo</title>
+<title>Central MK v89 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -566,14 +566,14 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v88</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v89</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
     <button class="tab active" onclick="showTab('uso',this)">USO</button>
     <button class="tab" onclick="showTab('sistemas',this)">SISTEMAS</button>
     <button class="tab" onclick="showTab('linksnovos',this)">🔗 MEUS SISTEMAS</button>
-    <button class="tab" onclick="showTab('logins',this)">LOGINS<span id="loginBadge"></span></button><button class="tab" onclick="showTab('alugueis',this)">ALUGUÉIS</button><button class="tab" onclick="showTab('backup',this)">BACKUP</button><button class="tab" onclick="showTab('acessos',this)">🔐 MEUS ACESSOS</button><button class="tab" onclick="showTab('exclusoes',this)">EXCLUSÕES</button><button class="tab" onclick="showTab('erros',this)">ERROS<span id="errosBadge"></span></button><button class="tab" onclick="showTab('dispositivos',this)">DISPOSITIVOS</button><button class="tab" onclick="showTab('documentos',this)">📁 MEUS DOCUMENTOS</button><button class="tab" onclick="showTab('servidormk',this)">🖥 SERVIDOR MK</button><button class="tab" onclick="showTab('muse',this)">🤖 MK ASSISTENTE — CRÉDITOS</button><button class="tab" onclick="showTab('codigos',this)">💻 CÓDIGOS</button>
+    <button class="tab" onclick="showTab('logins',this)">LOGINS<span id="loginBadge"></span></button><button class="tab" onclick="showTab('alugueis',this)">ALUGUÉIS</button><button class="tab" onclick="showTab('backup',this)">BACKUP</button><button class="tab" onclick="showTab('acessos',this)">🔐 MEUS ACESSOS</button><button class="tab" onclick="showTab('exclusoes',this)">EXCLUSÕES</button><button class="tab" onclick="showTab('erros',this)">ERROS<span id="errosBadge"></span></button><button class="tab" onclick="showTab('dispositivos',this)">DISPOSITIVOS</button><button class="tab" onclick="showTab('documentos',this)">📁 MEUS DOCUMENTOS</button><button class="tab" onclick="showTab('servidormk',this)">🖥 SERVIDOR MK</button><button class="tab" onclick="showTab('codigos',this)">💻 CÓDIGOS</button>
   </div>
 
   <div id="viewUso">
@@ -1026,16 +1026,6 @@ try{obs=new MutationObserver(function(){tentar()});
   </div>
 
 
-  <div id="viewMuse" style="display:none">
-    <div class="card">
-      <h2>🤖 MK Assistente — créditos e quando acaba</h2>
-      <div class="sub" id="museCreditosTxt">Conferido em 30/12/2026 às 10:04: plano gratuito, limite da semana 100% usado, renova em 02/01/2027 às 15:04. Créditos adicionais: 35% usados, 65% restantes.</div>
-      <div class="sub">Este número não sai sozinho pro MK Assistente gravar na Central: peça no chat “atualiza meus créditos na Central” que o número novo é gravado aqui pelo Servidor MK. A data acima diz de quando é o número — número velho não finge ser de agora.</div>
-      <button onclick="museCreditosLer()">🔄 Conferir número gravado no Servidor MK</button>
-      <div class="sub" style="border:1px solid rgba(212,175,55,.6);border-radius:14px;padding:14px;line-height:1.65"><b>🔒 Trava do MK Assistente (regra padrão do sistema):</b> MK Assistente é o nome padrão do assistente nos sistemas MK. O assistente do cliente só usa e responde — <b>não modifica o sistema</b>: não altera código, telas, regras nem configurações. Se pedirem pra mudar o sistema, <b>bloqueia na hora</b> e orienta falar com o dono. <b>Só o dono Claudinho pode modificar</b> ou autorizar modificação.</div>
-      <div class="sub" id="museCreditosStatus"></div>
-    </div>
-  </div>
 
 
   <div id="viewCodigos" style="display:none">
@@ -1067,6 +1057,7 @@ try{obs=new MutationObserver(function(){tentar()});
   </div>
 
   <div id="viewServidormk" style="display:none">
+    <div class="card"><h2>🤖 MK Assistente — ilimitado, sem crédito</h2><div class="sub">O assistente da tua Central roda no teu Servidor MK, sem contador e sem crédito: é ilimitado, do jeito que tu mandou em 31/12/2026.</div><div class="sub" style="border:1px solid rgba(212,175,55,.6);border-radius:14px;padding:14px;line-height:1.65"><b>🔒 Trava do MK Assistente (regra padrão do sistema):</b> MK Assistente é o nome padrão do assistente nos sistemas MK. O assistente do cliente só usa e responde — <b>não modifica o sistema</b>: não altera código, telas, regras nem configurações. Se pedirem pra mudar o sistema, <b>bloqueia na hora</b> e orienta falar com o dono. <b>Só o dono Claudinho pode modificar</b> ou autorizar modificação.</div></div>
     <style id="v45-gerenciador-css">
     #viewServidormk .g45-nav{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0 4px}
     #viewServidormk .g45-nav button{font-size:18px;padding:14px 18px}
@@ -1189,19 +1180,8 @@ function copiar(id){
   if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t); }
   else { var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch(e){} ta.remove(); }
 }
-function museCreditosLer(){
-  var st=document.getElementById("museCreditosStatus"), tx=document.getElementById("museCreditosTxt");
-  try{
-    var c=mk64Cfg();
-    if(!c.url||!c.chave){ if(st)st.textContent="Servidor MK não ligado neste aparelho: vale o número datado acima."; return; }
-    fetch(c.url.replace(/\/$/,"")+"/api/documentos/muse/creditos",{headers:{"X-MK-Chave":c.chave}})
-      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
-      .then(function(d){ var v=d&&d.dados?d.dados:d; if(v&&v.texto){ tx.textContent=v.texto; st.textContent="Número gravado no teu Servidor MK."; } else st.textContent="Nenhum número novo gravado ainda: vale o datado acima."; })
-      .catch(function(){ st.textContent="Não consegui ler do Servidor MK agora: vale o número datado acima."; });
-  }catch(e){ if(st)st.textContent="Vale o número datado acima."; }
-}
 function showTab(which, btn){
-  ["uso", "sistemas", "linksnovos", "logins", "alugueis", "backup", "acessos", "exclusoes", "erros", "dispositivos", "documentos", "servidormk", "muse", "codigos"].forEach(function(v){
+  ["uso", "sistemas", "linksnovos", "logins", "alugueis", "backup", "acessos", "exclusoes", "erros", "dispositivos", "documentos", "servidormk", "codigos"].forEach(function(v){
     var el = document.getElementById("view" + v.charAt(0).toUpperCase() + v.slice(1));
     if(el) el.style.display = which === v ? "" : "none";
   });
@@ -1233,7 +1213,6 @@ function showTab(which, btn){
     else { gate.style.display = ""; cont.style.display = "none"; }
   }
   if(which === "servidormk"){ smkAbrir(); }
-  if(which === "muse"){ museCreditosLer(); }
   if(which === "codigos"){ codAbrir(); }
   if(which === "erros"){
     var gate = document.getElementById("errGate"), cont = document.getElementById("errContent");
@@ -7830,7 +7809,7 @@ function mkIaClassificar(texto){
   if(tem("disco","hd livre","espaco livre","armazenamento","quanto espaco","espaco no hd","hd cheio"))return{tipo:"leitura",acao:"disco",rotulo:""};
   if(tem("backup","copia de seguranca"))return{tipo:"leitura",acao:"backup",rotulo:""};
   if(tem("aviso","alerta","erro","bug"))return{tipo:"leitura",acao:"avisos",rotulo:""};
-  if(tem("credito","quanto resta","limite da muse"))return{tipo:"leitura",acao:"creditos",rotulo:""};
+  if(tem("credito","quanto resta","ilimitado","limite do assistente","limite da muse","tem limite","acabou o credito","sem credito"))return{tipo:"leitura",acao:"creditos",rotulo:""};
   if(tem("abrir a tv","abrir tv","tela remota","ver o computador","tv do computador","mostra o computador","espelha"))return{tipo:"leitura",acao:"tv",rotulo:""};
   if(tem("mapa","onde esta","onde ta","localizacao"))return{tipo:"leitura",acao:"mapa",rotulo:""};
   if(tem("abrir logins","area de logins"))return{tipo:"leitura",acao:"aba:logins",rotulo:""};
@@ -8203,9 +8182,7 @@ async function executarLeitura(acao){
       return;
     }
     if(acao==="creditos"){
-      var d2=await apiServidor("/api/documentos/muse/creditos");
-      var v=d2&&d2.dados?d2.dados:d2;
-      responder(v&&v.texto?("Créditos gravados no teu Servidor MK: "+v.texto):"Nenhum número de créditos gravado ainda no Servidor MK. Vale o número datado na aba 🤖 MK Assistente — Créditos.");
+      responder("Oxente, crédito nenhum, Claudinho. Eu fui criado pra vocês e rodo no teu Servidor MK: é ilimitado, sem contador, sem acabar, visse.",null,"ilimitado");
       return;
     }
   }catch(e){responder("❌ Não consegui conferir agora: "+(e&&e.message?e.message:e),"aviso","nao-consegui");}
