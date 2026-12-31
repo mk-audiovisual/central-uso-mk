@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v73 — Painel Corporativo</title>
+<title>Central MK v74 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -567,7 +567,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v73</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v74</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -4926,7 +4926,7 @@ function g45TelaProjeto(){
   if(!mids.length)h+='<div class="g45-vazio">Nenhuma mídia neste projeto.</div>';
   else h+='<div class="g45-grade">'+mids.map(function(m,i){
     return '<div class="g45-item">'+(g45EhFotoVideoLimpar(m)?'<label style="display:block;font-size:16px;margin:4px 0"><input type="checkbox" class="g45-sel-midia" value="'+g45Esc(m.nome)+'" style="width:24px;height:24px;vertical-align:middle"> Selecionar pra excluir</label>':'')+'<div id="g45prev-'+i+'"></div>'+
-      '<div class="nome">'+g45Esc(m.nome)+'<br>'+(m.tamanho/1048576).toFixed(2)+' MB · '+(m.publico?'pública (QR)':'privada')+'</div>'+
+      '<div class="nome">'+g45Esc(m.nome)+'<br>'+(m.tamanho/1048576).toFixed(2)+' MB · '+(m.publico?'pública (QR)':'privada')+' · '+(m.categoria==='arte'?'🎨 arte (montagem)':'👥 cliente (final)')+'</div>'+
       '<div class="g45-acoes"><button onclick="g45AbrirMidia('+i+')">Abrir</button><button onclick="g45BaixarMidia('+i+')">Baixar</button>'+
       '<button class="perigo" onclick="g45ApagarMidia('+i+')">Apagar</button></div></div>';}).join('')+'</div>';
   g45El('g45Tela').innerHTML=h;window._g45docsProj=docs;window._g45midsProj=mids;window._g45colsProj=cols;
@@ -4984,7 +4984,7 @@ async function g45ApagarMidia(i){var m=window._g45midsProj[i];
    conferido ANTES de apagar e preserva moldura/foto do casal/logo. */
 function g45EhFotoVideoLimpar(m){var nome=String(m.nome||'').toLowerCase();
   if(nome.indexOf('progresso__')===0)return false;
-  if(/moldura|foto-casal|logo|projeto\.json|galeria\.json/.test(nome))return false;
+  if(/projeto\.json|galeria\.json/.test(nome))return false; /* v74: arte duplicada tambem seleciona; arte atual protegida no servidor */
   return /\.(mp4|mov|webm|m4v|jpg|jpeg|png|webp|heic|heif)$/.test(nome);}
 function g45BotaoLimparMidias(app,proj,mids){
   var alvo=(mids||[]).filter(g45EhFotoVideoLimpar);
@@ -4996,7 +4996,7 @@ function g45BotaoLimparMidias(app,proj,mids){
     '<button class="perigo" style="font-size:19px;font-weight:800;padding:16px 20px;width:100%" '+
     'onclick="g45LimparMidiasProjeto(\''+String(app).replace(/'/g,"\\'")+'\',\''+String(proj).replace(/'/g,"\\'")+'\')">'+
     '🧹 Excluir fotos e vídeos selecionados — ou tudo, se nada marcado ('+alvo.length+' arquivo(s) · '+(bytes/1048576).toFixed(1)+' MB)</button>'+
-    '<div class="g45-vazio">Marque uma por uma nas caixinhas, ou Selecione tudo. Exclui de vez do Servidor MK (computador) na hora, sem esperar os 5 dias, e tenta apagar também a cópia de apoio online — o QR para de abrir e o aparelho não reenvia. Só fotos e vídeos: dados do projeto, moldura e foto do casal ficam. Antes de excluir, o servidor guarda um backup de segurança.</div></div>';}
+    '<div class="g45-vazio">Marque uma por uma nas caixinhas, ou Selecione tudo. Exclui de vez do Servidor MK (computador) na hora, sem esperar os 5 dias, e tenta apagar também a cópia de apoio online — o QR para de abrir e o aparelho não reenvia. Pastas separadas: cliente/ = foto/vídeo final · arte/ = moldura e foto de montagem (duplicadas saem). Dados do projeto e a arte atual ficam. As duas pastas apagam sozinhas em 5 dias. Antes de excluir, o servidor guarda um backup de segurança.</div></div>';}
 function g45SelecionarMidias(tudo){
   document.querySelectorAll('.g45-sel-midia').forEach(function(c){c.checked=!!tudo;});
   var n=document.querySelectorAll('.g45-sel-midia:checked').length;
@@ -5012,7 +5012,7 @@ async function g45LimparMidiasProjeto(app,proj){
   if(!confirm('Limpar as fotos e vídeos do projeto "'+proj+'"?\n\n'+
     alvo.length+' arquivo(s) · '+(bytes/1048576).toFixed(1)+' MB saem do Servidor MK agora, sem esperar os 5 dias.\n\n'+
     'Antes de apagar, o servidor guarda uma cópia de segurança (backup) destes arquivos.\n'+
-    'A moldura, a foto do casal e o projeto NÃO são apagados.\n'+
+    'A arte atual (moldura/foto do casal mais nova) e o projeto NÃO são apagados; duplicadas de arte saem.\n'+
     'Os links/QR destes vídeos param de abrir.'))return;
   if(!confirm('Tem certeza mesmo?\n\nProjeto: '+proj+'\n'+alvo.length+' foto(s)/vídeo(s) serão apagados do servidor (com backup guardado antes).'))return;
   g45Msg('Guardando o backup e limpando… não feche esta tela.');
@@ -5047,6 +5047,7 @@ async function g45ApagarCopiaApoio(alvo){
     for(var slug of Object.keys(slugs)){
       for(var area of ['plataforma-360','totem']){
         var prefix=area+'/'+slug;
+        var caminhos=[];
         var r=await fetch(URL_CSMM+'/storage/v1/object/list/videos-360',{method:'POST',
           headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},
           body:JSON.stringify({prefix:prefix,limit:500,offset:0})});
@@ -5059,12 +5060,19 @@ async function g45ApagarCopiaApoio(alvo){
             var id=resto.split('_')[0];
             return obj.name===resto||(id&&obj.name.indexOf(id)>=0&&g45EhFotoVideoLimpar(obj.name));});
           if(!bate)continue;
-          tentados++;
-          var caminho=prefix+'/'+obj.name;
-          var d=await fetch(URL_CSMM+'/storage/v1/object/videos-360/'+
-            caminho.split('/').map(encodeURIComponent).join('/'),
-            {method:'DELETE',headers:{apikey:KEY,Authorization:'Bearer '+KEY}});
-          if(d.ok||d.status===404)apagados++;
+          tentados++;caminhos.push(prefix+'/'+obj.name);
+        }
+        if(caminhos.length){ /* v74: apagar em lote (rota certa do apoio) */
+          var d=await fetch(URL_CSMM+'/storage/v1/object/videos-360',{method:'DELETE',
+            headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},
+            body:JSON.stringify({prefixes:caminhos})});
+          if(d.ok)apagados+=caminhos.length;
+          await fetch(URL_CSMM+'/storage/v1/object/videos-360',{method:'DELETE',
+            headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},
+            body:JSON.stringify({prefixes:[prefix+'/galeria.json']})});
+          await fetch(URL_CSMM+'/storage/v1/object/videos-360/'+prefix+'/galeria.json',{method:'POST',
+            headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'video/mp4'},
+            body:'{"videos":[]}'});
         }
       }
     }
@@ -5109,7 +5117,7 @@ function g45TelaMidiasProjeto(i){var p=window._g45pastasMidias[i];
   window._g45midsProj=mids;window._g45midiasApp=p.app;window._g45midiasProj=p.proj;
   g45El('g45Caminho').innerHTML='<a href="#" onclick="g45TelaMidias();return false">Mídias</a> › <b>'+g45Esc(g45NomeApp(p.app))+' › '+g45Esc(p.proj)+'</b>';
   g45El('g45Tela').innerHTML=g45BotaoLimparMidias(p.app,p.proj,mids)+'<div class="g45-grade">'+mids.map(function(m,j){
-    return '<div class="g45-item">'+(g45EhFotoVideoLimpar(m)?'<label style="display:block;font-size:16px;margin:4px 0"><input type="checkbox" class="g45-sel-midia" value="'+g45Esc(m.nome)+'" style="width:24px;height:24px;vertical-align:middle"> Selecionar pra excluir</label>':'')+'<div id="g45prev-'+j+'"></div><div class="nome">'+g45Esc(m.nome)+'<br>'+(m.tamanho/1048576).toFixed(2)+' MB · '+(m.publico?'pública (QR)':'privada')+'</div>'+
+    return '<div class="g45-item">'+(g45EhFotoVideoLimpar(m)?'<label style="display:block;font-size:16px;margin:4px 0"><input type="checkbox" class="g45-sel-midia" value="'+g45Esc(m.nome)+'" style="width:24px;height:24px;vertical-align:middle"> Selecionar pra excluir</label>':'')+'<div id="g45prev-'+j+'"></div><div class="nome">'+g45Esc(m.nome)+'<br>'+(m.tamanho/1048576).toFixed(2)+' MB · '+(m.publico?'pública (QR)':'privada')+' · '+(m.categoria==='arte'?'🎨 arte (montagem)':'👥 cliente (final)')+'</div>'+
       '<div class="g45-acoes"><button onclick="g45AbrirMidia('+j+')">Abrir</button><button onclick="g45BaixarMidia('+j+')">Baixar</button>'+
       '<button class="perigo" onclick="g45ApagarMidia('+j+')">Apagar</button></div></div>';}).join('')+'</div>';
   mids.forEach(function(m,j){g45Previa(m,j);});}
