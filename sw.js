@@ -1,5 +1,5 @@
-/* Central MK — Service Worker v92: sem flash de versao velha */
-var CACHE = "central-uso-v92-cache-sem-flash";
+/* Central MK — Service Worker v93: lateral empurra a pagina */
+var CACHE = "central-uso-v93-lateral-empurra";
 var FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-180.png", "tutorial-central.mp4", "mk-push.js", "mk-presenca.js"];
 self.addEventListener("install", function (e) {
   e.waitUntil(

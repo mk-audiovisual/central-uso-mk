@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v92 — Painel Corporativo</title>
+<title>Central MK v93 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -29,7 +29,7 @@
   try{
     if(window.caches&&caches.keys)caches.keys().then(function(ks){
       ks.forEach(function(k){
-        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v92-cache-sem-flash')caches.delete(k);
+        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v93-lateral-empurra')caches.delete(k);
       });
     }).catch(function(){});
   }catch(e){}
@@ -596,7 +596,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v92</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v93</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -9290,6 +9290,33 @@ html.mk-computador #mk91PerfilTopo{display:none!important}
   border:3px solid #d4af37;cursor:pointer;background:#111}
 #mk91NomeTopo{font-weight:900;font-size:15px;cursor:pointer}
 </style>
+<style id="v93-lateral-empurra">
+/* ===== v93 (dono 31/12 08:29): lateral empurra a pagina =====
+   Aberta: a pagina se recolhe (252px a menos, comecando depois da
+   lateral) no mesmo ritmo .28s em que a lateral desliza — empurrando
+   junto, sem cobrir nada. Fechada: a pagina volta pra tela toda. */
+html.mk-computador header,html.mk-computador main,
+html.mk-computador footer#mk-dev-credit{
+  transition:margin-left .28s ease,width .28s ease}
+html.mk-computador footer#mk-dev-credit{width:100%;margin-left:0}
+html.mk-computador.mk91-lateral-aberta header,
+html.mk-computador.mk91-lateral-aberta main,
+html.mk-computador.mk91-lateral-aberta footer#mk-dev-credit{
+  width:calc(100% - 252px)!important;margin-left:252px!important}
+html.mk-computador .tabs{box-shadow:none}
+/* v93: versao/modo/tela cheia em cima, perto do nome; embaixo o
+   Aprenda comigo acima do Sair. Botoes menores. */
+#mk93LateralTopo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;
+  padding:2px 4px 12px;border-bottom:1px solid rgba(212,175,55,.25);
+  margin-bottom:8px}
+#mk93LateralTopo button{font-size:12px!important;padding:6px 10px!important;
+  min-height:0!important;border-radius:9px!important;line-height:1.2}
+#mk93LateralTopo .selo-v{font-size:12px!important;padding:5px 9px!important}
+html[data-tema="claro"] #mk93LateralTopo{border-bottom-color:#d7dee9}
+html:not(.mk-computador) #mk93LateralTopo{display:none!important}
+#mk91LateralBaixo button{font-size:13px!important;padding:8px 12px!important;
+  min-height:0!important;border-radius:10px!important}
+</style>
 <script id="v91-lateral-js">
 (function(){
 "use strict";
@@ -9399,24 +9426,36 @@ function montarPerfil(){
   }
   desenharPerfil();
 }
-/* embaixo da lateral: Sair, versao, modo, tela cheia, Aprenda */
+/* v93: versao, modo escuro/claro e tela cheia EM CIMA, perto do
+   nome (logo depois do perfil); embaixo o Aprenda comigo ACIMA do
+   Sair. Botoes menores no CSS v93. Fora do computador, tudo volta
+   pro topo da pagina como antes. */
 function organizarLateralBaixo(){
   var tabs=document.querySelector(".tabs"),topo=document.querySelector(".header-actions");
   if(!tabs||!topo)return;
   var computador=document.documentElement.classList.contains("mk-computador");
   var baixo=document.getElementById("mk91LateralBaixo");
-  var pecas=[document.getElementById("mkSairBtn"),
-    topo.querySelector(".selo-v")||(baixo&&baixo.querySelector(".selo-v")),
+  var cima=document.getElementById("mk93LateralTopo");
+  var pecasCima=[document.querySelector(".selo-v"),
     document.getElementById("mkTemaBtn"),
     document.getElementById("mkTelaCheiaBtn"),
-    document.getElementById("mkTutorialBtn"),
     document.getElementById("mkInstallHeaderBtn")].filter(Boolean);
+  var pecasBaixo=[document.getElementById("mkTutorialBtn"),
+    document.getElementById("mkSairBtn")].filter(Boolean);
   if(computador){
+    if(!cima){cima=document.createElement("div");cima.id="mk93LateralTopo";}
+    var perfil=document.getElementById("mk91Perfil");
+    if(perfil&&perfil.parentNode===tabs){
+      if(cima.parentNode!==tabs||perfil.nextSibling!==cima)
+        tabs.insertBefore(cima,perfil.nextSibling);
+    }else if(cima.parentNode!==tabs)tabs.insertBefore(cima,tabs.firstChild);
+    pecasCima.forEach(function(el){if(el.parentNode!==cima)cima.appendChild(el);});
     if(!baixo){baixo=document.createElement("div");baixo.id="mk91LateralBaixo";tabs.appendChild(baixo);}
-    pecas.forEach(function(el){if(el.parentNode!==baixo)baixo.appendChild(el);});
+    pecasBaixo.forEach(function(el){if(el.parentNode!==baixo)baixo.appendChild(el);});
     if(baixo.parentNode!==tabs||tabs.lastChild!==baixo)tabs.appendChild(baixo);
-  }else if(baixo){
-    pecas.forEach(function(el){if(el.parentNode===baixo)topo.appendChild(el);});
+  }else{
+    pecasCima.concat(pecasBaixo).forEach(function(el){
+      if(el.parentNode===baixo||el.parentNode===cima)topo.appendChild(el);});
   }
 }
 /* lateral oculta: mouse na borda mostra, sem tira */
