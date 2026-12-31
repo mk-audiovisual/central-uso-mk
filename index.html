@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v80 — Painel Corporativo</title>
+<title>Central MK v81 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -568,7 +568,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v80</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v81</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -7612,34 +7612,60 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 else iniciar();
 })();
 </script>
-<!-- Central v80 — MK Assistente flutuante (dono 31/12/2026): bolinha
+<!-- Central v81 — MK Assistente holograma em pe do lado (dono 31/12/2026): sem bolinha,
      redondinha arrastavel com a carinha dele, estados parada/pensando/
      fazendo/falando, chat escrito + audio do aparelho. Cerebro honesto:
      comandos reais da Central/Servidor MK; pergunta aberta nao inventa.
      MODIFICACAO so com a senha de administrador dele, pedida na hora,
      toda vez — sem senha, bloqueia. Leitura livre pra quem esta logado.
      A bolinha so aparece depois do login (portao de senha fechado). -->
-<style id="v80-ia-css">
-#mkIaBolinha{position:fixed;right:16px;bottom:96px;width:64px;height:64px;border-radius:50%;z-index:150000;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent;display:none}
+<style id="v81-ia-css">
+#mkIaBolinha{position:fixed;right:6px;bottom:44px;width:96px;height:216px;z-index:150000;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent;display:none;filter:drop-shadow(0 0 10px rgba(80,220,255,.55)) drop-shadow(0 0 22px rgba(212,175,55,.35))}
 #mkIaBolinha:active{cursor:grabbing}
-#mkIaBolinha .mkIaFoto{position:absolute;inset:3px;border-radius:50%;overflow:hidden;border:3px solid #d4af37;background:#111;box-shadow:0 6px 22px rgba(0,0,0,.55)}
-#mkIaBolinha .mkIaFoto img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-#mkIaBolinha .mkIaAnel{position:absolute;inset:-4px;border-radius:50%;border:3px solid transparent;pointer-events:none}
-#mkIaBolinha .mkIaPonto{position:absolute;right:1px;bottom:1px;width:16px;height:16px;border-radius:50%;background:#2bff88;border:2px solid #0b1220;pointer-events:none}
-#mkIaBolinha .mkIaRotulo{position:absolute;left:50%;transform:translateX(-50%);bottom:-20px;background:rgba(10,14,24,.88);color:#f5d67b;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;white-space:nowrap;pointer-events:none;border:1px solid rgba(212,175,55,.6)}
-#mkIaBolinha[data-estado="parada"]{animation:mkIaFlutua 3.2s ease-in-out infinite}
+#mkIaBolinha .mkIaCorpo{position:absolute;inset:0;pointer-events:none;opacity:.96}
+#mkIaBolinha .mkIaFoto{position:absolute;left:50%;top:0;width:54px;height:64px;transform:translateX(-50%);border-radius:48% 48% 46% 46%/42% 42% 58% 58%;overflow:hidden;border:2px solid rgba(140,235,255,.9);background:#0b1c2c;box-shadow:0 0 16px rgba(80,220,255,.8),inset 0 0 18px rgba(80,220,255,.35)}
+#mkIaBolinha .mkIaFoto img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;filter:saturate(1.05) contrast(1.05) brightness(1.06)}
+#mkIaBolinha .mkIaFoto:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(160,240,255,.20) 0 1px,transparent 1px 4px);mix-blend-mode:screen}
+#mkIaBolinha .mkIaPescoco{position:absolute;left:50%;top:60px;width:18px;height:16px;transform:translateX(-50%);background:linear-gradient(180deg,rgba(120,225,255,.75),rgba(20,70,110,.65));border-radius:0 0 8px 8px}
+#mkIaBolinha .mkIaTronco{position:absolute;left:50%;top:72px;width:62px;height:72px;transform:translateX(-50%);background:linear-gradient(160deg,rgba(35,45,70,.92),rgba(10,18,34,.88) 55%,rgba(60,45,10,.9));clip-path:polygon(18% 0,82% 0,96% 18%,88% 100%,12% 100%,4% 18%);border-top:2px solid rgba(245,213,123,.9)}
+#mkIaBolinha .mkIaTronco:before{content:"MK";position:absolute;left:50%;top:22px;transform:translateX(-50%);color:#f5d67b;font-size:17px;font-weight:900;letter-spacing:1px;text-shadow:0 0 8px rgba(245,197,66,.9)}
+#mkIaBolinha .mkIaTronco:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(140,235,255,.16) 0 1px,transparent 1px 5px)}
+#mkIaBolinha .mkIaBraco{position:absolute;top:78px;width:15px;height:66px;border-radius:12px;background:linear-gradient(180deg,rgba(35,45,70,.92),rgba(12,22,40,.88));box-shadow:inset 0 0 0 1px rgba(140,235,255,.35)}
+#mkIaBolinha .mkIaBraco.esq{left:7px;transform:rotate(9deg);transform-origin:top center}
+#mkIaBolinha .mkIaBraco.dir{right:7px;transform:rotate(-9deg);transform-origin:top center}
+#mkIaBolinha .mkIaMao{position:absolute;top:140px;width:13px;height:16px;border-radius:50%;background:rgba(255,214,170,.92);box-shadow:0 0 8px rgba(140,235,255,.7)}
+#mkIaBolinha .mkIaMao.esq{left:5px}#mkIaBolinha .mkIaMao.dir{right:5px}
+#mkIaBolinha .mkIaPerna{position:absolute;top:140px;width:20px;height:52px;background:linear-gradient(180deg,rgba(22,32,54,.94),rgba(8,14,26,.92));clip-path:polygon(8% 0,92% 0,78% 100%,22% 100%)}
+#mkIaBolinha .mkIaPerna.esq{left:24px}#mkIaBolinha .mkIaPerna.dir{right:24px}
+#mkIaBolinha .mkIaSapato{position:absolute;top:190px;width:24px;height:9px;border-radius:8px 12px 5px 5px;background:#101722;box-shadow:0 0 0 1px rgba(245,213,123,.55),0 0 10px rgba(80,220,255,.45)}
+#mkIaBolinha .mkIaSapato.esq{left:20px}#mkIaBolinha .mkIaSapato.dir{right:20px}
+#mkIaBolinha .mkIaBase{position:absolute;left:50%;bottom:2px;width:92px;height:20px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at center,rgba(190,250,255,.95) 0,rgba(80,220,255,.55) 34%,rgba(212,175,55,.35) 58%,transparent 72%);animation:mkIaBasePulsa 2.2s ease-in-out infinite}
+#mkIaBolinha .mkIaFeixe{position:absolute;left:50%;bottom:8px;width:76px;height:196px;transform:translateX(-50%);background:linear-gradient(0deg,rgba(80,220,255,.20),rgba(80,220,255,.03) 72%,transparent);clip-path:polygon(38% 100%,62% 100%,92% 0,8% 0);pointer-events:none}
+#mkIaBolinha .mkIaVarredura{position:absolute;left:8px;right:8px;top:0;height:22px;background:linear-gradient(180deg,transparent,rgba(160,240,255,.28),transparent);animation:mkIaVarre 3.4s ease-in-out infinite;pointer-events:none}
+#mkIaBolinha .mkIaAnel{position:absolute;left:50%;top:-5px;width:66px;height:74px;transform:translateX(-50%);border-radius:50%;border:3px solid transparent;pointer-events:none}
+#mkIaBolinha .mkIaPonto{position:absolute;right:12px;top:52px;width:14px;height:14px;border-radius:50%;background:#2bff88;border:2px solid #0b1220;pointer-events:none;box-shadow:0 0 10px rgba(43,255,136,.9)}
+#mkIaBolinha .mkIaRotulo{position:absolute;left:50%;transform:translateX(-50%);bottom:-22px;background:rgba(10,14,24,.9);color:#f5d67b;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;white-space:nowrap;pointer-events:none;border:1px solid rgba(212,175,55,.65)}
+#mkIaBolinha .mkIaOndas{position:absolute;right:-2px;top:18px;display:none;gap:2px;align-items:center;pointer-events:none}
+#mkIaBolinha .mkIaOndas i{display:block;width:3px;border-radius:3px;background:#8cefff;box-shadow:0 0 7px rgba(80,220,255,.9);animation:mkIaOndaBarra .55s ease-in-out infinite}
+#mkIaBolinha .mkIaOndas i:nth-child(1){height:10px}#mkIaBolinha .mkIaOndas i:nth-child(2){height:18px;animation-delay:.12s}#mkIaBolinha .mkIaOndas i:nth-child(3){height:12px;animation-delay:.24s}
+#mkIaBolinha[data-estado="parada"] .mkIaCorpo{animation:mkIaRespira 3.2s ease-in-out infinite}
 #mkIaBolinha[data-estado="pensando"] .mkIaAnel{border-top-color:#f5c542;border-right-color:rgba(245,197,66,.35);animation:mkIaGira .8s linear infinite}
 #mkIaBolinha[data-estado="pensando"] .mkIaPonto{background:#f5c542;animation:mkIaPulsa .7s ease-in-out infinite}
-#mkIaBolinha[data-estado="fazendo"]{animation:mkIaTrabalha .55s ease-in-out infinite}
+#mkIaBolinha[data-estado="fazendo"] .mkIaCorpo{animation:mkIaTrabalha .55s ease-in-out infinite}
 #mkIaBolinha[data-estado="fazendo"] .mkIaAnel{border:3px dashed #2bff88;animation:mkIaGira 1.6s linear infinite}
 #mkIaBolinha[data-estado="fazendo"] .mkIaPonto{background:#2bff88;animation:mkIaPulsa .45s ease-in-out infinite}
-#mkIaBolinha[data-estado="falando"] .mkIaAnel{border-color:rgba(245,197,66,.85);animation:mkIaOnda 1s ease-out infinite}
-#mkIaBolinha[data-estado="falando"] .mkIaPonto{background:#f5c542}
-@keyframes mkIaFlutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-@keyframes mkIaGira{to{transform:rotate(360deg)}}
+#mkIaBolinha[data-estado="falando"] .mkIaOndas{display:flex}
+#mkIaBolinha[data-estado="falando"] .mkIaAnel{border-color:rgba(140,235,255,.9);animation:mkIaOnda 1s ease-out infinite}
+#mkIaBolinha[data-estado="falando"] .mkIaPonto{background:#8cefff}
+@keyframes mkIaRespira{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes mkIaGira{to{transform:translateX(-50%) rotate(360deg)}}
 @keyframes mkIaPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.45)}}
-@keyframes mkIaTrabalha{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}
-@keyframes mkIaOnda{0%{transform:scale(1);opacity:1}100%{transform:scale(1.35);opacity:0}}
+@keyframes mkIaTrabalha{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+@keyframes mkIaOnda{0%{transform:translateX(-50%) scale(1);opacity:1}100%{transform:translateX(-50%) scale(1.22);opacity:0}}
+@keyframes mkIaBasePulsa{0%,100%{opacity:.72;transform:translateX(-50%) scaleX(.94)}50%{opacity:1;transform:translateX(-50%) scaleX(1.05)}}
+@keyframes mkIaVarre{0%,100%{top:0;opacity:.25}50%{top:178px;opacity:.9}}
+@keyframes mkIaOndaBarra{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1.25)}}
+@media(max-width:560px){#mkIaBolinha{width:82px;height:188px;right:2px;bottom:40px;transform-origin:bottom right}}
 #mkIaChat{position:fixed;right:12px;bottom:12px;width:min(400px,calc(100vw - 24px));height:min(560px,calc(100dvh - 110px));z-index:150001;display:none;flex-direction:column;background:#0d1322;color:#eef4fb;border:2px solid rgba(212,175,55,.65);border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.6);overflow:hidden;font-family:inherit}
 #mkIaChat.aberto{display:flex}
 #mkIaTopo{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(135deg,#1a1405,#0d1322);border-bottom:1px solid rgba(212,175,55,.4)}
@@ -7679,9 +7705,21 @@ html[data-tema="claro"] #mkIaSenhaBox input{background:#fff;color:#17202b}
 html[data-tema="claro"] #mkIaLimite{color:#63758a}
 </style>
 <div id="mkIaBolinha" data-estado="parada" role="button" aria-label="Abrir o MK Assistente" title="MK Assistente — toque pra falar, arraste pra mover">
+  <div class="mkIaFeixe"></div>
+  <div class="mkIaCorpo">
+    <div class="mkIaBraco esq"></div><div class="mkIaBraco dir"></div>
+    <div class="mkIaPerna esq"></div><div class="mkIaPerna dir"></div>
+    <div class="mkIaSapato esq"></div><div class="mkIaSapato dir"></div>
+    <div class="mkIaTronco"></div>
+    <div class="mkIaMao esq"></div><div class="mkIaMao dir"></div>
+    <div class="mkIaPescoco"></div>
+    <div class="mkIaFoto"><img alt="" src="data:image/jpeg;base64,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"></div>
+    <div class="mkIaVarredura"></div>
+  </div>
   <div class="mkIaAnel"></div>
-  <div class="mkIaFoto"><img alt="" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAkGBwgHBgkIBwgKCgkLDRYPDQwMDRsUFRAWIB0iIiAdHx8kKDQsJCYxJx8fLT0tMTU3Ojo6Iys/RD84QzQ5Ojf/2wBDAQoKCg0MDRoPDxo3JR8lNzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzf/wAARCABgAGADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDHsrZeE78HIHvWxb2WV3yL35AIOaoWTNcOiFWD5ypzjP1raVLoHfGhIQNuI7enA/zxXy85u4JJ9B6WCJnKnOOhHBp/2NM9fnB5Ujn6VTXUJJCXaIFSwI2HLt746fnU9zqsdvYvevFmNY8l+ASASCB78AVlacpKK6k+5LoSrBJuJ27AoxtJ6VYFudreYMYBYk4wOP8A6xqj4d1C98Q2bXUC2cEfQLLuBk55+YZx+VOvr6EWss97xBCzNJG65UgdQcdRzx61tVw06copta9jV4Zpq6smUY/EWjtcfZkuQzZxkD5T+Pp71sfZkZsYU559sVm6P4h0ia4t9OsNKkEWqIwaVLdEUDJUk/TH4VplfsiGB5FzEmAf73Yfn/StMbQjSipU00XWwipap3RDc2ce1iRGNvOCOnvVKXS0bICKeeeOtaTMjAIzKwCDbkngGo52ZXQFySG5bHQdR/KuGNWS2Zz2iYU+kIzFNp3Lno3NZ11pwB2h5DhvXNdTP82zITeeMHrz0/TNZl2qRwZEO5icKOhOK6qeIqdx8kOxktJ/ZoOMTq7Z3BwSAewxxjitaO9kn0yeawJjcbc5+YjHA9/xrN19BBaEW5TfgMVUDj1BFSaJ5cOmkalA8STDdKWyqlF9frnpTlCM4c5zvmcrJ6GjpTNe2jXQVzt3HaifKV45P51Fe3UE2nBZyXjn+Ux4ORu6g56kUplF3pExs2W0XGUVo9vIPDHpwB045rb8OaVOnh6d5YheXEibSvmqh298Z6k+vAHT1qqNC877WZ00Kc1JPexlCSytbKE2893bpFCYlMBBUcYBII5NSFwsDrNcoYfLUMzuPnUqRlh06nP4V5f4g1GeK6ura1nuY0LnehbAI9wO/rTdS1ye7MUayMYookAB6Z28n8ya9ihlcsTVhGpKy3fc6swxCqKKpdDrrLVjbSGKN5riaNysKIAsSg/xE9geD61b/wCEjsfOhiMrusaqJrgvgSSfxFR6dB+Febu2+QuH3O+ABnp2qW/gubIiC7Ty5F/hLAkfka+hw2TYTmk62seiZz4zFVcRSjB6NdT1m2u4bg4hkBjx03DOPp17/pVoyRSBwiyEqWG3rwB1H14FeS6Hq01jcJKsoBRgVB5zXr0pNxpSyWMRCTYO9eF3EfeJPU+2a+Wz3K6WCqRnRfuS79H2/wAjkpyqfDN3a/Egl3bMbF2lGYspzgk+o9qpXHmSTJAGLIi/Mx6dTx/X2pdLCW8SWclxC9wu7aCjEuM+vbvTJ3UtNcLNvji+Ro8Y+bn/AOtzXixVpWNVtqJdslvN9ojXz51jUq0mNq9efc5GKja81TUNDnj+ysWikJMO7DuOCWVe/Tt9aytM1E48yOR0DNgvg/u/UH0romub0FZLe5iuQqhw6OQw5HBBwQPfmumUXCyavY0StoYVvqAljXygEYsMOrbt3HTn361v29+tuWKyFY0XHXsorHvmt7q488YjmklYzhSBlgePx6/XisTWL5otGuxkhiCgOfU4rRe+0o9T2MuUYRnJ9Eczr19FqmuX19GnlpcSmQL9aoSRCOKN1z845z61CM10mu2tsnhrSbmO7aWcjaYvJ2hVIJPPcg8V9NSquEoJHmyipKTsc9uIpGbPHSkoNetKpJq1zlsdt4Y8K6bqdjDdPeXJY/fjRVG09xnmvRrYRCM6TaSybLdI9sUx3A5Uce9cD8Oo5LWyuLyRjsJxGrHAHqa6DTNcin1W6uhgGKJUVj1Zh1P8v0r4rMqlas5U3O6i7o9TF0qUcNTqRjaTF1rdo7vdRyF7hzsyq52kHkEdRx0xVtbazSETK7RyyMJGIJI3HnkHg89qsW12JJX87yFWVtzTJxwe27rmqWo33krHH5yzKTw+3DYz19/avMvJ2j1/M83zRgWNnqTQw3kKrbmQgu87BAcdznqMfWtNIIlu2mnupJJdvKWqEKOMZ3N2x6Cs590ZT7Y7s8iB90jBjnHr9e1WJjHJc/u3JQxYJB6nJ9K653kzvc6MNouXrp+C/wAy5bzWMWoLKtghlBJMlwTKcZz3wB9cVy3iuHy9KmRSSq3AdSTklSTxn8RW1Y2buGDTbI5SNu4uHXnvx0rJ8QpJJolz5oAkicq4HqrY/lg1pRfLVWt9Ub4aq6sakHFLTocPW5rV4knh3QbQKgkhjlLkdcM5xn9fzrEYfLWnq/MdgxbcDar+ByeK9t6Ti30/yOGSvoZgq5o+mT6tfR2tuOW5ZuyL3JqOzjhe6iW4cpAWG9h1x3x716hB4n0Gw0NrO1ijDbD5a24BLMegYj045rXEY5xgowWrNsPhVNuU3ZIqu2n2qxaYblrW0CFPtTxFkLDHDEdKtR6Lb6LYrePMLsTK/lSJ80RIxjDDjPHf8q5+yuJJ9NFvLkGRi+O4JPTHufWtLQ76704+RADC2MSQsMo4916V4lSKhGS3f5nViqLqyi6r5U1p2t/W5am1a/Nu7Wj/AGMzKBiEYJAPTn3pbPU9S0+OeS817bnC/vEyU74XHfFTzxjUNUs4YrNLRpcJiM4ViT1GTgfyrO1PQXj1s2ss6SIjYdycAD3x/SueE3yOLdonTiKX1WFD2cU5Wd3o+pAof7ztbRngAO4z78VftRbiVmSKWVy2cxRsfwzwMVq6b4flizuUwRsD12KR7f8A162INOji+5cQqO2W34P4Dmpq4/CwVoJ/f/l/meOqdS2l0c+HuOTFayFVxlJJlUD8Bk1zfim4a6tJ4LaI5UFpjjG7nk/59K9IFlY+Y215GlRcsY4TyPqSM1wHxD1GzsbiK303zVuJY8zsygYU8DA7E81WCxMK9ZR5LddE/wAbs78FKFFTVXqt9Lnn8sMkLBJkZGIBwfQ9K1NZiI0vR51YsrQFcEjghvQD371NdqL7REm4863OPfbVkzxXvh3R7WSGP/R2mBcZ3HLAgH869b2zstOtmEsG/aqEXvqmYlpAs0VwzAny49wwehz3rR0iylup44LS3a4lkOFjjUlifYV2fh3w9ot9A0VpJtvjAwktZjhZgehVuxHcGtOw8M+H0ieOeK9s7uIYYCch1bvxXP8AXqcpcm1i3gp8zS3W/wDwDlIXt2t4rQRGO5WWTzCwOVA7foadFNKkiDJ8xTx71fgi0XS9RlttU3uUjKxSRzDy5Ce0jEZjbB57Z7ioLqNrzWlhNolnlRiNDn5RznPf696K9FxXP0fXoa4VOpSnRru0VrruvNeQuvzLNcRBDlVTcPYnk1Qgu2tZPunB5IxjPoRVfU7xI9QngwQIjt3FT/kVekuLC/tEhF1F5qLiM8gj2NKOBr+zTUG15a/kdf8AaOGo4anQeqe52Ghp9tkCeRIuw4aabCDP05JNaUdtqX2tYfKtUhH/AC3YlgR9Mg5punShsb+cdPatyEgkEc+1eLON3sZ+woLVR+/Uq3Nnqcc6pZXNubc4LM0eCv4Z5rxDxPFqFz4svYr0rJeNNhtjAj26cdMcdq+hoypwTyRXlvju20jTddkn02HZd3C5mKn5QxPO0dicZNdmBl7OUmlq0Yuj7VxgklY5Wa2j0nTplklDvKMEDoKuW+lXMPh3Srh4dqTtI0ZOMsCRz9OBWvpekWeu6XaWygI810P7QuZgN0SD7qRf7xPXr68V2viG1haCzhgi2WllwAqEqgwAB+VdU5SUe7erOmM0sQklotDl9MiTQr55riGKQvHsjlkBMang/MBUdzd381/5usLGsgA2GMYRk7YPcV0gghvldWHB6ZHWuX1mwubPaqMzWisSoJzsJ9PavOp1lU92as+56rUJz51pLr5ljV5I5I5NVW2yhxASq/Kz4/i/DFZViLiyZWsJoLiKNcm3lOArHqEbqh/T1rT0me9sleeJ1ltX/dzW7Deh/wB4e/Y1YurKxubSa40aQW8qxndZvzjPXYfTk8Gu2hi5ULxls/u9GjwcZBVX7JR2fzOK0+Q3WqtO6EGe4LlAcnGc4rcvrO1u1kea0j3ZPzMAD+mKmgttDm1GSNHntbiAFW2DKE9M/wCTVi60qViJLe7juQBztOC/sVNKeJ5qqknyv7iMbSnaMIq6ij//2Q=="></div>
+  <div class="mkIaOndas"><i></i><i></i><i></i></div>
   <div class="mkIaPonto"></div>
+  <div class="mkIaBase"></div>
   <div class="mkIaRotulo">MK Assistente</div>
 </div>
 <section id="mkIaChat" aria-label="Conversa com o MK Assistente">
@@ -7715,9 +7753,9 @@ html[data-tema="claro"] #mkIaLimite{color:#63758a}
     <textarea id="mkIaTexto" rows="1" placeholder="Escreva ou toque no microfone…"></textarea>
     <button type="button" id="mkIaEnviar" title="Enviar">➤</button>
   </div>
-  <div id="mkIaLimite">Limite sincero: eu executo os comandos reais da Central e do Servidor MK. Pergunta aberta eu não invento — isso é com o MK Assistente completo. Áudio usa o microfone e a voz deste aparelho, com a sua permissão; se o navegador não transcrever, é só escrever.</div>
+  <div id="mkIaLimite">Holograma é o visual aqui na Central. Limite sincero: eu executo os comandos reais da Central e do Servidor MK. Pergunta aberta eu não invento — isso é com o MK Assistente completo. Áudio usa o microfone e a voz deste aparelho, com a sua permissão; se o navegador não transcrever, é só escrever.</div>
 </section>
-<script id="v80-ia-js">
+<script id="v81-ia-js">
 (function(){
 "use strict";
 /*IA-CLASSIFICADOR-INICIO*/
@@ -7797,7 +7835,7 @@ setInterval(vigiarLogin,1200);vigiarLogin();
 /* Arrastar a bolinha; toque curto abre o chat. Posicao lembrada. */
 (function(){
   try{var p=JSON.parse(localStorage.getItem("mk-ia-pos")||"null");
-    if(p&&isFinite(p.x)&&isFinite(p.y)){bolinha.style.left=Math.min(Math.max(4,p.x),innerWidth-72)+"px";bolinha.style.top=Math.min(Math.max(4,p.y),innerHeight-92)+"px";bolinha.style.right="auto";bolinha.style.bottom="auto";}}catch(e){}
+    if(p&&isFinite(p.x)&&isFinite(p.y)){bolinha.style.left=Math.min(Math.max(4,p.x),innerWidth-104)+"px";bolinha.style.top=Math.min(Math.max(4,p.y),innerHeight-244)+"px";bolinha.style.right="auto";bolinha.style.bottom="auto";}}catch(e){}
   var ini=null,moveu=false;
   bolinha.addEventListener("pointerdown",function(ev){
     ini={x:ev.clientX,y:ev.clientY,left:bolinha.offsetLeft,top:bolinha.offsetTop};moveu=false;
@@ -7808,8 +7846,8 @@ setInterval(vigiarLogin,1200);vigiarLogin();
     var dx=ev.clientX-ini.x,dy=ev.clientY-ini.y;
     if(Math.abs(dx)+Math.abs(dy)>7)moveu=true;
     if(moveu){
-      bolinha.style.left=Math.min(Math.max(4,ini.left+dx),innerWidth-68)+"px";
-      bolinha.style.top=Math.min(Math.max(4,ini.top+dy),innerHeight-88)+"px";
+      bolinha.style.left=Math.min(Math.max(4,ini.left+dx),innerWidth-100)+"px";
+      bolinha.style.top=Math.min(Math.max(4,ini.top+dy),innerHeight-240)+"px";
       bolinha.style.right="auto";bolinha.style.bottom="auto";
     }
   });
