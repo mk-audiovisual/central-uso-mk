@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v96 — Painel Corporativo</title>
+<title>Central MK v97 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -29,7 +29,7 @@
   try{
     if(window.caches&&caches.keys)caches.keys().then(function(ks){
       ks.forEach(function(k){
-        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v96-consertar-direto')caches.delete(k);
+        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v97-mapa-servidor-casa')caches.delete(k);
       });
     }).catch(function(){});
   }catch(e){}
@@ -596,7 +596,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v96</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v97</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -10277,6 +10277,204 @@ try{window.addEventListener("online",reenviarFila);}catch(e){}
 window.__mk96={montarPedido:montarPedido,enviarPedido:enviarPedido,
   reenviarFila:reenviarFila,statusConsertos:statusConsertos,
   getFila:function(){return lerLS(LS_FILA);}};
+})();
+</script>
+<style id="v97-mapa-servidor-css">
+.mk-servidor-icone{width:52px;height:52px;border-radius:16px;background:linear-gradient(145deg,#1a1a1a,#000);border:3px solid #d4af37;box-shadow:0 0 0 4px rgba(212,175,55,.25),0 6px 18px rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;font-size:27px;position:relative}
+.mk-servidor-icone:after{content:"";position:absolute;right:-5px;top:-5px;width:14px;height:14px;border-radius:50%;background:#2bff88;border:2px solid #06130c;animation:mk97pulso 1.6s infinite}
+@keyframes mk97pulso{0%{box-shadow:0 0 0 0 rgba(43,255,136,.55)}100%{box-shadow:0 0 0 12px rgba(43,255,136,0)}}
+#mk94FixaCx{display:none!important}
+.mk97-cx{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;width:100%}
+.mk97-cx button{flex:1 1 230px;padding:15px 16px;border-radius:14px;font-size:16px;font-weight:800;cursor:pointer}
+.mk97-fixo{border:1px solid rgba(212,175,55,.8);background:rgba(212,175,55,.16);color:#ffe9a8}
+.mk97-ajustar{border:1px solid rgba(43,255,136,.6);background:rgba(43,255,136,.13);color:#b9ffd9}
+.mk97-info{font-size:14px;line-height:1.55;min-width:220px}
+.mk97-info button{margin-top:9px;width:100%;padding:11px;border-radius:11px;border:1px solid #d4af37;background:#171717;color:#f5d67b;font-weight:800;cursor:pointer}
+</style>
+<script id="v97-mapa-servidor-casa-js">
+(function(){
+"use strict";
+/* v97 (dono 31/12 09:46): Servidor MK FIXO na casa, icone de servidor
+   bonitinho, clicar mostra as informacoes dele. Abrindo a Central em
+   outro lugar, o ponto da Central MK mostra onde a pessoa esta.
+   Defeito: sem ponto fixo gravado, a presenca aproximada do computador
+   (internet, sem GPS) aparecia em outro pais. Ponto inventado nao entra
+   mais no mapa: aproximada da Central e escondida, nao desenhada. */
+function fixa(){try{return window.__mk94?__mk94.getFixa():null;}catch(e){return null;}}
+function status(html,segurar){try{if(typeof mapaStatus==="function")mapaStatus(html,segurar);}catch(e){}}
+function esc(s){try{return mapaEsc(s);}catch(e){return String(s==null?"":s);}}
+var saude=null,saudeEm=0;
+async function buscarSaude(){
+  if(Date.now()-saudeEm<60000)return saude;
+  saudeEm=Date.now();
+  try{
+    var r=await fetch("https://servidor.mkaudiovisualoficial.com.br/api/saude",{cache:"no-store"});
+    saude=r.ok?await r.json():null;
+  }catch(e){saude=null;}
+  return saude;
+}
+function infoHtml(p){
+  var f=fixa()||p||{};
+  var linhas=["<div class=\"mk97-info\"><b>🖥️ Servidor MK — principal</b>",
+    "🏠 <b>Fixo na tua casa</b> — não anda, não depende da localização da internet.",
+    "🌐 servidor.mkaudiovisualoficial.com.br"];
+  if(saude){
+    linhas.push("🟢 <b>De pé agora</b>"+(saude.ponte||saude.versao?" · ponte "+esc(saude.ponte||saude.versao):""));
+    if(saude.disco_livre_gb||saude.livre_gb)linhas.push("💾 "+esc(saude.disco_livre_gb||saude.livre_gb)+" GB livres");
+  }else linhas.push("⏳ Conferindo se está de pé…");
+  if(f.lat!=null)linhas.push("📍 "+Number(f.lat).toFixed(5)+", "+Number(f.lng).toFixed(5));
+  if(f.fixado_em)linhas.push("📌 Fixado em "+new Date(f.fixado_em).toLocaleString("pt-BR"));
+  linhas.push("O ponto da <b>Central MK</b> é outro: ele mostra onde tu abriste a Central.");
+  linhas.push('<button type="button" onclick="window.__mk97&&__mk97.ajustar()">🎯 Ajustar o lugar da casa no mapa</button></div>');
+  return linhas.join("<br>");
+}
+function iconeServidor(){
+  return L.divIcon({className:"",html:'<div class="mk-servidor-icone" title="Servidor MK">🖥️</div>',iconSize:[52,52],iconAnchor:[26,26],popupAnchor:[0,-28]});
+}
+function enfeitarServidor(){
+  try{
+    if(typeof MAPA==="undefined"||!MAPA.map)return;
+    var p=(MAPA.pontos||[]).filter(function(x){return x.fixo||x.chave==="central-fixa-principal";})[0];
+    if(!p)return;
+    p.nome="🖥️ Servidor MK — principal, fixo na casa";p.servidor=true;
+    var m=MAPA.marcadores&&MAPA.marcadores[p.chave];
+    if(m){
+      m.setIcon(iconeServidor());
+      m.setPopupContent(infoHtml(p));
+      try{m.unbindTooltip();}catch(e){}
+      m.bindTooltip("🖥️ Servidor MK",{permanent:true,direction:"top",offset:[0,-30],className:"mk-ponto-nome"});
+      m.on("click",function(){buscarSaude().then(function(){try{m.setPopupContent(infoHtml(p));}catch(e){}});});
+    }
+    /* lista embaixo com o mesmo nome/icone */
+    var itens=document.querySelectorAll("#mapaLista .mapa-item");
+    (MAPA.pontos||[]).forEach(function(x,i){
+      if(x.servidor&&itens[i])itens[i].innerHTML="🖥️ <b>Servidor MK — principal</b><span>🏠 fixo na tua casa · toca pra ver as informações</span><span>"+x.lat.toFixed(4)+", "+x.lng.toFixed(4)+"</span>";
+    });
+    buscarSaude();
+  }catch(e){}
+}
+/* Render: fora o ponto aproximado inventado da Central; Central aberta
+   em outro lugar entra com o ponto real de onde a pessoa esta. */
+if(typeof mapaRender==="function"){
+  var renderAntes=mapaRender;
+  window.mapaRender=function(pontos){
+    var meu="";try{meu=mapaAparelhoId();}catch(e){}
+    pontos=(pontos||[]).filter(function(p){
+      if(p.sistema==="central"&&!p.fixo&&Number(p.precisao||0)>1000)return false;
+      return true;
+    }).map(function(p){
+      if(p.sistema==="central"&&!p.fixo){
+        p=Object.assign({},p,{nome:(p.aparelho&&p.aparelho===meu)?"Central MK — você está aqui":"Central MK — onde está aberto"});
+      }
+      return p;
+    });
+    var r=renderAntes(pontos);
+    enfeitarServidor();desenharBotoes();
+    return r;
+  };
+}
+/* Presenca deste aparelho: so posicao de verdade. Aproximada pela
+   internet (outro pais) nunca sai. Perto do servidor fixo, nao duplica. */
+window.mapaEnviarPresenca=async function(pos){
+  try{
+    var acc=Number(pos&&pos.coords&&pos.coords.accuracy||0);
+    if(!pos||acc>1000)return false;
+    var f=fixa();
+    if(f){
+      var dLat=(pos.coords.latitude-f.lat)*111320,dLng=(pos.coords.longitude-f.lng)*111320*Math.cos(f.lat*Math.PI/180);
+      if(Math.sqrt(dLat*dLat+dLng*dLng)<120)return true; /* ja e o servidor na casa */
+    }
+    if(typeof mapaCfgOk==="function"&&!mapaCfgOk())return false;
+    var agora=Date.now();
+    if(typeof MAPA!=="undefined"){if(agora-MAPA.ultimoEnvio<15000)return true;MAPA.ultimoEnvio=agora;if(!MAPA.abertoDesde)MAPA.abertoDesde=agora;}
+    await smkApi("/api/presenca",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({aparelho:mapaAparelhoId(),sistema:"central",nome:"Central MK — você está aqui",
+        lat:pos.coords.latitude,lng:pos.coords.longitude,precisao:acc,ts:agora,
+        aberto_desde:(typeof MAPA!=="undefined"&&MAPA.abertoDesde)||agora})});
+    setTimeout(function(){try{mapaAtualizar(false);}catch(e){}},800);
+    return true;
+  }catch(e){return false;}
+};
+/* Mostrar minha localizacao = onde TU estas (outro ponto, nao o servidor). */
+window.mapaMostrarEu=function(pos){
+  try{
+    var acc=Number(pos&&pos.coords&&pos.coords.accuracy||0),f=fixa();
+    if(acc>1000){
+      if(f&&typeof MAPA!=="undefined"&&MAPA.map)MAPA.map.flyTo([f.lat,f.lng],15,{duration:1.1});
+      status("🖥️ <b>Servidor MK fixo na tua casa</b> é este ponto aqui."+
+        "<br>Este aparelho sem GPS só deu localização aproximada pela internet — ela erra até o país, então <b>não desenho esse ponto inventado</b>."+
+        "<br>📱 No celular, com GPS, o ponto <b>Central MK — você está aqui</b> mostra onde tu estiveres.",true);
+      return;
+    }
+    if(typeof MAPA!=="undefined")MAPA.eu=pos;
+    var lat=pos.coords.latitude,lng=pos.coords.longitude;
+    if(typeof MAPA!=="undefined"&&MAPA.map){
+      if(MAPA.euMarcador)MAPA.euMarcador.setLatLng([lat,lng]);
+      else MAPA.euMarcador=L.marker([lat,lng],{icon:mapaIconePiscando("eu")}).addTo(MAPA.map)
+        .bindTooltip("Central MK — você está aqui",{permanent:true,direction:"top",offset:[0,-14],className:"mk-ponto-nome"});
+      MAPA.map.flyTo([lat,lng],mapaZoomPara(acc),{duration:1.1});
+    }
+    status("📍 <b>Central MK — você está aqui</b> · precisão "+mapaPrecisaoTexto(acc)+
+      "<br>🖥️ O Servidor MK continua fixo na tua casa, no ícone dele.",true);
+    window.mapaEnviarPresenca(pos);
+  }catch(e){}
+};
+function ajustar(){
+  try{if(typeof mapaInit==="function")mapaInit();}catch(e){}
+  if(typeof MAPA==="undefined"||!MAPA.map){status("⚠️ Abre o mapa primeiro, mano, e toca de novo.",true);return;}
+  status("🎯 <b>Clica no mapa no lugar exato da tua casa.</b> O 🖥️ Servidor MK fica fixo ali pra sempre, em todo aparelho.",true);
+  MAPA.map.once("click",async function(ev){
+    if(window.__mk94)await __mk94.fixarComPos(ev.latlng.lat,ev.latlng.lng,10,"clique-casa");
+    desenharBotoes();try{mapaAtualizar(false);}catch(e){}
+  });
+}
+function fixarNaCasa(){
+  if(!confirm("Tu estás na tua casa agora, mano?\n\nSó confirma se estiveres em casa: o Servidor MK fica fixo neste lugar."))return;
+  if(!navigator.geolocation){status("⚠️ Sem localização neste aparelho. Usa 🎯 clicar no mapa na casa.",true);return;}
+  status("🏠 Pegando a localização da casa… se perguntar, toca em <b>Permitir</b>.",true);
+  navigator.geolocation.getCurrentPosition(async function(pos){
+    var acc=pos.coords.accuracy||0;
+    if(acc>1000){
+      status("🟡 Este aparelho só deu localização aproximada pela internet (±"+Math.round(acc/1000)+" km) — pode cair em outro país, então <b>não fixei errado</b>."+
+        "<br>🎯 Toca em <b>Clicar no mapa no lugar da casa</b> e clica na tua casa. Fica cravado certinho.",true);
+      return;
+    }
+    if(window.__mk94)await __mk94.fixarComPos(pos.coords.latitude,pos.coords.longitude,acc,"casa-gps");
+    desenharBotoes();try{mapaAtualizar(false);}catch(e){}
+  },function(){
+    status("🔒 Não consegui pegar a localização. Usa 🎯 <b>Clicar no mapa no lugar da casa</b> — fixa do mesmo jeito.",true);
+  },{enableHighAccuracy:true,maximumAge:10000,timeout:15000});
+}
+function desenharBotoes(){
+  var opcoes=document.querySelector("#cardMapaVivo .mapa-opcoes");
+  if(!opcoes)return;
+  var cx=document.getElementById("mk97Cx");
+  if(!cx){cx=document.createElement("div");cx.id="mk97Cx";cx.className="mk97-cx";
+    opcoes.parentNode.insertBefore(cx,opcoes.nextSibling);}
+  var f=fixa();
+  var html=f
+    ?'<button type="button" class="mk97-fixo" id="mk97Ver">🖥️ Servidor MK fixo na casa ✓ — ver no mapa</button>'+
+     '<button type="button" class="mk97-ajustar" id="mk97Ajustar">🎯 Ajustar o lugar da casa</button>'
+    :'<button type="button" class="mk97-fixo" id="mk97Fixar">🏠 Fixar o Servidor MK na minha casa aqui</button>'+
+     '<button type="button" class="mk97-ajustar" id="mk97Ajustar">🎯 Clicar no mapa no lugar da casa</button>';
+  if(cx.innerHTML!==html){
+    cx.innerHTML=html;
+    var b1=document.getElementById("mk97Fixar");if(b1)b1.onclick=fixarNaCasa;
+    var b2=document.getElementById("mk97Ajustar");if(b2)b2.onclick=ajustar;
+    var b3=document.getElementById("mk97Ver");if(b3)b3.onclick=function(){
+      var ff=fixa();if(!ff)return;
+      try{mapaInit();MAPA.map.flyTo([ff.lat,ff.lng],16,{duration:1.1});
+        setTimeout(function(){var m=MAPA.marcadores["central-fixa-principal"];if(m)m.openPopup();},1200);}catch(e){}
+    };
+  }
+}
+function iniciar(){
+  desenharBotoes();
+  var n=0,t=setInterval(function(){n++;desenharBotoes();enfeitarServidor();
+    if(document.getElementById("mk97Cx")&&n>4)clearInterval(t);if(n>30)clearInterval(t);},1500);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciar);else iniciar();
+window.__mk97={ajustar:ajustar,fixarNaCasa:fixarNaCasa,infoHtml:infoHtml};
 })();
 </script>
 </body>
