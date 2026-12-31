@@ -1,5 +1,5 @@
-/* Central MK — Service Worker v97: mapa servidor casa */
-var CACHE = "central-uso-v97-mapa-servidor-casa";
+/* Central MK — Service Worker v98: aprovacao de aplicativos na Central */
+var CACHE = "central-uso-v98-aprovacao-apps";
 var FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-180.png", "tutorial-central.mp4", "mk-push.js", "mk-presenca.js"];
 self.addEventListener("install", function (e) {
   e.waitUntil(

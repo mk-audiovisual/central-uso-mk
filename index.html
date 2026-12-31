@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v97 — Painel Corporativo</title>
+<title>Central MK v98 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -29,7 +29,7 @@
   try{
     if(window.caches&&caches.keys)caches.keys().then(function(ks){
       ks.forEach(function(k){
-        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v97-mapa-servidor-casa')caches.delete(k);
+        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v98-aprovacao-apps')caches.delete(k);
       });
     }).catch(function(){});
   }catch(e){}
@@ -596,7 +596,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v97</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v98</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -10475,6 +10475,238 @@ function iniciar(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciar);else iniciar();
 window.__mk97={ajustar:ajustar,fixarNaCasa:fixarNaCasa,infoHtml:infoHtml};
+})();
+</script>
+<style id="v98-aprovacao-css">
+#mk98{margin:16px 0;padding:16px;border:2px solid #d4af37;border-radius:16px;background:rgba(212,175,55,.07)}
+#mk98 h3{margin:0 0 6px;font-size:20px}
+#mk98 .mk98-sub{font-size:14px;line-height:1.55;opacity:.92}
+#mk98 .mk98-pedido{border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:14px;margin:10px 0;background:rgba(0,0,0,.25)}
+#mk98 .mk98-pedido b{font-size:17px}
+#mk98 button{cursor:pointer;border-radius:12px;padding:13px 16px;font-weight:900;font-size:16px;margin:6px 6px 0 0}
+#mk98 .mk98-ok{background:#2bff88;color:#06130c;border:0}
+#mk98 .mk98-nao{background:rgba(255,46,46,.16);color:#ffb3b3;border:1px solid rgba(255,46,46,.55)}
+#mk98 .mk98-app{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-bottom:1px solid rgba(255,255,255,.14);padding:10px 0}
+#mk98 .mk98-app .nome{flex:1 1 200px;font-weight:700}
+#mk98 .mk98-marca{border:1px solid rgba(255,255,255,.35);background:transparent;color:inherit;padding:10px 12px;font-size:14px}
+#mk98 .mk98-marca.ativa-direto{background:#2bff88;color:#06130c;border-color:#2bff88}
+#mk98 .mk98-marca.ativa-aprovacao{background:#f5c542;color:#111;border-color:#f5c542}
+#mk98Status{margin:10px 0;line-height:1.55;font-weight:700}
+</style>
+<script id="v98-aprovacao-apps-js">
+(function(){
+"use strict";
+/* v98 (dono 31/12 11:20): solicitacao de aprovacao de aplicativo para
+   entrar no Servidor MK, aprovada aqui na Central. Ele marca quais
+   aplicativos NAO precisam de permissao (entra direto) e quais
+   precisam da aprovacao dele. Plataforma 360 padrao: ENTRA DIRETO
+   (v170 automatica continua, evento nao quebra). Os outros padrao:
+   precisa aprovacao, ate ele marcar direto.
+   Transporte: apoio CSMM, so pedido com a chave PUBLICA do aparelho
+   (ECDH P-256) e resposta CIFRADA so pra aquele aparelho. A chave do
+   servidor nunca aparece, nunca vai aberta. Regra (so a marcacao, sem
+   segredo) guardada no Servidor MK atras da chave + copia no apoio
+   pros aplicativos sem chave lerem a marcacao deles. */
+var CSMM_URL="https://nghaaqjnaqtnullqrcxl.supabase.co";
+var CSMM_KEY="sb_publishable_k3x1epVbedbUQSluG26POQ_yrHKWa3V";
+var BUCKET="videos-360";
+var PASTAS=["_compartilhado/chave169/","_compartilhado/aprovacao-apps/"];
+var REGRA_ARQ="_compartilhado/aprovacao-apps/regra.json";
+var FIXO="https://servidor.mkaudiovisualoficial.com.br";
+var LS_REGRA="mk98-regra-aprovacao",LS_DEC="mk98-decisoes";
+var regra=null,pedidos=[],carregando=false;
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function b64(buf){var b=new Uint8Array(buf),s="";for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s);}
+function chaveServidor(){
+  try{if(window.MK64&&MK64.cfg&&MK64.cfg.chave)return String(MK64.cfg.chave);}catch(e){}
+  try{var c=JSON.parse(localStorage.getItem("mk-casa-cfg-v1")||"{}");if(c.chave)return String(c.chave);}catch(e){}
+  try{var i=document.getElementById("smkChave");if(i&&i.value)return i.value.trim();}catch(e){}
+  return "";
+}
+function catalogo(){
+  var lista=null;
+  try{if(window.SISTEMAS_LOGIN_CATALOGO&&SISTEMAS_LOGIN_CATALOGO.length)lista=SISTEMAS_LOGIN_CATALOGO;}catch(e){}
+  if(!lista)lista=[["mk-360","MK Captura 360"],["mk-contratos","MK Contratos"],["galeria-virtual","Galeria Virtual MK"],["bingo","MK Bingos"],["mk-fiado","MK Fiado"],["controle-de-ponto","Controle de Ponto"],["refeicoes","Controle de Refeições"],["treinamento-ead","Treinamento EAD"],["almoxarifado","Almoxarifado"],["holerite","Holerite"]];
+  return lista.filter(function(x){return x[0]!=="central-uso-mk";});
+}
+function padrao(codigo){return codigo==="mk-360"?"direto":"aprovacao";}
+function marcacao(codigo){
+  if(regra&&regra.apps&&regra.apps[codigo])return regra.apps[codigo];
+  return padrao(codigo);
+}
+function nomeApp(codigo){
+  var l=catalogo();for(var i=0;i<l.length;i++)if(l[i][0]===codigo)return l[i][1];
+  return codigo||"Aplicativo";
+}
+function decisoes(){try{return JSON.parse(localStorage.getItem(LS_DEC)||"{}");}catch(e){return{};}}
+function marcarDecisao(k,v){var d=decisoes();d[k]=v;try{localStorage.setItem(LS_DEC,JSON.stringify(d));}catch(e){}}
+function status(txt){var el=document.getElementById("mk98Status");if(el)el.textContent=txt;}
+async function apoioListar(pasta){
+  var r=await fetch(CSMM_URL+"/storage/v1/object/list/"+BUCKET,{method:"POST",
+    headers:{apikey:CSMM_KEY,Authorization:"Bearer "+CSMM_KEY,"Content-Type":"application/json"},
+    body:JSON.stringify({prefix:pasta,limit:200,offset:0,sortBy:{column:"created_at",order:"asc"}}),cache:"no-store"});
+  if(!r.ok)throw new Error("apoio "+r.status);
+  return r.json();
+}
+async function apoioBaixar(caminho){
+  var r=await fetch(CSMM_URL+"/storage/v1/object/public/"+BUCKET+"/"+caminho.split("/").map(encodeURIComponent).join("/")+"?t="+Date.now(),{cache:"no-store"});
+  if(!r.ok)return null;
+  return r.json();
+}
+async function apoioSubir(caminho,obj){
+  var r=await fetch(CSMM_URL+"/storage/v1/object/"+BUCKET+"/"+caminho.split("/").map(encodeURIComponent).join("/"),{method:"POST",
+    headers:{apikey:CSMM_KEY,Authorization:"Bearer "+CSMM_KEY,"Content-Type":"video/mp4","x-upsert":"true"},
+    body:JSON.stringify(obj)});
+  if(!r.ok)throw new Error("apoio "+r.status);
+  return true;
+}
+async function apoioApagar(caminho){
+  try{await fetch(CSMM_URL+"/storage/v1/object/"+BUCKET+"/"+caminho.split("/").map(encodeURIComponent).join("/"),{method:"DELETE",
+    headers:{apikey:CSMM_KEY,Authorization:"Bearer "+CSMM_KEY}});}catch(e){}
+}
+async function carregarRegra(){
+  try{var r=await apoioBaixar(REGRA_ARQ);if(r&&r.apps){regra=r;try{localStorage.setItem(LS_REGRA,JSON.stringify(r));}catch(e){}return;}}catch(e){}
+  try{regra=JSON.parse(localStorage.getItem(LS_REGRA)||"null");}catch(e){regra=null;}
+}
+async function salvarRegra(){
+  regra=regra||{apps:{}};regra.atualizadoEm=Date.now();
+  try{localStorage.setItem(LS_REGRA,JSON.stringify(regra));}catch(e){}
+  var okApoio=false,okServidor=false;
+  try{await apoioSubir(REGRA_ARQ,regra);okApoio=true;}catch(e){}
+  var chave=chaveServidor();
+  if(chave){try{
+    var r=await fetch(FIXO+"/api/documentos",{method:"POST",
+      headers:{"Content-Type":"application/json","X-MK-Chave":chave},
+      body:JSON.stringify({sistema:"aprovacao-apps",chave:"regra",dados:regra})});
+    okServidor=r.ok;
+  }catch(e){}}
+  status(okApoio||okServidor?"✅ Marcação guardada"+(okServidor?" no Servidor MK":"")+(okApoio?" e no apoio pros aplicativos lerem":"")+".":"⚠️ Marcação guardada neste aparelho; tentando subir de novo ao abrir.");
+  return okApoio||okServidor;
+}
+async function responderCifrado(pedido){
+  var chave=chaveServidor();
+  if(!chave)throw new Error("sem chave na Central");
+  var par=await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},true,["deriveKey"]);
+  var pubNovo=await crypto.subtle.importKey("jwk",pedido.pub,{name:"ECDH",namedCurve:"P-256"},false,[]);
+  var aes=await crypto.subtle.deriveKey({name:"ECDH",public:pubNovo},par.privateKey,{name:"AES-GCM",length:256},false,["encrypt"]);
+  var iv=crypto.getRandomValues(new Uint8Array(12));
+  var ct=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},aes,
+    new TextEncoder().encode(JSON.stringify({url:FIXO,chave:chave})));
+  var pubJwk=await crypto.subtle.exportKey("jwk",par.publicKey);
+  await apoioSubir(pedido._pasta+"resposta-"+pedido.aparelho+".json",
+    {v:3,aprovadoCentral:true,app:pedido.app||"mk-360",pub:pubJwk,iv:b64(iv),ct:b64(ct),criadoEm:Date.now()});
+}
+window.mk98Aprovar=async function(idx){
+  var p=pedidos[idx];if(!p)return;
+  try{
+    status("⏳ Aprovando "+nomeApp(p.app||"mk-360")+" neste aparelho…");
+    await responderCifrado(p);
+    await apoioApagar(p._pasta+"pedido-"+p.aparelho+".json");
+    marcarDecisao(p.aparelho+":"+(p.criadoEm||""),"aprovado");
+    status("✅ Aprovado! A chave foi cifrada só pra aquele aparelho. Ele entra sozinho em segundos.");
+    pedidos.splice(idx,1);render();
+  }catch(e){status("⚠️ Não consegui aprovar agora ("+esc(e.message||e)+"). Confere se a chave do Servidor MK está salva nesta Central e tenta de novo.");}
+};
+window.mk98Recusar=async function(idx){
+  var p=pedidos[idx];if(!p)return;
+  try{
+    await apoioSubir(p._pasta+"resposta-"+p.aparelho+".json",{v:3,recusado:true,app:p.app||"mk-360",criadoEm:Date.now()});
+    await apoioApagar(p._pasta+"pedido-"+p.aparelho+".json");
+    marcarDecisao(p.aparelho+":"+(p.criadoEm||""),"recusado");
+    status("🚫 Recusado. A chave não passou pra aquele aparelho.");
+    pedidos.splice(idx,1);render();
+  }catch(e){status("⚠️ Não consegui recusar agora. Tenta de novo.");}
+};
+window.mk98Marcar=async function(codigo,valor){
+  regra=regra||{apps:{}};regra.apps=regra.apps||{};
+  regra.apps[codigo]=valor;
+  render();
+  status("⏳ Guardando: "+nomeApp(codigo)+" → "+(valor==="direto"?"entra direto, sem aprovação":"precisa da tua aprovação aqui na Central")+"…");
+  await salvarRegra();
+  carregarPedidos();
+};
+function hora(ts){try{return new Date(ts).toLocaleString("pt-BR");}catch(e){return "";}}
+function render(){
+  var cx=document.getElementById("mk98");if(!cx)return;
+  var pend=pedidos.filter(function(p){return marcacao(p.app||"mk-360")==="aprovacao";});
+  var html="<h3>🔑 Solicitações de aprovação — entrar no Servidor MK</h3>"+
+    "<div class=\"mk98-sub\">Aparelho novo num aplicativo marcado <b>Precisa aprovação</b> aparece aqui: tu aprovas ou recusas, e só aí a chave passa, cifrada só pra aquele aparelho. Aplicativo marcado <b>Entra direto</b> não espera ninguém — a <b>Plataforma 360 já vem marcada entra direto</b>. Marca do teu jeito, aplicativo por aplicativo.</div>"+
+    "<div id=\"mk98Status\" role=\"status\"></div>";
+  if(!pend.length)html+="<div class=\"mk98-pedido\">✅ Nenhuma solicitação esperando aprovação agora.</div>";
+  pend.forEach(function(p){
+    var idx=pedidos.indexOf(p);
+    html+="<div class=\"mk98-pedido\"><b>📱 "+esc(nomeApp(p.app||"mk-360"))+"</b><br>"+
+      "Aparelho: "+esc(p.nome||"Aparelho")+"<br>Hora: "+esc(hora(p.criadoEm))+"<br>"+
+      "<button class=\"mk98-ok\" onclick=\"mk98Aprovar("+idx+")\">✅ Aprovar este aparelho</button>"+
+      "<button class=\"mk98-nao\" onclick=\"mk98Recusar("+idx+")\">🚫 Recusar</button></div>";
+  });
+  html+="<h3 style=\"margin-top:18px\">📋 Aplicativos — quem precisa da tua aprovação</h3>"+
+    "<div class=\"mk98-sub\">Toca pra marcar. <b>Entra direto</b> = acessou, já entra no servidor sozinho. <b>Precisa aprovação</b> = só entra depois que tu aprovares aqui.</div>";
+  catalogo().forEach(function(item){
+    var codigo=item[0],m=marcacao(codigo);
+    html+="<div class=\"mk98-app\"><span class=\"nome\">"+esc(item[1])+"</span>"+
+      "<button class=\"mk98-marca"+(m==="direto"?" ativa-direto":"")+"\" onclick=\"mk98Marcar('"+esc(codigo)+"','direto')\">⚡ Entra direto</button>"+
+      "<button class=\"mk98-marca"+(m==="aprovacao"?" ativa-aprovacao":"")+"\" onclick=\"mk98Marcar('"+esc(codigo)+"','aprovacao')\">🔑 Precisa aprovação</button></div>";
+  });
+  html+="<button class=\"mk98-marca\" onclick=\"mk98Atualizar()\">🔄 Conferir solicitações agora</button>";
+  cx.innerHTML=html;
+}
+async function carregarPedidos(){
+  if(carregando)return;carregando=true;
+  try{
+    await carregarRegra();
+    var achados=[],dec=decisoes();
+    for(var f=0;f<PASTAS.length;f++){
+      var lista=[];
+      try{lista=await apoioListar(PASTAS[f]);}catch(e){continue;}
+      for(var i=0;i<(lista||[]).length;i++){
+        var nome=lista[i]&&lista[i].name;
+        if(!nome||nome.indexOf("pedido-")!==0)continue;
+        var p=null;
+        try{p=await apoioBaixar(PASTAS[f]+nome);}catch(e){}
+        if(!p||!p.aparelho||!p.pub)continue;
+        if(p.expiraEm&&Date.now()>p.expiraEm){await apoioApagar(PASTAS[f]+nome);continue;}
+        p._pasta=PASTAS[f];p.app=p.app||"mk-360";
+        if(dec[p.aparelho+":"+(p.criadoEm||"")])continue;
+        achados.push(p);
+      }
+    }
+    pedidos=achados;
+    render();
+    /* marcado entra direto: a Central libera sozinha, sem toque,
+       igual ao respondedor automatico da 360 v170. */
+    for(var j=0;j<pedidos.length;j++){
+      var p2=pedidos[j];
+      if(marcacao(p2.app)==="direto"&&chaveServidor()){
+        try{await responderCifrado(p2);await apoioApagar(p2._pasta+"pedido-"+p2.aparelho+".json");
+          marcarDecisao(p2.aparelho+":"+(p2.criadoEm||""),"direto-automatico");}catch(e){}
+      }
+    }
+    pedidos=pedidos.filter(function(p){return marcacao(p.app)==="aprovacao";});
+    render();
+  }catch(e){render();}
+  finally{carregando=false;}
+}
+window.mk98Atualizar=function(){carregarPedidos();};
+function montar(){
+  if(document.getElementById("mk98"))return true;
+  var titulos=document.querySelectorAll("h2"),alvo=null;
+  for(var i=0;i<titulos.length;i++){
+    if(titulos[i].textContent.indexOf("Servidor MK — tudo aqui")>=0){alvo=titulos[i];break;}
+  }
+  if(!alvo)return false;
+  var cx=document.createElement("div");cx.id="mk98";
+  var sub=alvo.nextElementSibling;
+  if(sub&&sub.parentNode)sub.parentNode.insertBefore(cx,sub.nextSibling);
+  else alvo.parentNode.insertBefore(cx,alvo.nextSibling);
+  render();carregarPedidos();
+  return true;
+}
+var tentativas=0;
+var timer=setInterval(function(){tentativas++;if(montar()||tentativas>40)clearInterval(timer);},500);
+setInterval(function(){if(document.getElementById("mk98")&&!document.hidden)carregarPedidos();},20000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)carregarPedidos();});
+window.__mk98={marcacao:marcacao,padrao:padrao,carregarPedidos:carregarPedidos};
 })();
 </script>
 </body>
