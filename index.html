@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v98 — Painel Corporativo</title>
+<title>Central MK v99 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -29,7 +29,7 @@
   try{
     if(window.caches&&caches.keys)caches.keys().then(function(ks){
       ks.forEach(function(k){
-        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v98-aprovacao-apps')caches.delete(k);
+        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v99-marcacao')caches.delete(k);
       });
     }).catch(function(){});
   }catch(e){}
@@ -596,7 +596,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v98</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v99</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -10564,9 +10564,26 @@ async function apoioApagar(caminho){
   try{await fetch(CSMM_URL+"/storage/v1/object/"+BUCKET+"/"+caminho.split("/").map(encodeURIComponent).join("/"),{method:"DELETE",
     headers:{apikey:CSMM_KEY,Authorization:"Bearer "+CSMM_KEY}});}catch(e){}
 }
+var salvandoRegra=false;
 async function carregarRegra(){
-  try{var r=await apoioBaixar(REGRA_ARQ);if(r&&r.apps){regra=r;try{localStorage.setItem(LS_REGRA,JSON.stringify(r));}catch(e){}return;}}catch(e){}
-  try{regra=JSON.parse(localStorage.getItem(LS_REGRA)||"null");}catch(e){regra=null;}
+  /* v99: nunca atropelar marcacao nova com copia velha do apoio.
+     O dono clicava ativar MK Contratos e desativava sozinho: a
+     conferencia de 20s baixava a regra velha por cima da nova. */
+  if(salvandoRegra)return;
+  var local=null;try{local=JSON.parse(localStorage.getItem(LS_REGRA)||"null");}catch(e){}
+  if(local&&local.apps&&(!regra||(local.atualizadoEm||0)>=(regra.atualizadoEm||0)))regra=local;
+  try{var r=await apoioBaixar(REGRA_ARQ);
+    if(r&&r.apps){
+      if(!regra||(r.atualizadoEm||0)>(regra.atualizadoEm||0)){
+        /* mescla: marcacao local mais nova de cada app nao some */
+        var mescla={apps:{},atualizadoEm:r.atualizadoEm||0};
+        if(regra&&regra.apps)for(var k in regra.apps)mescla.apps[k]=regra.apps[k];
+        for(var k2 in r.apps)mescla.apps[k2]=r.apps[k2];
+        regra=mescla;
+        try{localStorage.setItem(LS_REGRA,JSON.stringify(regra));}catch(e){}
+      }
+      return;
+    }}catch(e){}
 }
 async function salvarRegra(){
   regra=regra||{apps:{}};regra.atualizadoEm=Date.now();
@@ -10618,12 +10635,16 @@ window.mk98Recusar=async function(idx){
   }catch(e){status("⚠️ Não consegui recusar agora. Tenta de novo.");}
 };
 window.mk98Marcar=async function(codigo,valor){
-  regra=regra||{apps:{}};regra.apps=regra.apps||{};
-  regra.apps[codigo]=valor;
-  render();
-  status("⏳ Guardando: "+nomeApp(codigo)+" → "+(valor==="direto"?"entra direto, sem aprovação":"precisa da tua aprovação aqui na Central")+"…");
-  await salvarRegra();
-  carregarPedidos();
+  salvandoRegra=true;
+  try{
+    regra=regra||{apps:{}};regra.apps=regra.apps||{};
+    regra.apps[codigo]=valor;regra.atualizadoEm=Date.now();
+    try{localStorage.setItem(LS_REGRA,JSON.stringify(regra));}catch(e){}
+    render();
+    status("⏳ Guardando: "+nomeApp(codigo)+" → "+(valor==="direto"?"entra direto, sem aprovação":"precisa da tua aprovação aqui na Central")+"…");
+    await salvarRegra();
+    render();
+  }finally{salvandoRegra=false;}
 };
 function hora(ts){try{return new Date(ts).toLocaleString("pt-BR");}catch(e){return "";}}
 function render(){
