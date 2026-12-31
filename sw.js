@@ -1,5 +1,5 @@
-/* Central MK — Service Worker v73 */
-var CACHE = "central-uso-v91-erros-conexao-claro";
+/* Central MK — Service Worker v92: sem flash de versao velha */
+var CACHE = "central-uso-v92-cache-sem-flash";
 var FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-180.png", "tutorial-central.mp4", "mk-push.js", "mk-presenca.js"];
 self.addEventListener("install", function (e) {
   e.waitUntil(
@@ -10,12 +10,12 @@ self.addEventListener("install", function (e) {
            fura o cache HTTP para não guardar versão velha na instalação. */
         return Promise.all(FILES.map(function (f) { return c.add(new Request(f, { cache: "reload" })).catch(function () { return c.add(f).catch(function () { return null; }); }); }));
       })
-      /* v51 aviso de atualizacao (dono 30/12 09:00): NAO pula a espera
-         sozinho. A versao nova fica esperando, a tela mostra o aviso
-         nomeado e so troca quando ele toca em Atualizar agora (mensagem
-         SKIP_WAITING abaixo). Fechou tudo e abriu de novo, o navegador
-         ativa a nova sozinho. */
   );
+  /* v92 (dono 31/12 08:27): versao velha nao existe mais. O SW novo NAO
+     fica esperando aviso: pula a espera na hora, assume o controle
+     (clients.claim na ativacao) e a tela recarrega uma vez ja na nova.
+     Era a espera que fazia recarregar mostrar a antiga primeiro. */
+  self.skipWaiting();
 });
 self.addEventListener("message", function (e) {
   if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting();
@@ -54,15 +54,20 @@ self.addEventListener("fetch", function (e) {
     e.respondWith(fetch(e.request.url, { cache: "no-store" }).catch(function () { return caches.open(CACHE).then(function (c) { return c.match("manifest.json"); }); }));
     return;
   }
-  if (e.request.mode === "navigate") {
+  /* v92: index/sw/js/html sempre da rede primeiro (no-store), cache so
+     sem internet. Antes so a navegacao era rede-primeiro e o resto
+     (mk-presenca.js, mk-push.js, index.html direto) vinha do cache
+     velho — outra metade do flash da versao antiga. Midia pesada
+     (tutorial.mp4) continua cache-first para nao baixar de novo. */
+  if (e.request.mode === "navigate" || /\.(?:html|js)$/.test(_u.pathname) || _u.pathname.slice(-1) === "/") {
     e.respondWith(
       fetch(e.request.url, { cache: "no-store", credentials: "same-origin" }).then(function (res) {
         if (res && res.ok) {
           var copy = res.clone();
-          caches.open(CACHE).then(function (c) { c.put("index.html", copy); });
+          caches.open(CACHE).then(function (c) { c.put(e.request.mode === "navigate" ? "index.html" : e.request, copy); });
         }
         return res;
-      }).catch(function () { return caches.open(CACHE).then(function (c) { return c.match("index.html"); }); })
+      }).catch(function () { return caches.open(CACHE).then(function (c) { return c.match(e.request.mode === "navigate" ? "index.html" : e.request); }); })
     );
     return;
   }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v91 — Painel Corporativo</title>
+<title>Central MK v92 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -11,6 +11,36 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Central MK">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<script id="v92-anti-flash-head">
+/* v92 (dono 31/12 08:27): recarregar mostrava a versao antiga e depois a
+   nova — mesmo com cache limpo. Causa: tema/layout so aplicavam nos
+   scripts do fim do arquivo; o navegador pintava a tela base primeiro.
+   Agora o tema salvo entra ANTES de pintar e o corpo fica invisivel ate
+   os scripts de layout rodarem (fim do body tira a trava). Trava de
+   seguranca: 2,5s e mostra de qualquer jeito, nunca tela presa. */
+(function(){
+  try{
+    var t=localStorage.getItem('mk-central-tema');
+    if(t==='claro'||t==='escuro')document.documentElement.setAttribute('data-tema',t);
+  }catch(e){}
+  document.documentElement.classList.add('mk-v92-carregando');
+  setTimeout(function(){document.documentElement.classList.remove('mk-v92-carregando');},2500);
+  /* Cache velho da Central morre ja daqui, sem esperar o SW novo ativar. */
+  try{
+    if(window.caches&&caches.keys)caches.keys().then(function(ks){
+      ks.forEach(function(k){
+        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v92-cache-sem-flash')caches.delete(k);
+      });
+    }).catch(function(){});
+  }catch(e){}
+})();
+</script>
+<style id="v92-anti-flash-css">
+html.mk-v92-carregando{background:#050810}
+html.mk-v92-carregando[data-tema="claro"]{background:#f4f6fb}
+html.mk-v92-carregando body{visibility:hidden!important}
+</style>
+
 <script>/* v35: instalar de verdade + diagnostico na tela.
    Print dele 22/12 15:07: desinstalou tudo, limpou cache, X vermelho
    continua e o Chrome so cria atalho. Manifest/icones/SW/HTTPS conferidos
@@ -566,7 +596,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v91</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v92</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -9535,5 +9565,29 @@ setTimeout(montar,900);
 })();
 </script>
 
+<script id="v92-anti-flash-fim">
+/* v92: layout novo ja montado pelos scripts acima — agora pode pintar.
+   E se um SW novo assumir o controle (skipWaiting), a tela recarrega UMA
+   vez sozinha ja na versao nova: versao velha nao fica esperando aviso. */
+(function(){
+  function mostrar(){document.documentElement.classList.remove('mk-v92-carregando');}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){requestAnimationFrame(mostrar);});
+  else requestAnimationFrame(mostrar);
+  try{
+    if('serviceWorker' in navigator&&navigator.serviceWorker.controller){
+      var trocou=false;
+      navigator.serviceWorker.addEventListener('controllerchange',function(){
+        if(trocou)return;trocou=true;
+        try{
+          var ult=+sessionStorage.getItem('mk-v92-troca')||0;
+          if(Date.now()-ult<15000)return; /* nunca loop de recarregar */
+          sessionStorage.setItem('mk-v92-troca',String(Date.now()));
+        }catch(e){}
+        location.reload();
+      });
+    }
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
