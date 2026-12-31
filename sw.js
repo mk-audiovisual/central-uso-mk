@@ -1,5 +1,5 @@
 /* Central MK — Service Worker v73 */
-var CACHE = "central-uso-v74-limpeza-cliente-arte";
+var CACHE = "central-uso-v75-tv-rapida-precisa";
 var FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-180.png", "tutorial-central.mp4", "mk-push.js"];
 self.addEventListener("install", function (e) {
   e.waitUntil(

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v74 — Painel Corporativo</title>
+<title>Central MK v75 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -567,7 +567,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v74</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v75</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -5270,14 +5270,20 @@ async function g46TelaEnergia(){g45El('g45Extra').innerHTML='';
     '<button id="g66BtnRemoto" style="font-size:20px;font-weight:800;padding:16px 22px" onclick="g66RemotoLigar()">📺 Abrir tela como TV (ao vivo)</button>'+
     '<button style="font-size:18px;padding:14px 20px" onclick="g70SoFoto()">📸 Só uma foto</button></div>'+
     '<div id="g70Tv" style="display:none;position:fixed;inset:0;background:#000;z-index:200000;touch-action:none;overflow:hidden">'+
-    '<img id="g70ImgA" alt="Tela do computador ao vivo" draggable="false" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000">'+
-    '<img id="g70ImgB" alt="" draggable="false" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;visibility:hidden">'+
+    '<img id="g70ImgA" alt="Tela do computador ao vivo" draggable="false" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent">'+
+    '<img id="g70ImgB" alt="" draggable="false" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;visibility:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent">' +
+    '<div id="g70Toque" style="display:none;position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid #f5c542;border-radius:50%;background:rgba(245,197,66,.25);pointer-events:none;z-index:5"></div>' +
+    '<div id="g70Cursor" style="display:none;position:absolute;pointer-events:none;z-index:6;font-size:34px;line-height:1;text-shadow:0 0 6px #000,0 0 3px #000;transform:translate(-4px,-2px)">➤</div>'+
     '<div id="g70Topo" style="position:absolute;top:0;left:0;right:0;padding:10px 14px;display:flex;gap:10px;align-items:center;background:linear-gradient(rgba(0,0,0,.75),transparent);color:#fff;font-size:16px;font-weight:800">'+
     '<span id="g70AoVivo" style="color:#ff5252">●</span><span id="g70Status">Conectando ao vivo…</span>'+
     '<span style="flex:1"></span><span id="g70Fps" style="font-weight:600;color:#ffe9a8"></span></div>'+
     '<button type="button" onclick="g70MostrarBarra()" title="Controles" style="position:absolute;right:14px;bottom:14px;width:58px;height:58px;border-radius:50%;border:2px solid #d4af37;background:rgba(0,0,0,.65);color:#f5c542;font-size:26px;cursor:pointer">☰</button>'+
     '<div id="g70Barra" ontouchstart="g70MostrarBarra()" style="position:absolute;left:0;right:0;bottom:0;padding:10px;background:linear-gradient(transparent,rgba(0,0,0,.85));display:none">'+
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center">'+
+    '<span style="color:#ffe9a8;font-size:15px;font-weight:800">Como mexer:</span>'+
+    '<button id="g70BtnTouch" onclick="g70Entrada(\'touch\')" style="font-size:16px;font-weight:800;padding:12px 14px">👆 Touchscreen</button>'+
+    '<button id="g70BtnMouse" onclick="g70Entrada(\'mouse\')" style="font-size:16px;font-weight:800;padding:12px 14px">🖱️ Mouse manual</button>'+
+    '<span style="width:14px"></span>'+
     '<button data-modo="clique" onclick="g66Modo(\'clique\')" style="font-size:16px;padding:12px 14px">👆 Clicar</button>'+
     '<button data-modo="duplo" onclick="g66Modo(\'duplo\')" style="font-size:16px;padding:12px 14px">👆👆 Duplo</button>'+
     '<button data-modo="direito" onclick="g66Modo(\'direito\')" style="font-size:16px;padding:12px 14px">🖱️ Direito</button>'+
@@ -5377,15 +5383,18 @@ function g66Modo(m){G66.modo=m;
    Controles somem; o botao redondo traz de volta. */
 var G70={aberto:false,abort:null,qualidade:1,tentativas:0,reiniciar:false,
   quadros:0,ultimoFps:0,ultimoQuadro:0,frente:'A',urls:{A:'',B:''},barraTimer:null,
-  qualidades:[{nome:'Rápida',largura:960,fps:15,q:45},
-              {nome:'Boa',largura:1280,fps:12,q:55},
-              {nome:'Nítida',largura:1600,fps:10,q:65}]};
+  qualidades:[{nome:'Rápida',largura:1152,fps:24,q:50},
+              {nome:'Boa',largura:1440,fps:18,q:62},
+              {nome:'Nítida',largura:1920,fps:15,q:72}],
+  decodificando:false,pendente:null,aspecto:0,
+  entrada:(function(){try{return localStorage.getItem('mk-tv-entrada')==='mouse'?'mouse':'touch';}catch(e){return 'touch';}})(),
+  cursor:{x:.5,y:.5},mouseIni:null,mouseTimer:null,mouseUltimoMover:0};
 function g70Status(t){var e=g45El('g70Status');if(e)e.textContent=t;}
 function g70SoFoto(){var p=g45El('g66Remoto');if(p)p.style.display='block';g66Modo(G66.modo||'clique');g66LigarToque();g46VerTela();}
 async function g66RemotoLigar(){
   var tv=g45El('g70Tv');if(!tv)return;
   G70.aberto=true;G70.tentativas=0;G66.ligado=true;
-  tv.style.display='block';g66Modo('clique');g66LigarToque();g70MostrarBarra();
+  tv.style.display='block';g66Modo('clique');g66LigarToque();g70Entrada(G70.entrada);g70MostrarBarra();
   g70Status('Conectando ao vivo…');
   var girar=function(){try{if(screen.orientation&&screen.orientation.lock){var q=screen.orientation.lock('landscape');if(q&&q.catch)q.catch(function(){});}}catch(e){}};
   try{var p=tv.requestFullscreen&&tv.requestFullscreen();
@@ -5395,7 +5404,7 @@ async function g66RemotoLigar(){
 function g70Fechar(){
   G70.aberto=false;G66.ligado=false;
   if(G70.abort)try{G70.abort.abort();}catch(e){}
-  var tv=g45El('g70Tv');if(tv)tv.style.display='none';
+  var tv=g45El('g70Tv');if(tv)tv.style.display='none';var cur=g45El('g70Cursor');if(cur)cur.style.display='none';
   try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}
   try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}
 }
@@ -5419,15 +5428,23 @@ function g66TelaCheia(){var tv=g45El('g70Tv');
   try{if(document.fullscreenElement)document.exitFullscreen();
       else if(tv&&tv.requestFullscreen)tv.requestFullscreen();}catch(e){}}
 function g70MostrarQuadro(jpeg){
+  /* v75: nunca fila de quadro velho — se ainda decodifica, guarda so o
+     mais novo e descarta os do meio (latencia nao acumula). */
+  if(G70.decodificando){G70.pendente=jpeg;return;}
+  G70.decodificando=true;
   var proxima=(G70.frente==='A')?'B':'A';
   var img=g45El('g70Img'+proxima),outra=g45El('g70Img'+G70.frente);
-  if(!img)return;
+  if(!img){G70.decodificando=false;return;}
   var url=URL.createObjectURL(new Blob([jpeg],{type:'image/jpeg'}));
   img.onload=function(){
     img.style.visibility='visible';if(outra)outra.style.visibility='hidden';
+    if(img.naturalWidth&&img.naturalHeight)G70.aspecto=img.naturalWidth/img.naturalHeight;
     if(G70.urls[proxima])URL.revokeObjectURL(G70.urls[proxima]);
-    G70.urls[proxima]=url;G70.frente=proxima;
+    G70.urls[proxima]=url;G70.frente=proxima;G70.decodificando=false;
+    if(G70.pendente){var p=G70.pendente;G70.pendente=null;g70MostrarQuadro(p);}
   };
+  img.onerror=function(){URL.revokeObjectURL(url);G70.decodificando=false;
+    if(G70.pendente){var p=G70.pendente;G70.pendente=null;g70MostrarQuadro(p);}};
   img.src=url;
   G70.quadros++;G70.ultimoQuadro=Date.now();
   var agora=Date.now();
@@ -5465,6 +5482,7 @@ async function g70Transmitir(){
         if(parte.done)break;
         var novo=new Uint8Array(buf.length+parte.value.length);
         novo.set(buf);novo.set(parte.value,buf.length);buf=novo;
+        var ultimoQuadro=null;
         while(true){
           var fim=g70AcharCabecalho(buf);
           if(fim<0)break;
@@ -5473,9 +5491,10 @@ async function g70Transmitir(){
           if(!mm){buf=buf.subarray(fim+4);continue;}
           var tam=parseInt(mm[1],10),inicio=fim+4;
           if(buf.length<inicio+tam)break;
-          g70MostrarQuadro(buf.slice(inicio,inicio+tam));
+          ultimoQuadro=buf.slice(inicio,inicio+tam); /* v75: descarta velhos do pedaco */
           buf=buf.subarray(inicio+tam);
         }
+        if(ultimoQuadro)g70MostrarQuadro(ultimoQuadro);
         if(buf.length>4000000)buf=new Uint8Array(0); /* nunca acumula atraso */
       }
       if(G70.aberto)throw new Error('A transmissao caiu.');
@@ -5492,28 +5511,114 @@ async function g70Transmitir(){
   }
 }
 function g66Ponto(ev){
+  /* v75: conta faixa preta e escala exatas; toque na faixa preta nao
+     vira clique na borda (retorna null). Aspecto vem do quadro real. */
   var tv=g45El('g70Tv'),img=g45El('g70Img'+G70.frente);
   var r=tv.getBoundingClientRect();
-  var nw=(img&&img.naturalWidth)||16,nh=(img&&img.naturalHeight)||9;
-  var esc=Math.min(r.width/nw,r.height/nh),lw=nw*esc,lh=nh*esc;
+  var asp=G70.aspecto||((img&&img.naturalWidth&&img.naturalHeight)?img.naturalWidth/img.naturalHeight:16/9);
+  var lw,lh;
+  if(r.width/r.height>asp){lh=r.height;lw=lh*asp;}else{lw=r.width;lh=lw/asp;}
   var ox=r.left+(r.width-lw)/2,oy=r.top+(r.height-lh)/2;
-  return {x:Math.min(1,Math.max(0,(ev.clientX-ox)/lw)),
-          y:Math.min(1,Math.max(0,(ev.clientY-oy)/lh))};
+  var x=(ev.clientX-ox)/lw,y=(ev.clientY-oy)/lh;
+  if(x<0||x>1||y<0||y>1)return null;
+  return {x:x,y:y};
+}
+function g70MarcarToque(ev){
+  var t=g45El('g70Toque'),tv=g45El('g70Tv');if(!t||!tv)return;
+  var r=tv.getBoundingClientRect();
+  t.style.left=(ev.clientX-r.left)+'px';t.style.top=(ev.clientY-r.top)+'px';
+  t.style.display='block';
+  clearTimeout(G70.toqueTimer);G70.toqueTimer=setTimeout(function(){t.style.display='none';},350);
+  try{if(navigator.vibrate)navigator.vibrate(10);}catch(e){}
+}
+function g70Entrada(modo){
+  /* v75 (dono 31/12 06:40): escolher como mexer — touchscreen toca
+     direto onde quer; mouse manual arrasta o cursor e toca pra clicar. */
+  G70.entrada=(modo==='mouse')?'mouse':'touch';
+  try{localStorage.setItem('mk-tv-entrada',G70.entrada);}catch(e){}
+  var bt=g45El('g70BtnTouch'),bm=g45El('g70BtnMouse'),cur=g45El('g70Cursor');
+  if(bt)bt.style.outline=(G70.entrada==='touch')?'3px solid #f5c542':'none';
+  if(bm)bm.style.outline=(G70.entrada==='mouse')?'3px solid #f5c542':'none';
+  if(cur)cur.style.display=(G70.entrada==='mouse'&&G70.aberto)?'block':'none';
+  if(G70.entrada==='mouse'){g70DesenharCursor();
+    g66Comando({acao:'mover',x:G70.cursor.x,y:G70.cursor.y});}
+  var m=g45El('g70Msg');
+  if(m)m.textContent=(G70.entrada==='mouse')
+    ?'🖱️ Mouse manual: arraste o dedo pra mover o cursor, toque pra clicar, segure pra botão direito.'
+    :'👆 Touchscreen: toque direto onde você quer clicar.';
+  g70MostrarBarra();
+}
+function g70CaixaImagem(){
+  var tv=g45El('g70Tv');if(!tv)return null;
+  var r=tv.getBoundingClientRect();
+  var asp=G70.aspecto||16/9,lw,lh;
+  if(r.width/r.height>asp){lh=r.height;lw=lh*asp;}else{lw=r.width;lh=lw/asp;}
+  return {r:r,lw:lw,lh:lh,ox:(r.width-lw)/2,oy:(r.height-lh)/2};
+}
+function g70DesenharCursor(){
+  var cur=g45El('g70Cursor'),c=g70CaixaImagem();if(!cur||!c)return;
+  cur.style.left=(c.ox+G70.cursor.x*c.lw)+'px';
+  cur.style.top=(c.oy+G70.cursor.y*c.lh)+'px';
+  cur.style.display=(G70.entrada==='mouse'&&G70.aberto)?'block':'none';
 }
 function g66LigarToque(){
   var tv=g45El('g70Tv');
   if(tv&&!tv.dataset.g70){tv.dataset.g70='1';
     tv.addEventListener('pointerdown',function(ev){
       if(ev.target.closest('button,input,#g70Barra,#g70Topo'))return;
-      ev.preventDefault();G66.inicio=g66Ponto(ev);});
-    tv.addEventListener('pointerup',async function(ev){
+      ev.preventDefault();
+      if(G70.entrada==='mouse'){
+        G70.mouseIni={cx:ev.clientX,cy:ev.clientY,t:Date.now(),moveu:false,longo:false,
+                      x:G70.cursor.x,y:G70.cursor.y};
+        clearTimeout(G70.mouseTimer);
+        G70.mouseTimer=setTimeout(function(){
+          if(G70.mouseIni&&!G70.mouseIni.moveu){G70.mouseIni.longo=true;
+            try{if(navigator.vibrate)navigator.vibrate(25);}catch(e){}
+            g66Comando({acao:'direito',x:G70.cursor.x,y:G70.cursor.y});}
+        },550);
+        return;
+      }
+      var p=g66Ponto(ev);if(!p)return; /* faixa preta: nao clica */
+      g70MarcarToque(ev);
+      if(G66.modo==='arrastar'){G66.inicio=p;return;}
+      /* v75: tocou, reconheceu — manda ja no encostar, sem esperar soltar */
+      g66Comando({acao:G66.modo,x:p.x,y:p.y});
+      if(G66.modo!=='clique')g66Modo('clique');});
+    tv.addEventListener('pointerup',function(ev){
       if(ev.target.closest('button,input,#g70Barra,#g70Topo'))return;
       ev.preventDefault();
-      var fim=g66Ponto(ev),ini=G66.inicio||fim;G66.inicio=null;
-      if(G66.modo==='arrastar')
-        await g66Comando({acao:'arrastar',x:ini.x,y:ini.y,x2:fim.x,y2:fim.y});
-      else await g66Comando({acao:G66.modo,x:fim.x,y:fim.y});
-      if(G66.modo!=='clique')g66Modo('clique');});
+      if(G70.entrada==='mouse'){
+        clearTimeout(G70.mouseTimer);
+        var mi=G70.mouseIni;G70.mouseIni=null;
+        if(!mi||mi.longo)return;
+        if(mi.moveu){g66Comando({acao:'mover',x:G70.cursor.x,y:G70.cursor.y});return;}
+        if(Date.now()-mi.t<400){ /* toque curto: clica onde o cursor esta */
+          g70MarcarToque(ev);
+          g66Comando({acao:(G66.modo==='clique'?'clique':G66.modo),x:G70.cursor.x,y:G70.cursor.y});
+          if(G66.modo!=='clique')g66Modo('clique');}
+        return;
+      }
+      if(G66.modo!=='arrastar'||!G66.inicio)return;
+      var fim=g66Ponto(ev),ini=G66.inicio;G66.inicio=null;
+      if(fim)g66Comando({acao:'arrastar',x:ini.x,y:ini.y,x2:fim.x,y2:fim.y});
+      g66Modo('clique');});
+    tv.addEventListener('pointermove',function(ev){
+      if(G70.entrada!=='mouse'||!G70.mouseIni)return;
+      ev.preventDefault();
+      var c=g70CaixaImagem();if(!c)return;
+      var dx=ev.clientX-G70.mouseIni.cx,dy=ev.clientY-G70.mouseIni.cy;
+      if(Math.abs(dx)+Math.abs(dy)>8)G70.mouseIni.moveu=true;
+      if(!G70.mouseIni.moveu)return;
+      clearTimeout(G70.mouseTimer);
+      /* trackpad: dedo arrasta, cursor anda junto (ganho 1.4) */
+      G70.cursor.x=Math.min(1,Math.max(0,G70.mouseIni.x+dx*1.4/c.lw));
+      G70.cursor.y=Math.min(1,Math.max(0,G70.mouseIni.y+dy*1.4/c.lh));
+      g70DesenharCursor();
+      var agora=Date.now();
+      if(agora-G70.mouseUltimoMover>=60){G70.mouseUltimoMover=agora;
+        g66Comando({acao:'mover',x:G70.cursor.x,y:G70.cursor.y});}
+    });
+    tv.addEventListener('pointercancel',function(){G66.inicio=null;G70.mouseIni=null;clearTimeout(G70.mouseTimer);});
   }
   var img=g45El('g46TelaImg');
   if(img&&!img.dataset.g66){img.dataset.g66='1';
@@ -5534,11 +5639,11 @@ function g66LigarToque(){
 async function g66Comando(corpo){
   var m=g45El('g70Msg'),m2=g45El('g66Msg');
   if(m)m.textContent='Mandando…';
-  try{var j=await g45ApiJson('/api/remoto/comando',{method:'POST',
+  try{var j=await g45ApiJson('/api/remoto/comando',{method:'POST',keepalive:true,priority:'high',
       headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo)});
     if(m)m.textContent='✅ '+(j.aviso||'Feito.');
     if(m2)m2.textContent='✅ '+(j.aviso||'Feito.');
-    g70MostrarBarra();
+    /* v75: nao reabre a barra a cada toque (tapava a tela) */
   }catch(e){var t='❌ '+e.message;
     if(m)m.textContent=t;if(m2)m2.textContent=t;g70MostrarBarra();}
 }
