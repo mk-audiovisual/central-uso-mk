@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v78 — Painel Corporativo</title>
+<title>Central MK v80 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -568,14 +568,14 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v78</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v80</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
     <button class="tab active" onclick="showTab('uso',this)">USO</button>
     <button class="tab" onclick="showTab('sistemas',this)">SISTEMAS</button>
     <button class="tab" onclick="showTab('linksnovos',this)">🔗 MEUS SISTEMAS</button>
-    <button class="tab" onclick="showTab('logins',this)">LOGINS<span id="loginBadge"></span></button><button class="tab" onclick="showTab('alugueis',this)">ALUGUÉIS</button><button class="tab" onclick="showTab('backup',this)">BACKUP</button><button class="tab" onclick="showTab('acessos',this)">🔐 MEUS ACESSOS</button><button class="tab" onclick="showTab('exclusoes',this)">EXCLUSÕES</button><button class="tab" onclick="showTab('erros',this)">ERROS<span id="errosBadge"></span></button><button class="tab" onclick="showTab('dispositivos',this)">DISPOSITIVOS</button><button class="tab" onclick="showTab('documentos',this)">📁 MEUS DOCUMENTOS</button><button class="tab" onclick="showTab('servidormk',this)">🖥 SERVIDOR MK</button><button class="tab" onclick="showTab('muse',this)">🤖 MUSE — CRÉDITOS</button><button class="tab" onclick="showTab('codigos',this)">💻 CÓDIGOS</button>
+    <button class="tab" onclick="showTab('logins',this)">LOGINS<span id="loginBadge"></span></button><button class="tab" onclick="showTab('alugueis',this)">ALUGUÉIS</button><button class="tab" onclick="showTab('backup',this)">BACKUP</button><button class="tab" onclick="showTab('acessos',this)">🔐 MEUS ACESSOS</button><button class="tab" onclick="showTab('exclusoes',this)">EXCLUSÕES</button><button class="tab" onclick="showTab('erros',this)">ERROS<span id="errosBadge"></span></button><button class="tab" onclick="showTab('dispositivos',this)">DISPOSITIVOS</button><button class="tab" onclick="showTab('documentos',this)">📁 MEUS DOCUMENTOS</button><button class="tab" onclick="showTab('servidormk',this)">🖥 SERVIDOR MK</button><button class="tab" onclick="showTab('muse',this)">🤖 MK ASSISTENTE — CRÉDITOS</button><button class="tab" onclick="showTab('codigos',this)">💻 CÓDIGOS</button>
   </div>
 
   <div id="viewUso">
@@ -1030,10 +1030,11 @@ try{obs=new MutationObserver(function(){tentar()});
 
   <div id="viewMuse" style="display:none">
     <div class="card">
-      <h2>🤖 Muse — créditos e quando acaba</h2>
+      <h2>🤖 MK Assistente — créditos e quando acaba</h2>
       <div class="sub" id="museCreditosTxt">Conferido em 30/12/2026 às 10:04: plano gratuito, limite da semana 100% usado, renova em 02/01/2027 às 15:04. Créditos adicionais: 35% usados, 65% restantes.</div>
-      <div class="sub">Este número não sai sozinho da Muse pra Central: quem atualiza é a Muse. Peça no chat “atualiza meus créditos na Central” que ela grava o número novo aqui pelo Servidor MK. A data acima diz de quando é o número — número velho não finge ser de agora.</div>
+      <div class="sub">Este número não sai sozinho pro MK Assistente gravar na Central: peça no chat “atualiza meus créditos na Central” que o número novo é gravado aqui pelo Servidor MK. A data acima diz de quando é o número — número velho não finge ser de agora.</div>
       <button onclick="museCreditosLer()">🔄 Conferir número gravado no Servidor MK</button>
+      <div class="sub" style="border:1px solid rgba(212,175,55,.6);border-radius:14px;padding:14px;line-height:1.65"><b>🔒 Trava do MK Assistente (regra padrão do sistema):</b> MK Assistente é o nome padrão do assistente nos sistemas MK. O assistente do cliente só usa e responde — <b>não modifica o sistema</b>: não altera código, telas, regras nem configurações. Se pedirem pra mudar o sistema, <b>bloqueia na hora</b> e orienta falar com o dono. <b>Só o dono Claudinho pode modificar</b> ou autorizar modificação.</div>
       <div class="sub" id="museCreditosStatus"></div>
     </div>
   </div>
@@ -2337,7 +2338,7 @@ function renderErros(){
       (x.correcao_status === "corrigida" ? "" :
         (x.correcao_status === "pedida" || x.correcao_pedida)
           ? '<button class="copy" disabled>Correção pedida ✓</button>'
-          : '<button class="copy" onclick="pedirCorrecaoErro(' + id + ')">Pedir correção pra Muse</button>') +
+          : '<button class="copy" onclick="pedirCorrecaoErro(' + id + ')">Pedir correção pro MK Assistente</button>') +
       '<button class="copy" onclick="apagarErro(' + id + ')">Apagar</button>' +
       '</div></div>';
   }).join("");
@@ -5418,6 +5419,7 @@ async function g46TelaEnergia(){g45El('g45Extra').innerHTML='';
     '<span style="color:#ffe9a8;font-size:15px;font-weight:800">Como mexer:</span>'+
     '<button id="g70BtnTouch" onclick="g70Entrada(\'touch\')" style="font-size:16px;font-weight:800;padding:12px 14px">👆 Touchscreen</button>'+
     '<button id="g70BtnMouse" onclick="g70Entrada(\'mouse\')" style="font-size:16px;font-weight:800;padding:12px 14px">🖱️ Mouse manual</button>'+
+    '<button id="g70BtnPc" onclick="g70Entrada(\'pc\')" style="font-size:16px;font-weight:800;padding:12px 14px">🖥️ Computador (mouse + teclado)</button>'+
     '<span style="width:14px"></span>'+
     '<button data-modo="clique" onclick="g66Modo(\'clique\')" style="font-size:16px;padding:12px 14px">👆 Clicar</button>'+
     '<button data-modo="duplo" onclick="g66Modo(\'duplo\')" style="font-size:16px;padding:12px 14px">👆👆 Duplo</button>'+
@@ -5534,7 +5536,7 @@ function g70SoFoto(){var p=g45El('g66Remoto');if(p)p.style.display='block';g66Mo
 async function g66RemotoLigar(){
   var tv=g45El('g70Tv');if(!tv)return;
   G70.aberto=true;G70.tentativas=0;G66.ligado=true;
-  tv.style.display='block';g66Modo('clique');g66LigarToque();g70Entrada(G70.entrada);g70EsconderBarra();g70AudioBotao();g70MicBotao();if(G70.ouvir)g70AudioLigar();
+  tv.style.display='block';g66Modo('clique');g66LigarToque();g70Entrada((window.matchMedia&&matchMedia('(pointer:fine)').matches&&innerWidth>=900)?'pc':G70.entrada);g70EsconderBarra();g70AudioBotao();g70MicBotao();if(G70.ouvir)g70AudioLigar();
   g70Status('Conectando ao vivo…');
   var girar=function(){try{if(screen.orientation&&screen.orientation.lock){var q=screen.orientation.lock('landscape');if(q&&q.catch)q.catch(function(){});}}catch(e){}};
   try{var p=tv.requestFullscreen&&tv.requestFullscreen();
@@ -5798,18 +5800,21 @@ function g70MarcarToque(ev){
 function g70Entrada(modo){
   /* v75 (dono 31/12 06:40): escolher como mexer — touchscreen toca
      direto onde quer; mouse manual arrasta o cursor e toca pra clicar. */
-  G70.entrada=(modo==='mouse')?'mouse':'touch';
+  G70.entrada=(modo==='mouse'||modo==='pc')?modo:'touch';
   try{localStorage.setItem('mk-tv-entrada',G70.entrada);}catch(e){}
-  var bt=g45El('g70BtnTouch'),bm=g45El('g70BtnMouse'),cur=g45El('g70Cursor');
+  var bt=g45El('g70BtnTouch'),bm=g45El('g70BtnMouse'),bp=g45El('g70BtnPc'),cur=g45El('g70Cursor');
   if(bt)bt.style.outline=(G70.entrada==='touch')?'3px solid #f5c542':'none';
   if(bm)bm.style.outline=(G70.entrada==='mouse')?'3px solid #f5c542':'none';
+  if(bp)bp.style.outline=(G70.entrada==='pc')?'3px solid #f5c542':'none';
   if(cur)cur.style.display=(G70.entrada==='mouse'&&G70.aberto)?'block':'none';
   if(G70.entrada==='mouse'){g70DesenharCursor();
     g66Comando({acao:'mover',x:G70.cursor.x,y:G70.cursor.y});}
   var m=g45El('g70Msg');
-  if(m)m.textContent=(G70.entrada==='mouse')
+  if(m)m.textContent=(G70.entrada==='pc')
+    ?'🖥️ Computador: mova o mouse, clique normal, botão direito, clique duplo, arraste, rode a rodinha e digite no teclado físico.'
+    :(G70.entrada==='mouse'
     ?'🖱️ Mouse manual: arraste o dedo pra mover o cursor, toque pra clicar, segure pra botão direito.'
-    :'👆 Touchscreen: toque direto onde você quer clicar.';
+    :'👆 Touchscreen: toque direto onde você quer clicar.');
 }
 function g70CaixaImagem(){
   var tv=g45El('g70Tv');if(!tv)return null;
@@ -5828,6 +5833,7 @@ function g66LigarToque(){
   var tv=g45El('g70Tv');
   if(tv&&!tv.dataset.g70){tv.dataset.g70='1';
     tv.addEventListener('pointerdown',function(ev){
+      if(G70.entrada==='pc')return; /* v79: quem cuida e o modo computador */
       if(ev.target.closest('button,input,#g70Barra,#g70Topo'))return;
       ev.preventDefault();
       if(G70.entrada==='mouse'){
@@ -5848,6 +5854,7 @@ function g66LigarToque(){
       g66Comando({acao:G66.modo,x:p.x,y:p.y});
       if(G66.modo!=='clique')g66Modo('clique');});
     tv.addEventListener('pointerup',function(ev){
+      if(G70.entrada==='pc')return;
       if(ev.target.closest('button,input,#g70Barra,#g70Topo'))return;
       ev.preventDefault();
       if(G70.entrada==='mouse'){
@@ -5951,7 +5958,7 @@ function g46TelaAuto(){
 
 /* Central v46 — os 3 servidores na aba Servidor (desenho final do dono
    30/12 08:34): clicar num servidor abre informacoes + botoes dele.
-   A Muse cuida dos servidores; os botoes sao o manual dele, se precisar. */
+   O MK Assistente cuida dos servidores; os botoes sao o manual dele, se precisar. */
 function g46Card(id,icone,nome,papel){
   return '<div class="g45-card" style="cursor:pointer" onclick="g46AbrirServidor(\''+id+'\')">'+
     '<div class="n">'+icone+' '+nome+'</div><div class="d" style="font-size:17px;line-height:1.6">'+papel+
@@ -5964,7 +5971,7 @@ async function g46Servidores(){
     g46Card('mk','🖥','Servidor MK (computador)','<b>1º PRINCIPAL</b> — recebe tudo: projetos, fotos e vídeos.')+
     g46Card('csmm','☁️','Servidor CSMM (online)','<b>2º BASE DE APOIO</b> — guarda o estado atual e segura o QR se o MK parar.')+
     g46Card('supabase','☁️','Servidor MK online (Supabase)','<b>3º BASE DE APOIO</b> — segunda base; quando voltar, volta secundário.')+
-    '</div><div class="d" style="font-size:16px;line-height:1.6;color:#d8c690">Você não precisa cuidar deles: a Muse vigia, religa o que der sozinha e avisa. Os botões aqui são o seu manual, só se um dia precisar. Google Drive está fora do sistema.</div>';
+    '</div><div class="d" style="font-size:16px;line-height:1.6;color:#d8c690">Você não precisa cuidar deles: a vigia do Servidor MK religa o que der sozinha e avisa. Os botões aqui são o seu manual, só se um dia precisar. Google Drive está fora do sistema.</div>';
   function poe(id,txt){var e=g45El('g46St-'+id);if(e)e.innerHTML=txt;}
   try{var s=await g45ApiJson('/api/saude');
     poe('mk','✅ <b>Funcionando</b> · versão '+g45Esc(s.versao)+' · HD livre '+g45Esc(s.disco_livre_gb)+' GB · ligado há '+g45Esc(s.ligado_ha));
@@ -5999,7 +6006,7 @@ function g46AbrirServidor(id){
   }else if(id==='csmm'){
     h='<div class="n">☁️ Servidor CSMM (online) — BASE DE APOIO</div>'+
     '<div class="d" style="font-size:17px;line-height:1.7">Serviço online, ligado 24 horas — não tem botão de desligar, e nem precisa: '+
-    'ele só guarda o estado atual para dar partida se o Servidor MK parar, sem encher. A Muse cuida do uso dele.</div>'+
+    'ele só guarda o estado atual para dar partida se o Servidor MK parar, sem encher.</div>'+
     '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">'+
     g46Botao('🔄 Conferir de novo','g46Servidores()')+
     g46Botao('🌐 Abrir painel do CSMM',"window.open('https://supabase.com/dashboard/project/nghaaqjnaqtnullqrcxl','_blank')")+'</div>';
@@ -6007,7 +6014,7 @@ function g46AbrirServidor(id){
     h='<div class="n">☁️ Servidor MK online (Supabase) — BASE DE APOIO</div>'+
     '<div class="d" style="font-size:17px;line-height:1.7">Segunda base de apoio do híbrido e banco dos sistemas. '+
     'Está <b>restrito no momento</b> (cota do ciclo); quando liberar, volta como secundário — o principal continua sendo o computador. '+
-    'Serviço online 24 horas, sem botão de desligar. A Muse cuida.</div>'+
+    'Serviço online 24 horas, sem botão de desligar.</div>'+
     '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">'+
     g46Botao('🔄 Conferir de novo','g46Servidores()')+
     g46Botao('🌐 Abrir painel do Supabase MK',"window.open('https://supabase.com/dashboard/project/pxgseazqbdsiqinrosio','_blank')")+'</div>';
@@ -7444,5 +7451,571 @@ addEventListener("mk64-pronto",function(){setTimeout(tentarBotao,300);});
 setInterval(tentarBotao,3000);
 })();
 </script>
+
+<style id="v79-css">
+/* v79: dashboard limpo, tela grande de verdade e modo claro */
+@media(min-width:1100px){header,main{max-width:1280px}}
+.card{border-radius:20px;box-shadow:0 14px 34px rgba(0,0,0,.22)}
+#viewUso .card h2{font-size:17px}
+#cardMapaVivo #map{height:min(62vh,680px);min-height:380px;border-radius:18px}
+.mapa-estilos{gap:8px}.mapa-estilos button{border-radius:999px}
+#v79ServidorResumo{margin-top:14px}
+#v79ServidorResumo>.v79-titulo{font-family:Orbitron,sans-serif;font-size:16px;letter-spacing:1px;margin:18px 2px 10px;color:#f5d67b}
+#v79AbrirServidor{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:16px 18px;border-radius:18px;border:1px solid rgba(212,175,55,.55);background:rgba(212,175,55,.08);color:inherit;cursor:pointer;font-size:16px;font-weight:800}
+#v79AbrirServidor small{display:block;font-weight:600;opacity:.75;margin-top:2px}
+html[data-tema="claro"]{color-scheme:light;--bg:#f4f6fb;--card:#ffffff;--line:#d7dee9;--neon:#0369a1;--neon2:#be185d}
+html[data-tema="claro"] body{background:linear-gradient(180deg,#eef4ff,#f7f8fc 320px,#f4f6fb);color:#14213a}
+html[data-tema="claro"] header p,html[data-tema="claro"] .card .sub,html[data-tema="claro"] .status,
+html[data-tema="claro"] .kpi span,html[data-tema="claro"] .meta,html[data-tema="claro"] .mapa-status,
+html[data-tema="claro"] .mapa-item span,html[data-tema="claro"] .mapa-vazio{color:#51617a}
+html[data-tema="claro"] .card,html[data-tema="claro"] .kpi,html[data-tema="claro"] .appcard{box-shadow:0 10px 28px rgba(20,40,80,.10)}
+html[data-tema="claro"] .appcard h2,html[data-tema="claro"] .erro-topo b,html[data-tema="claro"] .doc-topo b{color:#14213a}
+html[data-tema="claro"] .tab{color:#075985;background:#fff}
+html[data-tema="claro"] .tab.active{background:#0284c7;color:#fff;box-shadow:0 6px 18px rgba(2,132,199,.35)}
+html[data-tema="claro"] .bar select,html[data-tema="claro"] .card input[type=text],
+html[data-tema="claro"] .card input[type=password],html[data-tema="claro"] .card select,
+html[data-tema="claro"] .card textarea{background:#fff;color:#14213a;border-color:#cbd5e1}
+html[data-tema="claro"] .bar select option,html[data-tema="claro"] .card select option{background:#fff;color:#14213a}
+html[data-tema="claro"] th,html[data-tema="claro"] td{border-bottom-color:#e2e8f0}
+html[data-tema="claro"] .num{background:#e0f2fe}
+html[data-tema="claro"] .mapa-item{background:#ecfdf5;color:#14532d;border-color:#86efac}
+html[data-tema="claro"] .mapa-estilos button,html[data-tema="claro"] .mapa-opcoes button{background:#fff7e0;color:#7c5a03}
+html[data-tema="claro"] .mapa-estilos button.ativo{background:#d4af37;color:#141414}
+html[data-tema="claro"] #map{background:#dbeafe}
+html[data-tema="claro"] .erro-item,html[data-tema="claro"] .doc-item{background:#fff;border-color:#e2e8f0}
+html[data-tema="claro"] .erro-msg,html[data-tema="claro"] .doc-nota,html[data-tema="claro"] .doc-instrucoes{color:#24344f}
+html[data-tema="claro"] #v79AbrirServidor{background:#fff7e0;color:#5b4300}
+html[data-tema="claro"] #v79ServidorResumo>.v79-titulo{color:#7c5a03}
+#g70Tv{cursor:default}
+</style>
+<script id="v79-js">
+(function(){
+"use strict";
+/* ---- modo claro/escuro: botao no topo, lembra no aparelho ---- */
+function temaAtual(){return document.documentElement.getAttribute('data-tema')==='claro'?'claro':'escuro';}
+function aplicarTema(t){
+  document.documentElement.setAttribute('data-tema',t);
+  try{localStorage.setItem('mk-central-tema',t);}catch(e){}
+  var b=document.getElementById('mkTemaBtn');
+  if(b)b.textContent=(t==='claro')?'🌙 Modo escuro':'☀️ Modo claro';
+}
+var salvo=null;try{salvo=localStorage.getItem('mk-central-tema');}catch(e){}
+aplicarTema(salvo==='claro'||salvo==='escuro'?salvo:
+  ((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'claro':'escuro'));
+function botaoTema(){
+  var area=document.querySelector('.header-actions');
+  if(!area||document.getElementById('mkTemaBtn'))return;
+  var b=document.createElement('button');
+  b.type='button';b.id='mkTemaBtn';b.className='btn-tutorial';
+  b.title='Trocar entre modo claro e modo escuro';
+  b.onclick=function(){aplicarTema(temaAtual()==='claro'?'escuro':'claro');};
+  area.insertBefore(b,area.firstChild);
+  aplicarTema(temaAtual());
+}
+/* ---- servidor fora da frente: mora na area Servidor MK ---- */
+function organizarFrente(){
+  var frente=document.getElementById('viewUso');
+  var areaServidor=document.getElementById('viewServidormk');
+  if(!frente||!areaServidor||document.getElementById('v79ServidorResumo'))return;
+  var resumo=document.createElement('div');
+  resumo.id='v79ServidorResumo';
+  resumo.innerHTML='<div class="v79-titulo">🖥 RESUMO DO SERVIDOR — SÓ AQUI NA ÁREA DO SERVIDOR</div>';
+  areaServidor.appendChild(resumo);
+  var mover=[];
+  ['cardServidores','cardArmazenamento'].forEach(function(id){
+    var e=document.getElementById(id);if(e)mover.push(e);});
+  var kpis=frente.querySelector('.kpis');if(kpis)mover.push(kpis);
+  var grafico=document.getElementById('chart');
+  if(grafico&&grafico.closest('.card'))mover.push(grafico.closest('.card'));
+  var recentes=document.getElementById('recent');
+  if(recentes&&recentes.closest('.card'))mover.push(recentes.closest('.card'));
+  mover.forEach(function(e){resumo.appendChild(e);});
+  var tv=document.getElementById('cardTelaRemota');
+  if(tv&&!document.getElementById('v79AbrirServidor')){
+    var b=document.createElement('button');
+    b.type='button';b.id='v79AbrirServidor';
+    b.innerHTML='<span style="font-size:26px">🖥</span><span>Área do Servidor MK<small>Informações do servidor ficam aqui dentro — toque para abrir.</small></span>';
+    b.onclick=function(){
+      var aba=null;
+      document.querySelectorAll('.tab').forEach(function(t){if(/SERVIDOR MK/.test(t.textContent))aba=t;});
+      if(typeof showTab==='function')showTab('servidormk',aba);
+    };
+    tv.parentNode.insertBefore(b,tv.nextSibling);
+  }
+}
+/* ---- TV no computador: mouse de verdade + teclado fisico ---- */
+var pcIni=null,pcUltimoMover=0,pcUltimoClique=0;
+function tvAberta(){return typeof G70!=='undefined'&&G70.aberto&&G70.entrada==='pc';}
+function dentroTv(ev){
+  var tv=document.getElementById('g70Tv');
+  return tv&&tv.contains(ev.target)&&!ev.target.closest('button,input,#g70Barra,#g70Topo');
+}
+function ponto(ev){return (typeof g66Ponto==='function')?g66Ponto(ev):null;}
+document.addEventListener('pointermove',function(ev){
+  if(!tvAberta()||ev.pointerType!=='mouse'||!dentroTv(ev))return;
+  var p=ponto(ev);if(!p)return;
+  if(pcIni&&Math.abs(ev.clientX-pcIni.cx)+Math.abs(ev.clientY-pcIni.cy)>6)pcIni.moveu=true;
+  var agora=Date.now();
+  if(agora-pcUltimoMover>=50){pcUltimoMover=agora;
+    if(typeof g66Comando==='function')g66Comando({acao:'mover',x:p.x,y:p.y});}
+},true);
+document.addEventListener('pointerdown',function(ev){
+  if(!tvAberta()||ev.pointerType!=='mouse'||!dentroTv(ev))return;
+  ev.preventDefault();
+  var p=ponto(ev);if(!p)return;
+  pcIni={cx:ev.clientX,cy:ev.clientY,p:p,botao:ev.button,moveu:false,t:Date.now()};
+},true);
+document.addEventListener('pointerup',function(ev){
+  if(!tvAberta()||ev.pointerType!=='mouse'||!pcIni)return;
+  ev.preventDefault();
+  var ini=pcIni;pcIni=null;
+  var p=ponto(ev)||ini.p;
+  if(typeof g66Comando!=='function')return;
+  if(ini.botao===2){g66Comando({acao:'direito',x:p.x,y:p.y});return;}
+  if(ini.moveu){g66Comando({acao:'arrastar',x:ini.p.x,y:ini.p.y,x2:p.x,y2:p.y});return;}
+  var agora=Date.now();
+  if(agora-pcUltimoClique<400){pcUltimoClique=0;g66Comando({acao:'duplo',x:p.x,y:p.y});}
+  else{pcUltimoClique=agora;g66Comando({acao:'clique',x:p.x,y:p.y});}
+},true);
+document.addEventListener('contextmenu',function(ev){
+  if(tvAberta()&&dentroTv(ev))ev.preventDefault();
+},true);
+document.addEventListener('wheel',function(ev){
+  if(!tvAberta()||!dentroTv(ev))return;
+  ev.preventDefault();
+  var p=ponto(ev)||{x:.5,y:.5};
+  if(typeof g66Comando==='function')
+    g66Comando({acao:'rolar',x:p.x,y:p.y,qtd:ev.deltaY<0?3:-3});
+},{capture:true,passive:false});
+var TECLAS={Enter:'enter',Escape:'esc',Tab:'tab',Backspace:'backspace',Delete:'delete',
+  ArrowLeft:'esquerda',ArrowUp:'cima',ArrowRight:'direita',ArrowDown:'baixo',
+  Home:'home',End:'end',PageUp:'pageup',PageDown:'pagedown',F5:'f5',' ':'espaco'};
+document.addEventListener('keydown',function(ev){
+  if(!tvAberta())return;
+  var alvo=ev.target;
+  if(alvo&&(alvo.tagName==='INPUT'||alvo.tagName==='TEXTAREA'||alvo.isContentEditable))return;
+  if(typeof g66Comando!=='function')return;
+  var k=ev.key;
+  if((ev.ctrlKey||ev.metaKey)&&k&&k.length===1){
+    var atalho='ctrl+'+k.toLowerCase();
+    if(['ctrl+c','ctrl+v','ctrl+x','ctrl+a','ctrl+z','ctrl+s'].indexOf(atalho)>=0){
+      ev.preventDefault();g66Comando({acao:'atalho',atalho:atalho});}
+    return;
+  }
+  if(ev.altKey&&k==='Tab'){ev.preventDefault();g66Comando({acao:'atalho',atalho:'alt+tab'});return;}
+  if(TECLAS[k]){ev.preventDefault();g66Comando({acao:'tecla',tecla:TECLAS[k]});return;}
+  if(k&&k.length===1&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey){
+    ev.preventDefault();g66Comando({acao:'texto',texto:k});}
+},true);
+function iniciar(){botaoTema();organizarFrente();}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);
+else iniciar();
+})();
+</script>
+<!-- Central v80 — MK Assistente flutuante (dono 31/12/2026): bolinha
+     redondinha arrastavel com a carinha dele, estados parada/pensando/
+     fazendo/falando, chat escrito + audio do aparelho. Cerebro honesto:
+     comandos reais da Central/Servidor MK; pergunta aberta nao inventa.
+     MODIFICACAO so com a senha de administrador dele, pedida na hora,
+     toda vez — sem senha, bloqueia. Leitura livre pra quem esta logado.
+     A bolinha so aparece depois do login (portao de senha fechado). -->
+<style id="v80-ia-css">
+#mkIaBolinha{position:fixed;right:16px;bottom:96px;width:64px;height:64px;border-radius:50%;z-index:150000;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent;display:none}
+#mkIaBolinha:active{cursor:grabbing}
+#mkIaBolinha .mkIaFoto{position:absolute;inset:3px;border-radius:50%;overflow:hidden;border:3px solid #d4af37;background:#111;box-shadow:0 6px 22px rgba(0,0,0,.55)}
+#mkIaBolinha .mkIaFoto img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+#mkIaBolinha .mkIaAnel{position:absolute;inset:-4px;border-radius:50%;border:3px solid transparent;pointer-events:none}
+#mkIaBolinha .mkIaPonto{position:absolute;right:1px;bottom:1px;width:16px;height:16px;border-radius:50%;background:#2bff88;border:2px solid #0b1220;pointer-events:none}
+#mkIaBolinha .mkIaRotulo{position:absolute;left:50%;transform:translateX(-50%);bottom:-20px;background:rgba(10,14,24,.88);color:#f5d67b;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;white-space:nowrap;pointer-events:none;border:1px solid rgba(212,175,55,.6)}
+#mkIaBolinha[data-estado="parada"]{animation:mkIaFlutua 3.2s ease-in-out infinite}
+#mkIaBolinha[data-estado="pensando"] .mkIaAnel{border-top-color:#f5c542;border-right-color:rgba(245,197,66,.35);animation:mkIaGira .8s linear infinite}
+#mkIaBolinha[data-estado="pensando"] .mkIaPonto{background:#f5c542;animation:mkIaPulsa .7s ease-in-out infinite}
+#mkIaBolinha[data-estado="fazendo"]{animation:mkIaTrabalha .55s ease-in-out infinite}
+#mkIaBolinha[data-estado="fazendo"] .mkIaAnel{border:3px dashed #2bff88;animation:mkIaGira 1.6s linear infinite}
+#mkIaBolinha[data-estado="fazendo"] .mkIaPonto{background:#2bff88;animation:mkIaPulsa .45s ease-in-out infinite}
+#mkIaBolinha[data-estado="falando"] .mkIaAnel{border-color:rgba(245,197,66,.85);animation:mkIaOnda 1s ease-out infinite}
+#mkIaBolinha[data-estado="falando"] .mkIaPonto{background:#f5c542}
+@keyframes mkIaFlutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes mkIaGira{to{transform:rotate(360deg)}}
+@keyframes mkIaPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.45)}}
+@keyframes mkIaTrabalha{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}
+@keyframes mkIaOnda{0%{transform:scale(1);opacity:1}100%{transform:scale(1.35);opacity:0}}
+#mkIaChat{position:fixed;right:12px;bottom:12px;width:min(400px,calc(100vw - 24px));height:min(560px,calc(100dvh - 110px));z-index:150001;display:none;flex-direction:column;background:#0d1322;color:#eef4fb;border:2px solid rgba(212,175,55,.65);border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.6);overflow:hidden;font-family:inherit}
+#mkIaChat.aberto{display:flex}
+#mkIaTopo{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(135deg,#1a1405,#0d1322);border-bottom:1px solid rgba(212,175,55,.4)}
+#mkIaTopo img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #d4af37}
+#mkIaTopo b{font-size:17px;color:#f5d67b;display:block;line-height:1.15}
+#mkIaEstadoTxt{font-size:13px;color:#b9c9da}
+#mkIaTopo button{margin-left:auto;background:rgba(212,175,55,.14);color:#f5d67b;border:1px solid rgba(212,175,55,.55);border-radius:12px;padding:9px 11px;font-size:15px;font-weight:800;cursor:pointer}
+#mkIaTopo button+button{margin-left:0}
+#mkIaMsgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.mkIaMsg{max-width:88%;padding:11px 13px;border-radius:16px;font-size:15.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.mkIaMsg.dele{align-self:flex-end;background:#d4af37;color:#141414;font-weight:600;border-bottom-right-radius:5px}
+.mkIaMsg.dela{align-self:flex-start;background:#182238;border:1px solid rgba(212,175,55,.3);border-bottom-left-radius:5px}
+.mkIaMsg.aviso{align-self:stretch;max-width:100%;background:rgba(245,197,66,.1);border:1px solid rgba(245,197,66,.55);color:#ffe9a8}
+#mkIaChips{display:flex;gap:7px;flex-wrap:wrap;padding:0 12px 10px}
+#mkIaChips button{background:rgba(212,175,55,.12);color:#f5d67b;border:1px solid rgba(212,175,55,.5);border-radius:999px;padding:8px 12px;font-size:13.5px;font-weight:700;cursor:pointer}
+#mkIaSenhaBox{display:none;margin:0 12px 10px;padding:12px;border:2px solid #ffb020;border-radius:14px;background:rgba(255,176,32,.08)}
+#mkIaSenhaBox p{margin:0 0 9px;font-size:14.5px;line-height:1.45;color:#ffe9a8}
+#mkIaSenhaBox input{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #ffb020;background:#0a0f1e;color:#fff;font-size:17px}
+#mkIaSenhaBox .linha{display:flex;gap:8px;margin-top:9px}
+#mkIaSenhaBox button{flex:1;padding:12px;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;border:0}
+#mkIaSenhaOk{background:#f5c542;color:#141414}
+#mkIaSenhaNao{background:#26324d;color:#eef4fb}
+#mkIaRodape{display:flex;gap:8px;padding:10px 12px;border-top:1px solid rgba(212,175,55,.35);align-items:flex-end}
+#mkIaTexto{flex:1;box-sizing:border-box;padding:12px;border-radius:14px;border:1px solid rgba(212,175,55,.45);background:#0a0f1e;color:#fff;font-size:16px;resize:none;max-height:110px;font-family:inherit}
+#mkIaRodape button{border:0;border-radius:50%;width:48px;height:48px;font-size:21px;cursor:pointer;flex:none}
+#mkIaMic{background:#26324d;color:#fff}
+#mkIaMic.ouvindo{background:#c0392b;animation:mkIaPulsa .7s ease-in-out infinite}
+#mkIaEnviar{background:#f5c542;color:#141414;font-weight:900}
+#mkIaLimite{padding:0 14px 10px;font-size:12px;color:#8fa5ba;line-height:1.45}
+html[data-tema="claro"] #mkIaChat{background:#fff;color:#17202b}
+html[data-tema="claro"] #mkIaTopo{background:linear-gradient(135deg,#fff3cf,#fff)}
+html[data-tema="claro"] #mkIaEstadoTxt{color:#5a6b7c}
+html[data-tema="claro"] .mkIaMsg.dela{background:#f2f5f9;border-color:#d9c27a}
+html[data-tema="claro"] .mkIaMsg.aviso{background:#fff7e0;color:#5b4300}
+html[data-tema="claro"] #mkIaTexto{background:#fff;color:#17202b}
+html[data-tema="claro"] #mkIaSenhaBox input{background:#fff;color:#17202b}
+html[data-tema="claro"] #mkIaLimite{color:#63758a}
+</style>
+<div id="mkIaBolinha" data-estado="parada" role="button" aria-label="Abrir o MK Assistente" title="MK Assistente — toque pra falar, arraste pra mover">
+  <div class="mkIaAnel"></div>
+  <div class="mkIaFoto"><img alt="" src="data:image/jpeg;base64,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"></div>
+  <div class="mkIaPonto"></div>
+  <div class="mkIaRotulo">MK Assistente</div>
+</div>
+<section id="mkIaChat" aria-label="Conversa com o MK Assistente">
+  <div id="mkIaTopo">
+    <img alt="" src="data:image/jpeg;base64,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">
+    <div><b>MK Assistente</b><span id="mkIaEstadoTxt">parada, esperando você</span></div>
+    <button type="button" id="mkIaVozBtn" title="Ligar ou desligar a resposta falada">🔇 Voz</button>
+    <button type="button" id="mkIaFechar" title="Fechar a conversa">✕</button>
+  </div>
+  <div id="mkIaMsgs"></div>
+  <div id="mkIaChips">
+    <button type="button" data-mk-ia-cmd="estado do servidor">🖥 Estado do servidor</button>
+    <button type="button" data-mk-ia-cmd="quanto tem de disco livre">💾 Disco</button>
+    <button type="button" data-mk-ia-cmd="último backup">🗄 Backup</button>
+    <button type="button" data-mk-ia-cmd="avisos do servidor">⚠️ Avisos</button>
+    <button type="button" data-mk-ia-cmd="abrir a TV do computador">📺 TV</button>
+    <button type="button" data-mk-ia-cmd="abrir o mapa">🗺 Mapa</button>
+    <button type="button" data-mk-ia-cmd="religar a ponte">🔒 Religar ponte</button>
+    <button type="button" data-mk-ia-cmd="ajuda">❓ O que você faz</button>
+  </div>
+  <div id="mkIaSenhaBox">
+    <p id="mkIaSenhaTxt">🔒 Isso modifica o sistema. Só com a sua senha de administrador, Claudinho. Sem a senha, eu bloqueio.</p>
+    <input type="password" id="mkIaSenha" placeholder="Sua senha de administrador" autocomplete="current-password">
+    <div class="linha">
+      <button type="button" id="mkIaSenhaOk">Confirmar com minha senha</button>
+      <button type="button" id="mkIaSenhaNao">Cancelar</button>
+    </div>
+  </div>
+  <div id="mkIaRodape">
+    <button type="button" id="mkIaMic" title="Falar por áudio">🎤</button>
+    <textarea id="mkIaTexto" rows="1" placeholder="Escreva ou toque no microfone…"></textarea>
+    <button type="button" id="mkIaEnviar" title="Enviar">➤</button>
+  </div>
+  <div id="mkIaLimite">Limite sincero: eu executo os comandos reais da Central e do Servidor MK. Pergunta aberta eu não invento — isso é com o MK Assistente completo. Áudio usa o microfone e a voz deste aparelho, com a sua permissão; se o navegador não transcrever, é só escrever.</div>
+</section>
+<script id="v80-ia-js">
+(function(){
+"use strict";
+/*IA-CLASSIFICADOR-INICIO*/
+function mkIaNorm(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();}
+function mkIaClassificar(texto){
+  var t=" "+mkIaNorm(texto)+" ";
+  function tem(){for(var i=0;i<arguments.length;i++){if(t.indexOf(arguments[i])>=0)return true;}return false;}
+  /* MODIFICACAO reconhecida: executa de verdade, so apos a senha dele. */
+  if(tem("religar a ponte","reiniciar a ponte","religa a ponte","reinicia a ponte","religar o servidor","reiniciar o servidor","religa o servidor"))return{tipo:"modificacao",acao:"reiniciar-ponte",rotulo:"religar o Servidor MK (ponte)"};
+  if(tem("reiniciar o tunel","religar o tunel","reinicia o tunel"))return{tipo:"modificacao",acao:"reiniciar-tunel",rotulo:"reiniciar o túnel de fora (o endereço de fora muda)"};
+  if(tem("desligar o servidor","desliga o servidor"))return{tipo:"modificacao",acao:"desligar-servidor",rotulo:"desligar o servidor (ponte + túnel)"};
+  if(tem("reiniciar o computador","reinicia o computador"))return{tipo:"modificacao",acao:"reiniciar-computador",rotulo:"reiniciar o computador inteiro (60 segundos, dá pra cancelar)"};
+  if(tem("desligar o computador","desliga o computador"))return{tipo:"modificacao",acao:"desligar-computador",rotulo:"desligar o computador inteiro (60 segundos, dá pra cancelar)"};
+  if(tem("cancelar o desligamento","cancela o desligamento"))return{tipo:"modificacao",acao:"cancelar",rotulo:"cancelar o desligamento agendado"};
+  if(tem("destravar todos","destrava todos","destravar tudo"))return{tipo:"modificacao",acao:"destravar-todos",rotulo:"destravar TODOS os sistemas"};
+  if(tem("travar todos","trava todos","travar tudo"))return{tipo:"modificacao",acao:"travar-todos",rotulo:"travar TODOS os sistemas (a Central fica aberta pra você)"};
+  if(tem("limpar as midias","limpar midias","limpar fotos e videos","apagar as midias","apagar midias"))return{tipo:"modificacao",acao:"limpar-midias",rotulo:"abrir a limpeza de fotos e vídeos pra você escolher (não apago nada no escuro)"};
+  if(tem("baixar backup","baixar o backup","fazer backup agora","backup geral"))return{tipo:"modificacao",acao:"baixar-backup",rotulo:"baixar o backup geral (JSON)"};
+  if(tem("mudar a configuracao","mudar configuracao","trocar a chave","mudar a chave","configuracao do servidor"))return{tipo:"modificacao",acao:"configuracao",rotulo:"abrir a configuração do Servidor MK"};
+  /* Modificacao fora da lista: bloqueia e orienta, nao finge que faz. */
+  if(tem(" apagar "," excluir "," deletar "," remover "," criar login"," trocar senha"," mudar "," alterar "," editar "," cadastrar "," restaurar "," formatar "))
+    return{tipo:"modificacao-nao-suportada",acao:"",rotulo:""};
+  /* LEITURA / consulta / abrir area: livre pra quem esta logado. */
+  if(tem("estado do servidor","servidor esta ligado","servidor ta ligado","servidor funcionando","saude do servidor","como esta o servidor","servidor caiu","servidor online"))return{tipo:"leitura",acao:"estado",rotulo:""};
+  if(tem("disco","hd livre","espaco livre","armazenamento"))return{tipo:"leitura",acao:"disco",rotulo:""};
+  if(tem("backup"))return{tipo:"leitura",acao:"backup",rotulo:""};
+  if(tem("aviso","alerta","erro"))return{tipo:"leitura",acao:"avisos",rotulo:""};
+  if(tem("credito"))return{tipo:"leitura",acao:"creditos",rotulo:""};
+  if(tem("abrir a tv","abrir tv","tela remota","ver o computador","tv do computador"))return{tipo:"leitura",acao:"tv",rotulo:""};
+  if(tem("mapa"))return{tipo:"leitura",acao:"mapa",rotulo:""};
+  if(tem("abrir logins","area de logins"))return{tipo:"leitura",acao:"aba:logins",rotulo:""};
+  if(tem("abrir sistemas","meus sistemas"))return{tipo:"leitura",acao:"aba:sistemas",rotulo:""};
+  if(tem("abrir documentos","meus documentos"))return{tipo:"leitura",acao:"aba:documentos",rotulo:""};
+  if(tem("abrir dispositivos","aparelhos"))return{tipo:"leitura",acao:"aba:dispositivos",rotulo:""};
+  if(tem("abrir codigos","cofre de codigos"))return{tipo:"leitura",acao:"aba:codigos",rotulo:""};
+  if(tem("abrir o servidor","area do servidor","servidor mk"))return{tipo:"leitura",acao:"aba:servidormk",rotulo:""};
+  if(tem("que horas","hora certa","que dia e hoje"))return{tipo:"leitura",acao:"hora",rotulo:""};
+  if(tem("ajuda","o que voce faz","o que vc faz","comandos","menu"))return{tipo:"leitura",acao:"ajuda",rotulo:""};
+  if(tem(" oi "," ola "," bom dia"," boa tarde"," boa noite"))return{tipo:"leitura",acao:"saudacao",rotulo:""};
+  return{tipo:"desconhecido",acao:"",rotulo:""};
+}
+/*IA-CLASSIFICADOR-FIM*/
+var bolinha=document.getElementById("mkIaBolinha"),chat=document.getElementById("mkIaChat"),
+    msgs=document.getElementById("mkIaMsgs"),texto=document.getElementById("mkIaTexto"),
+    estadoTxt=document.getElementById("mkIaEstadoTxt"),senhaBox=document.getElementById("mkIaSenhaBox"),
+    senhaTxt=document.getElementById("mkIaSenhaTxt"),senhaIn=document.getElementById("mkIaSenha");
+if(!bolinha||!chat)return;
+var pendente=null,vozLigada=false,ouvindo=null,saudou=false;
+try{vozLigada=localStorage.getItem("mk-ia-voz")==="1";}catch(e){}
+function estado(e,rotulo){bolinha.dataset.estado=e;if(estadoTxt)estadoTxt.textContent=rotulo;}
+function msg(classe,txt){var d=document.createElement("div");d.className="mkIaMsg "+classe;d.textContent=txt;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;}
+function falar(txt){
+  if(!vozLigada||!("speechSynthesis" in window))return;
+  try{
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(String(txt).replace(/[🖥💾🗄⚠️📺🗺🔒❓✅❌🔄⏻🔁↩🎤🔇🔊✕➤]/g,""));
+    u.lang="pt-BR";u.rate=0.98;
+    var vs=speechSynthesis.getVoices().filter(function(v){return /^pt/i.test(v.lang);});
+    if(vs.length)u.voice=vs[0];
+    u.onstart=function(){estado("falando","falando com você");};
+    u.onend=u.onerror=function(){estado("parada","parada, esperando você");};
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function responder(txt,classe){msg(classe||"dela",txt);falar(txt);}
+function logado(){
+  var gate=document.getElementById("mkGate49");
+  if(gate&&gate.style.display!=="none"&&getComputedStyle(gate).display!=="none")return false;
+  return sessionStorage.getItem("mk-admin")==="1"||window.ADMIN_OK===true;
+}
+function vigiarLogin(){
+  var mostrar=logado();
+  bolinha.style.display=mostrar?"block":"none";
+  if(!mostrar){chat.classList.remove("aberto");if("speechSynthesis" in window)speechSynthesis.cancel();}
+}
+setInterval(vigiarLogin,1200);vigiarLogin();
+/* Arrastar a bolinha; toque curto abre o chat. Posicao lembrada. */
+(function(){
+  try{var p=JSON.parse(localStorage.getItem("mk-ia-pos")||"null");
+    if(p&&isFinite(p.x)&&isFinite(p.y)){bolinha.style.left=Math.min(Math.max(4,p.x),innerWidth-72)+"px";bolinha.style.top=Math.min(Math.max(4,p.y),innerHeight-92)+"px";bolinha.style.right="auto";bolinha.style.bottom="auto";}}catch(e){}
+  var ini=null,moveu=false;
+  bolinha.addEventListener("pointerdown",function(ev){
+    ini={x:ev.clientX,y:ev.clientY,left:bolinha.offsetLeft,top:bolinha.offsetTop};moveu=false;
+    try{bolinha.setPointerCapture(ev.pointerId);}catch(e){}
+  });
+  bolinha.addEventListener("pointermove",function(ev){
+    if(!ini)return;
+    var dx=ev.clientX-ini.x,dy=ev.clientY-ini.y;
+    if(Math.abs(dx)+Math.abs(dy)>7)moveu=true;
+    if(moveu){
+      bolinha.style.left=Math.min(Math.max(4,ini.left+dx),innerWidth-68)+"px";
+      bolinha.style.top=Math.min(Math.max(4,ini.top+dy),innerHeight-88)+"px";
+      bolinha.style.right="auto";bolinha.style.bottom="auto";
+    }
+  });
+  bolinha.addEventListener("pointerup",function(){
+    if(!ini)return;ini=null;
+    if(moveu){try{localStorage.setItem("mk-ia-pos",JSON.stringify({x:bolinha.offsetLeft,y:bolinha.offsetTop}));}catch(e){}return;}
+    abrirChat();
+  });
+})();
+function abrirChat(){
+  if(!logado())return;
+  chat.classList.add("aberto");
+  if(!saudou){saudou=true;
+    responder("Oi, Claudinho. Sou o MK Assistente da tua Central. Consultar e abrir áreas eu faço na hora. Qualquer modificação, só com a tua senha de administrador, pedida na hora — sem senha, eu bloqueio. Toque num atalho ou escreva/fale comigo.");}
+  setTimeout(function(){try{texto.focus();}catch(e){}},80);
+}
+document.getElementById("mkIaFechar").onclick=function(){chat.classList.remove("aberto");if("speechSynthesis" in window)speechSynthesis.cancel();estado("parada","parada, esperando você");};
+var vozBtn=document.getElementById("mkIaVozBtn");
+function vozRotulo(){vozBtn.textContent=vozLigada?"🔊 Voz":"🔇 Voz";}
+vozBtn.onclick=function(){
+  vozLigada=!vozLigada;vozRotulo();
+  try{localStorage.setItem("mk-ia-voz",vozLigada?"1":"0");}catch(e){}
+  if(vozLigada)falar("Voz ligada. Eu respondo falando com a voz deste aparelho.");
+  else if("speechSynthesis" in window)speechSynthesis.cancel();
+};
+vozRotulo();
+function cfgServidor(){try{return (typeof mk64Cfg==="function")?mk64Cfg():{};}catch(e){return{};}}
+async function apiServidor(rota,op){
+  var c=cfgServidor();
+  if(!c.url||!c.chave)throw new Error("Servidor MK não ligado neste aparelho. Ligue na aba 🖥 Servidor MK (endereço + chave ou QR) e me peça de novo.");
+  op=op||{};op.headers=Object.assign({},op.headers||{},{"X-MK-Chave":c.chave});
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  if(ctrl){op.signal=ctrl.signal;setTimeout(function(){try{ctrl.abort();}catch(e){}},15000);}
+  var r=await fetch(String(c.url).replace(/\/+$/,"")+rota,op);
+  var j=await r.json().catch(function(){return{};});
+  if(!r.ok)throw new Error((j&&(j.erro||j.mensagem))||("o servidor respondeu "+r.status));
+  return j;
+}
+function fmtGB(v){var n=Number(v);return isFinite(n)?n.toLocaleString("pt-BR",{maximumFractionDigits:1}):"?";}
+function abrirAba(aba){
+  var btn=null;
+  document.querySelectorAll(".tab").forEach(function(t){
+    var oc=t.getAttribute("onclick")||"";
+    if(oc.indexOf("showTab('"+aba+"'")>=0)btn=t;
+  });
+  if(typeof showTab==="function")showTab(aba,btn);
+}
+var AJUDA="O que eu faço de verdade aqui na Central:\n• Consultar (livre, logado): estado do servidor, disco livre, último backup, avisos/alertas e créditos.\n• Abrir: TV do computador, mapa ao vivo, Servidor MK, sistemas, logins, documentos, dispositivos e códigos.\n• Modificar (só com a tua senha de administrador, na hora): religar a ponte, reiniciar o túnel, desligar/reiniciar, travar ou destravar todos os sistemas, baixar o backup geral, abrir a limpeza de mídias e a configuração.\nPergunta aberta, fora disso, eu não invento: é com o MK Assistente completo.";
+async function executarLeitura(acao){
+  estado("pensando","pensando…");
+  try{
+    if(acao==="ajuda"){responder(AJUDA);return;}
+    if(acao==="saudacao"){responder("Oi, Claudinho. Pode pedir: estado do servidor, disco, backup, avisos, abrir a TV ou o mapa. Modificação, só com a tua senha.");return;}
+    if(acao==="hora"){var d=new Date();responder("Agora são "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+" de "+d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})+".");return;}
+    if(acao==="tv"){estado("fazendo","abrindo a TV do computador…");if(typeof g67AbrirTelaRemota==="function")g67AbrirTelaRemota();responder("Abrindo a tela remota do computador. Toque em 📺 Abrir tela como TV pra ver ao vivo e mexer daqui.");return;}
+    if(acao==="mapa"){estado("fazendo","abrindo o mapa ao vivo…");abrirAba("uso");var card=document.getElementById("cardMapaVivo");if(card)card.scrollIntoView({behavior:"smooth",block:"start"});if(typeof mapaAtualizar==="function")mapaAtualizar(true);responder("Mapa ao vivo aberto e atualizando: onde os sistemas estão abertos agora.");return;}
+    if(acao.indexOf("aba:")===0){estado("fazendo","abrindo a área…");abrirAba(acao.slice(4));responder("Área aberta pra você. Áreas com senha continuam pedindo a senha delas, do jeito que já era.");return;}
+    if(acao==="estado"||acao==="disco"||acao==="backup"){
+      var s=await apiServidor("/api/saude");
+      if(acao==="estado")responder("✅ Servidor MK ligado e respondendo"+(s.versao?" (ponte versão "+s.versao+")":"")+". HD livre: "+fmtGB(s.disco_livre_gb)+" GB · registros: "+(s.documentos!=null?s.documentos:"?")+" · último backup: "+(s.ultimo_backup||"nenhum ainda")+".");
+      else if(acao==="disco")responder("💾 HD do Servidor MK: "+fmtGB(s.disco_livre_gb)+" GB livres agora"+(s.documentos!=null?(", com "+s.documentos+" registros guardados"):"")+". Vídeo do 360 apaga sozinho após 5 dias.");
+      else responder("🗄 Último backup do Servidor MK: "+(s.ultimo_backup||"nenhum ainda")+". O backup diário roda às 03:00. Pra baixar o backup geral agora, peça “baixar backup” — aí eu peço a tua senha.");
+      return;
+    }
+    if(acao==="avisos"){
+      var j=await apiServidor("/api/gerenciador/alertas");
+      if(j.alertas&&j.alertas.length)responder("⚠️ Avisos do servidor:\n"+j.alertas.slice(0,8).map(function(a){return "• "+(a.quando||"")+" — "+(a.mensagem||"");}).join("\n"));
+      else responder("✅ Nenhum alerta no Servidor MK. Servidor saudável.");
+      return;
+    }
+    if(acao==="creditos"){
+      var d2=await apiServidor("/api/documentos/muse/creditos");
+      var v=d2&&d2.dados?d2.dados:d2;
+      responder(v&&v.texto?("Créditos gravados no teu Servidor MK: "+v.texto):"Nenhum número de créditos gravado ainda no Servidor MK. Vale o número datado na aba 🤖 MK Assistente — Créditos.");
+      return;
+    }
+  }catch(e){responder("❌ Não consegui conferir agora: "+(e&&e.message?e.message:e),"aviso");}
+  finally{if(bolinha.dataset.estado!=="falando")estado("parada","parada, esperando você");}
+}
+async function executarModificacao(cmd){
+  estado("fazendo","fazendo: "+cmd.rotulo+"…");
+  try{
+    if(["reiniciar-ponte","reiniciar-tunel","desligar-servidor","reiniciar-computador","desligar-computador","cancelar"].indexOf(cmd.acao)>=0){
+      var j=await apiServidor("/api/energia",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({acao:cmd.acao,confirmar:"SIM"})});
+      responder("✅ Feito com a tua senha: "+(j.aviso||cmd.rotulo+"."));
+      return;
+    }
+    if(cmd.acao==="travar-todos"||cmd.acao==="destravar-todos"){
+      var travar=cmd.acao==="travar-todos",bancoOk=false,servidorOk=false;
+      try{var r=await fetch(SUPABASE_URL+"/rest/v1/sistemas?codigo=neq.central-uso-mk",{method:"PATCH",headers:sbH(),body:JSON.stringify({travado:travar})});bancoOk=r.ok;}catch(e){}
+      if(typeof gravarTravaServidorMK==="function")servidorOk=await gravarTravaServidorMK("todos",{travado:travar,exceto:"central-uso-mk",em:new Date().toISOString()});
+      if(typeof loadSistemas==="function")loadSistemas();
+      if(bancoOk||servidorOk)responder("✅ Feito com a tua senha: "+(travar?"todos os sistemas travados":"todos os sistemas destravados")+" — registrado "+(bancoOk&&servidorOk?"no banco online e no Servidor MK":bancoOk?"no banco online":"no Servidor MK (banco online restrito agora)")+". A Central continua aberta pra você.");
+      else responder("❌ Não consegui registrar: banco online restrito e Servidor MK não ligado neste aparelho. Nada foi alterado.","aviso");
+      return;
+    }
+    if(cmd.acao==="limpar-midias"){
+      abrirAba("servidormk");
+      responder("Senha conferida. Abri a área do Servidor MK: escolha o aplicativo e o projeto e toque em 🧹 Limpar fotos e vídeos — você marca o que sai, o servidor guarda backup antes e a moldura fica. Eu não apago nada no escuro pelo chat.");
+      return;
+    }
+    if(cmd.acao==="configuracao"){
+      abrirAba("servidormk");
+      responder("Senha conferida. Abri a configuração do Servidor MK pra você mudar com a tua mão. Eu não mudo configuração sozinha.");
+      return;
+    }
+    if(cmd.acao==="baixar-backup"){
+      abrirAba("backup");
+      if(typeof baixarBackup==="function")await baixarBackup();
+      responder("✅ Backup geral baixado com a tua senha. Guarde o arquivo em lugar seguro.");
+      return;
+    }
+  }catch(e){responder("❌ Não fiz: "+(e&&e.message?e.message:e),"aviso");}
+  finally{if(bolinha.dataset.estado!=="falando")estado("parada","parada, esperando você");}
+}
+function pedirSenha(cmd){
+  pendente=cmd;
+  senhaTxt.textContent="🔒 Isso modifica o sistema: "+cmd.rotulo+". Só com a tua senha de administrador, Claudinho — pedida agora, toda vez. Sem a senha certa, eu bloqueio e nada muda.";
+  senhaBox.style.display="block";senhaIn.value="";
+  msgs.scrollTop=msgs.scrollHeight;
+  setTimeout(function(){try{senhaIn.focus();}catch(e){}},60);
+  estado("pensando","esperando a tua senha…");
+}
+function fecharSenha(){pendente=null;senhaBox.style.display="none";senhaIn.value="";estado("parada","parada, esperando você");}
+document.getElementById("mkIaSenhaNao").onclick=function(){
+  fecharSenha();
+  responder("Bloqueado. Sem a tua senha, nenhuma modificação foi feita.","aviso");
+};
+async function confirmarSenha(){
+  if(!pendente)return;
+  var senha=senhaIn.value;
+  if(!senha){responder("Digite a tua senha de administrador pra eu poder modificar. Sem senha, bloqueio.","aviso");return;}
+  estado("pensando","conferindo a tua senha…");
+  try{
+    var hash=await sha256("admin|"+senha);senha=null;senhaIn.value="";
+    var h=(typeof getAdminHash==="function")?await getAdminHash():null;
+    if(!h){fecharSenha();responder("Bloqueado: ainda não há senha de administrador criada nesta Central. Crie a tua senha na entrada da Central primeiro — sem ela, eu não modifico nada.","aviso");return;}
+    if(h!==hash){
+      var n=0;try{n=(+localStorage.getItem("mk-ia-erros")||0)+1;localStorage.setItem("mk-ia-erros",String(n));}catch(e){}
+      if(n>=5){try{localStorage.setItem("mk-ia-travado-ate",String(Date.now()+15*60000));localStorage.removeItem("mk-ia-erros");}catch(e){}
+        fecharSenha();responder("Senha errada 5 vezes. Modificação pelo MK Assistente travou neste aparelho por 15 minutos. Nada foi alterado.","aviso");return;}
+      estado("pensando","esperando a tua senha…");
+      responder("Senha errada ("+n+" de 5). Bloqueado: nada foi modificado. Tente de novo com a tua senha certa, ou cancele.","aviso");
+      return;
+    }
+    try{localStorage.removeItem("mk-ia-erros");}catch(e){}
+    var cmd=pendente;fecharSenha();
+    msg("dela","Senha conferida. Fazendo agora: "+cmd.rotulo+".");
+    await executarModificacao(cmd);
+  }catch(e){fecharSenha();responder("Bloqueado: não consegui conferir a senha agora ("+(e&&e.message?e.message:e)+"). Nada foi modificado.","aviso");}
+}
+document.getElementById("mkIaSenhaOk").onclick=confirmarSenha;
+senhaIn.addEventListener("keydown",function(ev){if(ev.key==="Enter")confirmarSenha();});
+async function enviar(bruto){
+  var t=String(bruto||"").trim();if(!t)return;
+  if(!logado()){responder("Faça login na Central primeiro. Sem login, eu não consulto nem modifico nada.","aviso");return;}
+  msg("dele",t);texto.value="";texto.style.height="auto";
+  estado("pensando","pensando…");
+  var cmd=mkIaClassificar(t);
+  if(cmd.tipo==="leitura"){await executarLeitura(cmd.acao);return;}
+  if(cmd.tipo==="modificacao"){
+    var ate=0;try{ate=+localStorage.getItem("mk-ia-travado-ate")||0;}catch(e){}
+    if(ate>Date.now()){estado("parada","parada, esperando você");responder("Modificação travada neste aparelho por senha errada. Libera em "+Math.ceil((ate-Date.now())/60000)+" min. Nada foi alterado.","aviso");return;}
+    pedirSenha(cmd);return;
+  }
+  estado("parada","parada, esperando você");
+  if(cmd.tipo==="modificacao-nao-suportada"){
+    responder("🔒 Isso é modificação, e eu não faço esse tipo de mudança pelo chat — nem com senha eu invento caminho. Modificação só do dono Claudinho, na área certa da Central. Se quiser, peça “ajuda” que eu mostro o que eu executo com a tua senha.","aviso");
+    return;
+  }
+  responder("Isso eu não sei responder daqui sem inventar — e eu não invento. Eu sou o MK Assistente da Central: consulto o servidor, abro áreas e, com a tua senha, executo as modificações da lista. Pergunta aberta é com o MK Assistente completo. Peça “ajuda” pra ver meus comandos.");
+}
+document.getElementById("mkIaEnviar").onclick=function(){enviar(texto.value);};
+texto.addEventListener("keydown",function(ev){if(ev.key==="Enter"&&!ev.shiftKey){ev.preventDefault();enviar(texto.value);}});
+texto.addEventListener("input",function(){texto.style.height="auto";texto.style.height=Math.min(110,texto.scrollHeight)+"px";});
+document.querySelectorAll("[data-mk-ia-cmd]").forEach(function(b){
+  b.onclick=function(){enviar(b.getAttribute("data-mk-ia-cmd"));};
+});
+/* Audio de entrada: transcricao do navegador, se houver. Sem fingir. */
+var micBtn=document.getElementById("mkIaMic");
+micBtn.onclick=function(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){
+    responder("Neste navegador eu não consigo transcrever áudio (ele não oferece esse recurso aqui). Escreva pra mim que eu executo igual — e a resposta falada continua no botão 🔊 Voz, se você ligar.","aviso");
+    return;
+  }
+  if(ouvindo){try{ouvindo.stop();}catch(e){}return;}
+  try{
+    ouvindo=new SR();ouvindo.lang="pt-BR";ouvindo.interimResults=false;ouvindo.maxAlternatives=1;
+    ouvindo.onstart=function(){micBtn.classList.add("ouvindo");micBtn.textContent="⏺";estado("pensando","ouvindo você…");};
+    ouvindo.onresult=function(ev){
+      var dito=ev.results&&ev.results[0]&&ev.results[0][0]?ev.results[0][0].transcript:"";
+      if(dito)enviar(dito);
+    };
+    ouvindo.onerror=function(ev){
+      responder(ev&&ev.error==="not-allowed"
+        ?"Microfone bloqueado neste aparelho. Libere o microfone pra Central nas permissões do navegador, ou escreva pra mim."
+        :"Não consegui ouvir agora. Tente de novo ou escreva pra mim.","aviso");
+    };
+    ouvindo.onend=function(){ouvindo=null;micBtn.classList.remove("ouvindo");micBtn.textContent="🎤";if(bolinha.dataset.estado==="pensando"&&!pendente)estado("parada","parada, esperando você");};
+    ouvindo.start();
+  }catch(e){ouvindo=null;responder("Não consegui abrir o microfone agora. Escreva pra mim que eu executo igual.","aviso");}
+};
+window.__mkIa={classificar:mkIaClassificar,enviar:enviar,abrir:abrirChat};
+})();
+</script>
+
 </body>
 </html>
