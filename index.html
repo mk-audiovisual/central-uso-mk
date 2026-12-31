@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v77 — Painel Corporativo</title>
+<title>Central MK v78 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -489,6 +489,7 @@ button.copy { background: rgba(0,240,255,.15); color: var(--neon); border: 1px s
 @keyframes mkPisca{0%{transform:scale(.45);opacity:1}100%{transform:scale(1.9);opacity:0}}
 .mk-ponto-nome{background:rgba(8,12,20,.88);color:#fff;border:1px solid rgba(212,175,55,.8);border-radius:999px;padding:2px 9px;font:800 12px system-ui;white-space:nowrap;box-shadow:none}
 .mk-ponto-nome::before{display:none}
+#cardMapaVivo:fullscreen{background:#0b1220;overflow:auto;padding:16px}#cardMapaVivo:fullscreen #map{height:72vh}
 @media(max-width:560px){#map{height:52vh;min-height:300px}.mapa-lista{grid-template-columns:1fr}}
 </style></head>
 <body>
@@ -567,7 +568,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v77</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v78</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -635,6 +636,21 @@ try{obs=new MutationObserver(function(){tentar()});
         <button type="button" data-mapa-estilo="escuro" onclick="mapaEstilo('escuro')">🌙 Escuro</button>
       </div>
       <div id="map"></div>
+      <div class="mapa-estilos" role="group" aria-label="Modo do mapa">
+        <button type="button" data-mapa-modo="normal" onclick="mapaModo('normal')">🟢 Normal — pontos ao vivo</button>
+        <button type="button" data-mapa-modo="rastreio" onclick="mapaModo('rastreio')">🧭 Rastreamento — rota e paradas</button>
+        <button type="button" onclick="mapaTelaCheia()">⛶ Mesmo mapa em tela cheia</button>
+      </div>
+      <div id="rastreioPainel" style="display:none;margin:10px 0">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <label>Dia <input type="date" id="rastDia"></label>
+          <label>Sistema <select id="rastSistema"><option value="">Todos os sistemas</option></select></label>
+          <button type="button" onclick="rastreioCarregar()">🔄 Buscar rota do dia</button>
+        </div>
+        <div class="sub">Marque quantas pessoas/dispositivos quiser. A linha mostra por onde passou com o sistema aberto; a lista mostra as paradas e quanto tempo ficou em cada lugar.</div>
+        <div id="rastPessoas" class="mapa-lista"></div>
+        <div id="rastResumo" class="mapa-status"></div>
+      </div>
       <div class="mapa-opcoes">
         <button type="button" onclick="mapaVerTodos()">🗺️ Ver todos os pontos</button>
         <button type="button" onclick="mapaMinhaLocalizacao()">📍 Mostrar minha localização</button>
@@ -797,7 +813,9 @@ try{obs=new MutationObserver(function(){tentar()});
       <div class="card">
         <h2>CRIAR LOGIN</h2>
         <div class="sub">O login vale para <b>todos os sistemas</b>: a lista abaixo traz todos, inclusive os novos — sistema novo publicado cai aqui sozinho, sem precisar cadastrar na mão. Marque os sistemas que essa pessoa pode entrar. Sistema que você não criar login continua abrindo sem login, do jeito que está; criou login para ele, ele passa a pedir login e senha.</div>
-        <input type="text" id="lgNome" placeholder="Nome da pessoa (ex: Mayara)">
+        <input type="text" id="lgNome" placeholder="Nome completo (ex: Mayara Freitas)">
+        <input type="text" id="lgNomeUso" placeholder="Nome que a pessoa quer usar ou nome da empresa">
+        <input type="tel" id="lgTelefone" placeholder="Telefone / WhatsApp (ex: 11 99999-9999)">
         <input type="text" id="lgLogin" placeholder="Login (ex: mayara)">
         <input type="password" id="lgSenha" placeholder="Senha">
         <div style="margin:8px 0 2px;font-size:13px;color:#9db8c9">Sistemas que essa pessoa pode entrar:</div>
@@ -829,6 +847,7 @@ try{obs=new MutationObserver(function(){tentar()});
           <div style="font-size:13px;color:#9db8c9;margin-top:4px">Quem for administrador entra em todos os sistemas com o mesmo login e senha, inclusive nos sistemas novos que chegarem, sem precisar ser adicionado em cada um. Os sistemas e as abas marcados acima continuam podendo ser escolhidos normalmente.</div>
         </div>
         <label class="chk" style="display:block;margin:8px 0"><input type="checkbox" id="lgCofre" checked> 🗝️ Guardar esta senha no cofre (Meus Acessos) ao criar</label>
+        <button type="button" class="copy" onclick="gerarLoginSenha()">🎲 Gerar login e senha pra pessoa</button>
         <button onclick="criarLogin()">Criar login</button>
       </div>
       <div class="card" id="editAbasCard" style="display:none">
@@ -1875,6 +1894,10 @@ async function criarLogin(){
   var abas = abasObjParaSalvar("lgAba", "lgAbaAlmox", "lgAbaFrota");
   var adminEl = document.getElementById("lgAdmin");
   var ehAdmin = !!(adminEl && adminEl.checked);
+  var cadastro = { nome_completo: nome,
+    nome_uso: (document.getElementById("lgNomeUso")||{}).value || "",
+    empresa: "", telefone: ((document.getElementById("lgTelefone")||{}).value || "").trim(),
+    sistemas: sistemas };
   var base = { nome: nome, login: login, senha_hash: hash, sistemas: sistemas };
   /* Administrador marcado grava admin:true. Não marcado, o campo é omitido
      (o banco usa o padrão false) — assim criar login comum nunca depende da
@@ -1906,7 +1929,7 @@ async function criarLogin(){
     var enfileirou = false;
     try{
       var rq = await g45ApiRaw("/api/sincronizacao/fila-login", { method:"POST",
-        headers:{ "Content-Type":"application/json" }, body: JSON.stringify(montarCorpo(true, true)) });
+        headers:{ "Content-Type":"application/json" }, body: JSON.stringify(Object.assign(montarCorpo(true, true), { cadastro: cadastro })) });
       enfileirou = rq.ok;
     }catch(e){}
     if(enfileirou){
@@ -1917,12 +1940,14 @@ async function criarLogin(){
   }
   if(ehAdmin && !("admin" in corpoSalvo)){ alert("Login criado, mas ele ainda NÃO ficou como administrador: a coluna de administrador ainda não foi criada no banco. Rode a migração (schema-admin-mestre.sql) e marque o administrador na lista de logins."); }
   if(abas && !corpoSalvo.abas){ alert("Login criado, mas as abas não foram salvas: a coluna de abas ainda não existe no banco. Rode a migração (schema-permissoes.sql) e edite as abas depois."); }
+  try{ await smkApi("/api/cadastros",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(Object.assign({login:login},cadastro))}); }catch(e){}
   await criarAlugueisDoLogin(login);
   if(guardarCofre && typeof maGuardarAoCriar === "function"){
     try{ await maGuardarAoCriar("Login MK — " + nome, login, senha, "", "Sistemas: " + sistemas); }
     catch(e){ alert("Login criado, mas não consegui guardar a senha no cofre agora."); }
   }
-  document.getElementById("lgNome").value = ""; document.getElementById("lgLogin").value = ""; document.getElementById("lgSenha").value = "";
+  document.getElementById("lgNome").value = ""; document.getElementById("lgLogin").value = ""; document.getElementById("lgSenha").value = ""; ["lgNomeUso","lgTelefone"].forEach(function(id){var e=document.getElementById(id);if(e)e.value="";});
   SISTEMAS_LOGIN_MARCADOS = {}; sisLoginRender();
   document.querySelectorAll(".lgAba").forEach(function(c){ c.checked = false; });
   document.querySelectorAll(".lgAbaAlmox").forEach(function(c){ c.checked = false; });
@@ -2484,7 +2509,7 @@ async function mapaAtualizar(manual){
       var lat=Number(x.lat), lng=Number(x.lng), ts=Number(x.ts||0);
       if(!isFinite(lat)||!isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180) return;
       if(!ts || (agora-ts)>MAPA_EXPIRA_MS) return; /* fechou/parou: some */
-      vivos.push({chave:d.chave,sistema:String(x.sistema||"sistema"),nome:String(x.nome||x.sistema||"Sistema"),lat:lat,lng:lng,precisao:Number(x.precisao||0),ts:ts});
+      vivos.push(Object.assign({},x,{chave:d.chave,sistema:String(x.sistema||"sistema"),nome:String(x.nome||x.sistema||"Sistema"),lat:lat,lng:lng,precisao:Number(x.precisao||0),ts:ts}));
     });
     vivos.sort(function(a,b){return b.ts-a.ts;});
     mapaRender(vivos);
@@ -2503,7 +2528,7 @@ function mapaRender(pontos){
     vistos[p.chave]=1;
     var quando=new Date(p.ts).toLocaleTimeString("pt-BR");
     var aprox=mapaAproximada(p.precisao);
-    var html="<b>"+mapaEsc(p.nome)+"</b><br>📍 "+p.lat.toFixed(5)+", "+p.lng.toFixed(5)
+    var html="<b>"+mapaEsc(p.nome)+"</b>"+mapaCadastroHtml(p)+"<br>📍 "+p.lat.toFixed(5)+", "+p.lng.toFixed(5)
       +"<br>Precisão: "+mapaPrecisaoTexto(p.precisao)
       +(aprox?"<br>⚠️ <b>Localização aproximada</b> (pela internet, aparelho sem GPS) — pode errar a cidade e até o país. Não é o lugar exato.":"")
       +"<br>Atualizado às "+quando+"<br><a href=\"https://www.google.com/maps?q="+p.lat+","+p.lng+"\" target=\"_blank\" rel=\"noopener\">Abrir no mapa do celular</a>";
@@ -2556,9 +2581,11 @@ async function mapaEnviarPresenca(pos){
   if(!mapaCfgOk()) return false;
   var agora=Date.now(); if(agora-MAPA.ultimoEnvio<15000) return true; MAPA.ultimoEnvio=agora;
   try{
-    await smkApi("/api/documentos",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({sistema:"presenca-mapa",chave:mapaAparelhoId()+":central",
-        dados:{sistema:"central",nome:"Central MK",lat:pos.coords.latitude,lng:pos.coords.longitude,precisao:pos.coords.accuracy||0,ts:agora}})});
+    if(!MAPA.abertoDesde) MAPA.abertoDesde=agora;
+    await smkApi("/api/presenca",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({aparelho:mapaAparelhoId(),sistema:"central",nome:"Central MK",
+        lat:pos.coords.latitude,lng:pos.coords.longitude,precisao:pos.coords.accuracy||0,
+        ts:agora,aberto_desde:MAPA.abertoDesde})});
     setTimeout(function(){ mapaAtualizar(false); }, 800); /* o proprio computador aparece na lista */
     return true;
   }catch(e){ return false; }
@@ -2650,6 +2677,114 @@ function mapaPresencaAutomaticaSePermitida(){
     }
   }catch(e){}
 }
+
+/* ===== v78: cadastro, tela cheia do mesmo mapa e rastreamento ===== */
+function gerarLoginSenha(){
+  var nome=(document.getElementById("lgNomeUso").value||document.getElementById("lgNome").value||"").trim();
+  var base=nome.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g,"").trim().split(/\s+/);
+  var login=base.length>1?base[0]+"."+base[base.length-1]:(base[0]||"pessoa");
+  document.getElementById("lgLogin").value=login;
+  document.getElementById("lgSenha").value="mk"+Math.random().toString(36).slice(2,8);
+  alert("Login e senha gerados nos campos. A pessoa pode trocar a senha depois.");
+}
+function mapaDuracao(ms){ var m=Math.max(0,Math.round(ms/60000));
+  return m<60?m+" min":Math.floor(m/60)+"h"+String(m%60).padStart(2,"0"); }
+function mapaCadastroHtml(p){
+  var h="";
+  if(p.nome_completo&&p.nome_completo!==p.nome)h+="<br>"+mapaEsc(p.nome_completo);
+  if(p.empresa)h+="<br>🏢 "+mapaEsc(p.empresa);
+  if(p.login)h+="<br>👤 login: "+mapaEsc(p.login);
+  if(p.telefone){var tel=String(p.telefone).replace(/\D/g,"");
+    h+='<br>📞 <a href="tel:+55'+tel+'">'+mapaEsc(p.telefone)+'</a> · <a target="_blank" rel="noopener" href="https://wa.me/55'+tel+'">WhatsApp</a>';}
+  h+="<br>🖥️ sistema: "+mapaEsc(p.sistema||"");
+  if(p.aberto_desde)h+="<br>⏱️ sistema aberto há "+mapaDuracao(Date.now()-Number(p.aberto_desde));
+  if(p.tempo_local_ms)h+="<br>📍 neste lugar há "+mapaDuracao(Number(p.tempo_local_ms));
+  return h;
+}
+function mapaTelaCheia(){
+  var card=document.getElementById("cardMapaVivo");
+  if(document.fullscreenElement){document.exitFullscreen();}
+  else if(card.requestFullscreen){card.requestFullscreen();}
+  setTimeout(mapaEnquadrar,400);
+}
+document.addEventListener("fullscreenchange",function(){setTimeout(mapaEnquadrar,300);});
+function mapaModo(modo){
+  MAPA.modo=modo;
+  document.querySelectorAll("[data-mapa-modo]").forEach(function(b){
+    b.classList.toggle("ativo",b.getAttribute("data-mapa-modo")===modo);});
+  document.getElementById("rastreioPainel").style.display=modo==="rastreio"?"":"none";
+  if(modo==="rastreio"){ var d=document.getElementById("rastDia");
+    if(!d.value)d.value=new Date().toLocaleDateString("en-CA"); rastreioCarregar(); }
+  else { rastreioLimpar(); mapaAtualizar(false); }
+}
+var RAST={dados:[],linhas:[],cores:["#2bff88","#38bdf8","#f5d67b","#ff7ab6","#c084fc","#fb923c"]};
+function rastreioLimpar(){ RAST.linhas.forEach(function(l){try{MAPA.map.removeLayer(l);}catch(e){}}); RAST.linhas=[]; }
+function rastDist(a,b){var R=6371000,p1=a.lat*Math.PI/180,p2=b.lat*Math.PI/180,
+  dp=(b.lat-a.lat)*Math.PI/180,dl=(b.lng-a.lng)*Math.PI/180,
+  h=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));}
+function rastParadas(pts){
+  var paradas=[],atual=null;
+  pts.forEach(function(p){
+    if(atual&&rastDist(atual,p)<=60){atual.fim=p.ts;atual.n++;}
+    else{ if(atual&&atual.fim-atual.inicio>=5*60000)paradas.push(atual);
+      atual={lat:p.lat,lng:p.lng,inicio:p.ts,fim:p.ts,n:1}; }
+  });
+  if(atual&&atual.fim-atual.inicio>=5*60000)paradas.push(atual);
+  return paradas;
+}
+async function rastreioCarregar(){
+  if(!mapaCfgOk()){document.getElementById("rastResumo").textContent="Aparelho ainda sem ligação com o Servidor MK.";return;}
+  var dia=document.getElementById("rastDia").value;
+  var sis=document.getElementById("rastSistema").value;
+  try{
+    var r=await smkApi("/api/rastreio?dia="+encodeURIComponent(dia)+(sis?"&sistema="+encodeURIComponent(sis):""));
+    RAST.dados=r.historico||[];
+    var sel=document.getElementById("rastSistema"),sistemas={};
+    RAST.dados.forEach(function(h){sistemas[h.sistema]=1;});
+    (r.presencas||[]).forEach(function(p){sistemas[p.sistema]=1;});
+    var atual=sel.value;
+    sel.innerHTML='<option value="">Todos os sistemas</option>'+Object.keys(sistemas).sort()
+      .map(function(x){return '<option value="'+mapaEsc(x)+'">'+mapaEsc(x)+"</option>";}).join("");
+    sel.value=atual;
+    var box=document.getElementById("rastPessoas");
+    box.innerHTML=RAST.dados.length?RAST.dados.map(function(h,i){
+      return '<label class="mapa-item"><span><input type="checkbox" class="rastSel" value="'+i+'" checked onchange="rastreioDesenhar()"> <b>'
+        +mapaEsc(h.nome||h.login||h.aparelho)+"</b></span><span>"+mapaEsc(h.sistema)
+        +(h.telefone?" · 📞 "+mapaEsc(h.telefone):"")+" · "+(h.pontos||[]).length+" pontos no dia</span></label>";
+    }).join(""):'<div class="mapa-vazio">Nenhuma rota neste dia ainda. A rota nasce quando a pessoa entra num sistema e permite a localização.</div>';
+    rastreioDesenhar();
+  }catch(e){document.getElementById("rastResumo").textContent="Não consegui buscar a rota: "+(e.message||e);}
+}
+function rastreioDesenhar(){
+  rastreioLimpar(); if(!MAPA.map)return;
+  var sels=[].slice.call(document.querySelectorAll(".rastSel:checked")).map(function(c){return Number(c.value);});
+  var resumo=[],bounds=[];
+  sels.forEach(function(i,idx){
+    var h=RAST.dados[i]; if(!h)return;
+    var pts=(h.pontos||[]).slice().sort(function(a,b){return a.ts-b.ts;});
+    if(!pts.length)return;
+    var cor=RAST.cores[idx%RAST.cores.length];
+    var linha=L.polyline(pts.map(function(p){return[p.lat,p.lng];}),{color:cor,weight:5,opacity:.9}).addTo(MAPA.map);
+    RAST.linhas.push(linha); pts.forEach(function(p){bounds.push([p.lat,p.lng]);});
+    var paradas=rastParadas(pts),dist=0;
+    for(var k=1;k<pts.length;k++)dist+=rastDist(pts[k-1],pts[k]);
+    paradas.forEach(function(p){
+      var m=L.circleMarker([p.lat,p.lng],{color:cor,radius:9,weight:3,fillOpacity:.35}).addTo(MAPA.map)
+        .bindPopup("<b>"+mapaEsc(h.nome||"")+"</b><br>⏸️ Parado aqui "+mapaDuracao(p.fim-p.inicio)
+          +"<br>"+new Date(p.inicio).toLocaleTimeString("pt-BR")+" às "+new Date(p.fim).toLocaleTimeString("pt-BR"));
+      RAST.linhas.push(m);
+    });
+    resumo.push("<b>"+mapaEsc(h.nome||h.login||h.aparelho)+"</b> ("+mapaEsc(h.sistema)+"): "
+      +(dist/1000).toFixed(1).replace(".",",")+" km · aberto "+mapaDuracao(pts[pts.length-1].ts-pts[0].ts)
+      +(paradas.length?"<br>⏸️ Paradas: "+paradas.map(function(p){
+          return new Date(p.inicio).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})
+            +" ("+mapaDuracao(p.fim-p.inicio)+")";}).join(" · "):"<br>Sem parada de 5 min ou mais."));
+  });
+  if(bounds.length)MAPA.map.flyToBounds(L.latLngBounds(bounds).pad(0.2),{duration:1,maxZoom:16});
+  document.getElementById("rastResumo").innerHTML=resumo.join("<hr>")||"Marque uma pessoa para ver a rota.";
+}
+mapaModo('normal');
 mapaInit();
 </script>
 
