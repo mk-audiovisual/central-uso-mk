@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v94 — Painel Corporativo</title>
+<title>Central MK v95 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -29,7 +29,7 @@
   try{
     if(window.caches&&caches.keys)caches.keys().then(function(ks){
       ks.forEach(function(k){
-        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v94-local-fixa')caches.delete(k);
+        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v95-aprenda-comigo')caches.delete(k);
       });
     }).catch(function(){});
   }catch(e){}
@@ -596,7 +596,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v94</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v95</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -7996,6 +7996,7 @@ function responder(txt,classe,voz){
   try{mkUltimaResposta=String(txt||"");}catch(e){}
   window.__mkUltimaVoz={texto:txt,arquivos:voz?(Array.isArray(voz)?voz:[voz]):null};
   msg(classe||"dela",txt);falar(txt);
+  if(window.__mk95Registrar){try{window.__mk95Registrar(txt);}catch(e95){}}
 }
 function logado(){
   var gate=document.getElementById("mkGate49");
@@ -8570,6 +8571,7 @@ async function enviar(bruto){
   if(!logado()){responder("Faça login na Central primeiro. Sem login, eu não consulto nem modifico nada.","aviso");return;}
   msg("dele",t);texto.value="";texto.style.height="auto";
   estado("pensando","pensando…");
+  if(window.__mk95Antes){try{if(await window.__mk95Antes(t))return;}catch(e95){}}
   var cmd=mkIaClassificar(t);
   if(cmd.tipo==="leitura"){await executarLeitura(cmd.acao,t);return;}
   if(cmd.tipo==="modificacao"){
@@ -8619,7 +8621,7 @@ micBtn.onclick=function(){
     ouvindo.start();
   }catch(e){ouvindo=null;responder("Não consegui abrir o microfone agora. Escreva pra mim que eu executo igual.","aviso");}
 };
-window.__mkIa={classificar:mkIaClassificar,enviar:enviar,abrir:abrirChat};
+window.__mkIa={classificar:mkIaClassificar,enviar:enviar,abrir:abrirChat,responder:responder};
 })();
 </script>
 
@@ -9814,6 +9816,177 @@ function iniciar(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciar);
 else iniciar();
 window.__mk94={getFixa:function(){return fixa;},fixarComPos:fixarComPos,ehComputador:ehComputador,enviarFixa:enviarFixa};
+})();
+</script>
+<script id="v95-aprenda-comigo-js">
+(function(){
+"use strict";
+/* ===== v95 (dono 31/12 08:33): assistente APRENDE COMIGO de verdade.
+   Tudo que ele fala: guarda a pergunta do jeito dele (aparelho +
+   Servidor MK). Pergunta que ele ja ensinou (ou que a internet ja
+   respondeu): responde na hora do banco aprendido. Nao sabe: o fluxo
+   normal pesquisa na internet; nao achou resumo: pergunta
+   "Claudinho, mano, eu nao sei como te responder isso. Me fala."
+   Ele ensina, guarda cravado e da proxima vez responde certinho. */
+var LS_APRENDIDO="mk-assistente-aprendido",LS_PERGUNTAS="mk-assistente-perguntas";
+function cfg(){try{return (typeof mk64Cfg==="function")?mk64Cfg():{};}catch(e){return{};}}
+function base(){var c=cfg();return String(c.url||"https://servidor.mkaudiovisualoficial.com.br").replace(/\/+$/,"");}
+async function api(rota,op){
+  var c=cfg();op=op||{};op.headers=Object.assign({},op.headers||{},{"X-MK-Chave":String(c.chave||"")});
+  var r=await fetch(base()+rota,op);var t=await r.text();
+  if(!r.ok)throw new Error("servidor "+r.status);
+  try{return JSON.parse(t);}catch(e){return t;}
+}
+function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+  .replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();}
+var PARADAS={o:1,a:1,os:1,as:1,de:1,do:1,da:1,dos:1,das:1,em:1,no:1,na:1,um:1,uma:1,e:1,que:1,qual:1,quais:1,como:1,quando:1,onde:1,quem:1,por:1,para:1,pra:1,me:1,te:1,se:1,eh:1,ta:1,esta:1,isso:1,ai:1,ne:1,mano:1,macho:1,oxente:1,visse:1};
+function tokens(s){return norm(s).split(" ").filter(function(w){return w.length>2&&!PARADAS[w];});}
+function semelhanca(a,b){
+  var ta=tokens(a),tb=tokens(b);if(!ta.length||!tb.length)return 0;
+  var conj={};tb.forEach(function(w){conj[w]=1;});
+  var iguais=ta.filter(function(w){return conj[w];}).length;
+  return iguais/Math.max(ta.length,tb.length);
+}
+function lerLS(chave){try{return JSON.parse(localStorage.getItem(chave)||"[]");}catch(e){return[];}}
+function gravarLS(chave,v){try{localStorage.setItem(chave,JSON.stringify(v));}catch(e){}}
+var aprendido=lerLS(LS_APRENDIDO),perguntas=lerLS(LS_PERGUNTAS);
+var aguardandoEnsino=null,ultimaPergunta="",respondendo95=false;
+async function salvarServidor(chaveDoc,itens){
+  await api("/api/documentos",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({sistema:"assistente-aprendizado",chave:chaveDoc,
+      dados:{itens:itens,atualizado_em:new Date().toISOString()}})});
+}
+var timerSalvar=null;
+function agendarSalvar(){
+  if(timerSalvar)clearTimeout(timerSalvar);
+  timerSalvar=setTimeout(function(){
+    salvarServidor("aprendizado",aprendido.slice(-300)).catch(function(){});
+    salvarServidor("perguntas",perguntas.slice(-200)).catch(function(){});
+  },1200);
+}
+function mesclar(local,remoto,chaveItem){
+  var vistos={},saida=[];
+  (local||[]).concat(remoto||[]).forEach(function(x){
+    if(!x)return;var k=norm(x[chaveItem]||"")+"|"+norm(x.resposta||"");
+    if(vistos[k])return;vistos[k]=1;saida.push(x);
+  });
+  return saida;
+}
+async function carregarServidor(){
+  try{
+    var j=await api("/api/documentos?sistema=assistente-aprendizado&limite=10");
+    ((j&&j.documentos)||[]).forEach(function(d){
+      if(!d||!d.dados||!Array.isArray(d.dados.itens))return;
+      if(d.chave==="aprendizado")aprendido=mesclar(aprendido,d.dados.itens,"pergunta");
+      if(d.chave==="perguntas")perguntas=mesclar(perguntas,d.dados.itens,"pergunta");
+    });
+    gravarLS(LS_APRENDIDO,aprendido.slice(-300));
+    gravarLS(LS_PERGUNTAS,perguntas.slice(-200));
+  }catch(e){/* sem servidor agora: vale o banco deste aparelho */}
+}
+function responder95(txt){
+  if(window.__mkIa&&window.__mkIa.responder){respondendo95=true;
+    try{window.__mkIa.responder(txt,null,null);}finally{respondendo95=false;}}
+}
+function guardarPergunta(t){
+  perguntas.push({pergunta:t,quando:new Date().toISOString()});
+  perguntas=perguntas.slice(-200);gravarLS(LS_PERGUNTAS,perguntas);agendarSalvar();
+}
+function ensinar(pergunta,resposta,fonte){
+  var item={pergunta:pergunta,resposta:resposta,fonte:fonte||"Claudinho ensinou",
+    quando:new Date().toISOString()};
+  aprendido=aprendido.filter(function(x){return norm(x.pergunta)!==norm(pergunta);});
+  aprendido.push(item);aprendido=aprendido.slice(-300);
+  gravarLS(LS_APRENDIDO,aprendido);agendarSalvar();
+  return item;
+}
+function acharAprendido(t){
+  var melhor=null,nota=0;
+  aprendido.forEach(function(x){
+    var n=(norm(x.pergunta)===norm(t))?1:semelhanca(t,x.pergunta);
+    if(n>nota){nota=n;melhor=x;}
+  });
+  return nota>=0.6?melhor:null;
+}
+window.__mk95Antes=async function(t){
+  ultimaPergunta=t;guardarPergunta(t);
+  var n=norm(t);
+  /* ele esta ensinando a pergunta que ficou pendente */
+  if(aguardandoEnsino){
+    var pendente=aguardandoEnsino;aguardandoEnsino=null;
+    if(/^(deixa pra la|cancela|esquece|depois|nao sei|sei nao)\b/.test(n)){
+      responder95("Beleza, Claudinho, deixo essa pra depois, visse. Quando tu quiser me ensinar, é só falar: aprende comigo. Tá ligado, macho?");
+      return true;
+    }
+    ensinar(pendente,t,"Claudinho ensinou");
+    responder95("Aprendi, Claudinho, arretado! Guardei do teu jeito, visse, cravado no teu Servidor MK:\n"
+      +"Pergunta: "+pendente+"\nResposta: "+t
+      +"\nDa próxima vez que tu perguntar isso, eu respondo certinho na hora, sem pesquisar. Tá ligado, macho?");
+    return true;
+  }
+  /* ensino direto: "quando eu perguntar X responde Y" / "aprende: X = Y" */
+  var m=t.match(/quando eu perguntar\s+(.+?)\s+(?:tu\s+)?(?:responde|fala|diz)\s+(.+)/i)
+    ||t.match(/^(?:aprende comigo|aprende|guarda isso|anota ai|anota aí)[:\s]+(.+?)\s*(?:=|:|é|eh)\s+(.+)/i);
+  if(m&&m[1]&&m[2]){
+    ensinar(m[1].trim(),m[2].trim(),"Claudinho ensinou");
+    responder95("Aprendi, Claudinho! Guardei no teu Servidor MK, do teu jeito, visse:\nPergunta: "
+      +m[1].trim()+"\nResposta: "+m[2].trim()+"\nPergunta de novo pra tu ver eu respondendo, macho.");
+    return true;
+  }
+  if(/o que (voce|tu) (ja )?aprendeu|suas perguntas guardadas|perguntas que (voce|tu) guardou|aprenda comigo/.test(n)){
+    if(!aprendido.length){
+      responder95("Ainda não aprendi nada contigo, Claudinho, visse. Me pergunta qualquer coisa: se eu não souber, pesquiso na internet; se não achar, te pergunto e tu me ensina do teu jeito. Aí eu guardo cravado no teu Servidor MK e da próxima vez respondo na hora, macho. Já guardei "+perguntas.length+" pergunta(s) tua(s) do jeito que tu fala.");
+      return true;
+    }
+    var linhas=aprendido.slice(-15).map(function(x,i){
+      return (i+1)+") "+x.pergunta+" → "+String(x.resposta).slice(0,140)+" ("+x.fonte+")";});
+    responder95("Isso aqui eu já aprendi contigo, Claudinho, guardado no teu Servidor MK, visse:\n"
+      +linhas.join("\n")+"\nE já guardei "+perguntas.length+" pergunta(s) tua(s), do jeito que tu fala, pra ir aprendendo teu jeito, macho.");
+    return true;
+  }
+  /* ja sabe: responde do banco aprendido, sem pesquisar de novo */
+  var achado=acharAprendido(t);
+  if(achado){
+    responder95((achado.fonte==="internet"
+      ?"Isso eu já pesquisei pra tu e guardei, Claudinho, visse:\n"
+      :"Isso tu mesmo me ensinou, Claudinho, e eu guardei do teu jeito, visse:\n")+achado.resposta);
+    return true;
+  }
+  return false; /* nao sabe: fluxo normal (sistemas / internet) */
+};
+window.__mk95Registrar=function(txt){
+  if(respondendo95)return;
+  var s=String(txt||"");
+  if(s.indexOf("Achei na internet")===0&&ultimaPergunta){
+    /* aprende com a pesquisa: da proxima vez responde do banco */
+    var resumo=s.split("\n").slice(1,4).join("\n").trim();
+    if(resumo)ensinar(ultimaPergunta,resumo+"\n(pesquisado na internet e guardado no Servidor MK)","internet");
+    return;
+  }
+  if(s.indexOf("não veio resumo pronto")>=0&&ultimaPergunta){
+    aguardandoEnsino=ultimaPergunta;
+    setTimeout(function(){
+      responder95("Claudinho, mano, eu não sei como te responder isso, visse. Pesquisei na internet e não achei a resposta pronta. Me fala do teu jeito, que eu guardo cravado no teu Servidor MK e da próxima vez respondo certinho, tá ligado?");
+    },600);
+  }
+};
+function chipAprenda(){
+  var cx=document.getElementById("mkIaChips");
+  if(!cx||document.getElementById("mk95Chip"))return;
+  var b=document.createElement("button");
+  b.type="button";b.id="mk95Chip";b.textContent="🎓 Aprenda comigo";
+  b.onclick=function(){if(window.__mkIa&&window.__mkIa.enviar)
+    window.__mkIa.enviar("o que você já aprendeu comigo?");};
+  cx.appendChild(b);
+}
+function iniciar(){chipAprenda();carregarServidor();
+  var tent=0,t=setInterval(function(){tent++;chipAprenda();
+    if(document.getElementById("mk95Chip")||tent>20)clearInterval(t);},1500);}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciar);
+else iniciar();
+window.__mk95={ensinar:ensinar,acharAprendido:acharAprendido,semelhanca:semelhanca,
+  getAprendido:function(){return aprendido;},getPerguntas:function(){return perguntas;},
+  getAguardando:function(){return aguardandoEnsino;}};
 })();
 </script>
 </body>
