@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v99 — Painel Corporativo</title>
+<title>Central MK v100 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -29,7 +29,7 @@
   try{
     if(window.caches&&caches.keys)caches.keys().then(function(ks){
       ks.forEach(function(k){
-        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v99-marcacao')caches.delete(k);
+        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v100-mk-jogos')caches.delete(k);
       });
     }).catch(function(){});
   }catch(e){}
@@ -596,7 +596,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v99</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v100</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -1598,7 +1598,7 @@ var SISTEMAS_LOGIN_CATALOGO = [
   ["central-uso-mk", "Central de Uso MK"], ["mk-contratos", "MK Contratos"],
   ["mk-360", "MK Captura 360", 1], ["galeria-virtual", "Galeria Virtual MK"],
   ["mk-links", "MK Links"], ["mk-series", "MK Séries"],
-  ["bingo", "MK Bingos", 1], ["mk-fiado", "MK Fiado — Cobrança no WhatsApp"],
+  ["bingo", "MK Bingos", 1], ["mk-jogos", "MK Jogos", 1], ["mk-fiado", "MK Fiado — Cobrança no WhatsApp"],
   ["controle-de-ponto", "Controle de Ponto"], ["refeicoes", "Controle de Refeições", 1],
   ["treinamento-ead", "Treinamento EAD"], ["analise-perfil", "Análise de Perfil Comportamental", 1],
   ["contratacao-mk", "Contratação MK — Admissão Digital"], ["mk-agenda", "MK Agenda — Barbearia, Salão e Unhas"],
@@ -4578,6 +4578,7 @@ var LN_CATALOGO = [
   {cat:"MK Audiovisual", codigo:"mk-links", nome:"MK Links", desc:"Links e aplicativos para baixar", ico:"🔗", sub:"links", estado:"ok", atual:"https://links.mkaudiovisualoficial.com.br/"},
   {cat:"MK Audiovisual", codigo:"mk-series", nome:"MK Séries", desc:"Séries em português", ico:"🍿", sub:"series", estado:"ok", atual:"https://series.mkaudiovisualoficial.com.br/"},
   {cat:"MK Audiovisual", codigo:"bingo", nome:"MK Bingos", desc:"Cartela automática, sem login", ico:"🎱", sub:"bingo", estado:"ok", atual:"https://bingo.mkaudiovisualoficial.com.br/"},
+  {cat:"MK Audiovisual", codigo:"mk-jogos", nome:"MK Jogos", desc:"Bingo, Pegadinha, Batalha de Música e Stop online, sem login", ico:"🎮", sub:"jogos", estado:"ok", atual:"https://jogos.mkaudiovisualoficial.com.br/"},
   {cat:"MK Audiovisual", codigo:"mk-fiado", nome:"MK Fiado — Cobrança no WhatsApp", desc:"Fiado, cobrança diária e recibo em PDF", ico:"💸", sub:"fiado", estado:"ok", atual:"https://fiado.mkaudiovisualoficial.com.br/", extra:{rotulo:"Apresentação de venda", url:"https://fiado.mkaudiovisualoficial.com.br/apresentacao/"}},
   {cat:"Trabalho — REP / Sabesp", codigo:"controle-de-ponto", nome:"Controle de Ponto", desc:"Batida pelo rosto e arquivo AFDT", ico:"🕐", sub:"ponto", estado:"ok", atual:"https://ponto.mkaudiovisualoficial.com.br/"},
   {cat:"Trabalho — REP / Sabesp", codigo:"refeicoes", nome:"Controle de Refeições", desc:"Marmitas, VR e pedido pelo link", ico:"🍱", sub:"refeicoes", estado:"ok", atual:"https://refeicoes.mkaudiovisualoficial.com.br/"},
@@ -7831,6 +7832,7 @@ function mkIaClassificar(texto){
    ["servidor",["servidor mk","o servidor","servidor da mk"]],
    ["login",["login","senha","rosto","facial","permissao por aba","criar acesso"]],
    ["bingo",["bingo","bingos"]],
+   ["jogos",["mk jogos","jogos","pegadinha","batalha de musica","jogo stop"]],
    ["contrato",["contrato","contratos","assinar","assinatura","recibo"]],
    ["fiado",["fiado","cobranca","cobrar cliente","devedor"]],
    ["refeicoes",["marmita","refeicao","refeicoes","almoco da turma"]],
@@ -8083,6 +8085,7 @@ var AJUDAS={
 "central":"Central de Uso é o teu controle, mano: logins e permissão por aba, travar ou destravar sistema, Servidor MK, mapa ao vivo e rastreamento, TV do computador, códigos, avisos e backup. Tudo que é do servidor fica dentro da área Servidor, escondido da frente. A Central não entra no travar todos, pra tu nunca ficar trancado fora.",
 "servidor":"Servidor MK, sincero contigo: endereço fixo, ponte com vigia que religa sozinha se cair, sem clique teu. Ele só pode cair por falta de energia ou de internet; outro erro tem que ser verificado e corrigido. Cabo de rede no computador é a solução definitiva, Wi-Fi oscila. Não fecha as janelas pretas, minimizar pode. Antes de mexer em sistema funcionando: ponto de retorno e te avisar.",
 "login":"Login é regra tua, visse: criação só aqui na Central, com permissão por aba pra cada pessoa. Tua chave mestre entra em todos com todas as abas. Rosto é opcional, só na tela de login, abaixo de login e senha, e some depois de logar. Onde tu não botou login, não se inventa: bingo, foto, marmita e análise abrem direto. Esqueceu a senha: vira solicitação aqui na Central e só tu aprova a troca.",
+"jogos":"MK Jogos: Bingo, Perguntas Pegadinha, Batalha de Música e Stop online num aplicativo só, com voz interagindo e pontuação. Abre sem login em jogos.mkaudiovisualoficial.com.br, tá ligado.",
 "bingo":"MK Bingos: jogador e orador entram sem login, só a área do dono pede login da Central. Voz gravada chamando os números, do um ao setenta e cinco. E a regra é firme: aposta em dinheiro não entra, tá ligado.",
 "contrato":"MK Contratos: contrato assinado trava a data e fica pesquisável. Cliente recebe o link, vê só o contrato dele, sem login, assina com a caneta azul na tela e a cópia assinada cai no Servidor MK. Recibo não precisa de contrato, preenche manual.",
 "fiado":"MK Fiado: cobrança no WhatsApp, duas vezes por dia até o cliente dar posição. Baixa parcial ou total visível, recibo em PDF com a logo da loja. Primeiro cadastro do cliente inicia o teste de dois dias. Cliente só solicita plano ou pacote; só a Administração MK libera. Tudo da MK fica oculto, só administrador vê.",
@@ -8129,6 +8132,7 @@ var CATALOGO_SISTEMAS=[
 ["Central de Uso","teu controle: logins, travas, servidor, mapa, TV, códigos","senha de administrador"],
 ["Servidor MK","principal de tudo, endereço fixo, vigia religa sozinha","chave automática"],
 ["MK Bingos","jogador e orador sem login, voz gravada 1 a 75, sem aposta","sem login"],
+["MK Jogos","Bingo, Perguntas Pegadinha, Batalha de Música e Stop online com voz","sem login"],
 ["MK Contratos","link pro cliente assinar, cópia cai no Servidor MK","cliente sem login"],
 ["MK Fiado","cobrança no WhatsApp 2x ao dia, recibo PDF","uso sem login"],
 ["Refeições (marmita)","lista única, tudo liberado inclusive administração","sem senha"],
@@ -9009,6 +9013,7 @@ var APPS=[
 ["Central de Uso","https://central.mkaudiovisualoficial.com.br/","Central · senha de administrador"],
 ["Servidor MK","https://servidor.mkaudiovisualoficial.com.br/api/saude","principal · chave automática"],
 ["MK Bingos","https://bingo.mkaudiovisualoficial.com.br/","Servidor MK · sem login jogador"],
+["MK Jogos","https://jogos.mkaudiovisualoficial.com.br/","Bingo · Pegadinha · Batalha · Stop · sem login"],
 ["MK Contratos","https://contrato.mkaudiovisualoficial.com.br/","Servidor MK · cliente sem login"],
 ["MK Fiado","https://fiado.mkaudiovisualoficial.com.br/","uso sem login · local no aparelho"],
 ["Refeições (marmita)","https://refeicoes.mkaudiovisualoficial.com.br/","sem senha, tudo liberado"],
