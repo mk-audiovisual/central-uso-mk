@@ -1,5 +1,5 @@
-/* Central MK — Service Worker v104: aba Servidor unica e publicacao no Servidor MK */
-var CACHE = "central-uso-v104-qr-excluir";
+/* Central MK — Service Worker v106: aba Servidor unica e publicacao no Servidor MK */
+var CACHE = "central-uso-v106-previa-celular";
 var FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-180.png", "favicon-32.png", "tutorial-central.mp4", "mk-push.js", "mk-presenca.js"];
 self.addEventListener("install", function (e) {
   e.waitUntil(

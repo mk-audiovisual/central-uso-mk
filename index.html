@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v104 — Painel Corporativo</title>
+<title>Central MK v106 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -30,7 +30,7 @@
   try{
     if(window.caches&&caches.keys)caches.keys().then(function(ks){
       ks.forEach(function(k){
-        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v104-qr-excluir')caches.delete(k);
+        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v106-previa-celular')caches.delete(k);
       });
     }).catch(function(){});
   }catch(e){}
@@ -597,7 +597,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v104</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v106</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -1644,8 +1644,12 @@ function renderSistemas(list){
       '<div class="lab-acoes">'+
       (s.link?'<a class="lab-abrir" href="'+labEsc(s.link)+'" target="_blank" rel="noopener">Abrir</a>'+
         '<button type="button" class="lab-copiar" data-lab-copiar="'+labEsc(s.link)+'" onclick="labCopiar(this)">Copiar</button>'+
-        '<button type="button" class="mk104-qr" data-nome="'+labEsc(s.nome)+'" data-link="'+labEsc(s.link)+'" onclick="mk104Qr(this)">QR Code</button>':"")+
+        '<button type="button" class="mk104-qr" data-nome="'+labEsc(s.nome)+'" data-link="'+labEsc(s.link)+'" onclick="mk104Qr(this)">QR Code</button>'
+        :'<button type="button" class="lab-abrir" onclick="mk105SemLink(this)" data-nome="'+labEsc(s.nome)+'">Abrir</button>'+
+        '<button type="button" class="lab-copiar" onclick="mk105SemLink(this)" data-nome="'+labEsc(s.nome)+'">Copiar</button>'+
+        '<button type="button" class="mk104-qr" onclick="mk105SemLink(this)" data-nome="'+labEsc(s.nome)+'">QR Code</button>')+
       '<button type="button" class="mk104-excluir" data-nome="'+labEsc(s.nome)+'" data-codigo="'+labEsc(s.codigo||"")+'" data-link="'+labEsc(s.link||"")+'" data-origem="'+labEsc(s.origem||"")+'" onclick="mk104Excluir(this)">Excluir</button>'+
+      '<button type="button" class="mk105-publicar" data-nome="'+labEsc(s.nome)+'" data-codigo="'+labEsc(s.codigo||"")+'" data-desc="'+labEsc(s.desc||"")+'" data-link="'+labEsc(s.link||"")+'" onclick="mk105AbrirPublicar(this)">Publicar</button>'+
       (s.noBanco&&!s.semTrava?'<button type="button" class="'+(s.travado?"lab-destravar":"lab-travar")+'" onclick="toggleTrava(\''+labEsc(s.codigo)+'\','+(!s.travado)+')">'+(s.travado?"Destravar":"Travar")+'</button>':"")+
       '</div></article>';
   }).join("");
@@ -5794,6 +5798,185 @@ main{padding-top:4px!important;padding-bottom:18px!important}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mover);
 })();
 </script>
+
+<!-- v105: Publicar em todos os cards do Laboratorio (02/01/2027) -->
+<style id="v105-publicar-css">
+.mk105-publicar{background:linear-gradient(135deg,#16a34a,#4ade80);color:#06130a;border:0}
+.mk105-fundo{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:99999;display:none;align-items:center;justify-content:center;padding:14px}
+.mk105-caixa{background:#111827;color:#e5edf5;border:1px solid #d4af37;border-radius:18px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:20px}
+.mk105-caixa h2{color:#f5d67b;margin:0 0 8px}.mk105-caixa label{display:block;margin:12px 0 5px;font-weight:800}
+.mk105-caixa input,.mk105-caixa textarea{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #475569;background:#020617;color:#fff}
+.mk105-destino{display:grid;gap:8px;margin-top:8px}.mk105-destino label{border:1px solid #475569;border-radius:12px;padding:12px;margin:0;font-weight:700}
+.mk105-destino input{width:auto;margin-right:8px}.mk105-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.mk105-acoes button{flex:1;padding:13px;border-radius:12px;border:0;font-weight:900;cursor:pointer}
+.mk105-ok{background:linear-gradient(135deg,#d4af37,#f5d67b);color:#171106}.mk105-cancelar{background:#334155;color:#fff}
+#mk105Resultado{margin-top:14px;line-height:1.55;word-break:break-word}
+</style>
+<div class="mk105-fundo" id="mk105Fundo" role="dialog" aria-modal="true" aria-label="Publicar sistema do Laboratório">
+ <div class="mk105-caixa">
+  <h2>🚀 Publicar sistema</h2>
+  <div>Confira os dados, escolha o arquivo e onde publicar.</div>
+  <label for="mk105Nome">Nome do sistema</label><input id="mk105Nome" autocomplete="off">
+  <label for="mk105Slug">Endereço / slug (letras, números e hífen)</label><input id="mk105Slug" autocomplete="off">
+  <label for="mk105Desc">Descrição</label><textarea id="mk105Desc" rows="3"></textarea>
+  <label for="mk105Arquivo">Arquivo do sistema (.zip com index.html ou .html)</label>
+  <input id="mk105Arquivo" type="file" accept=".zip,.html,.htm,application/zip,text/html">
+  <label>Onde publicar?</label>
+  <div class="mk105-destino">
+   <label><input type="radio" name="mk105Destino" value="servidor" checked>🖥️ Só no Servidor MK</label>
+   <label><input type="radio" name="mk105Destino" value="github">🐙 GitHub na conta da MK</label>
+   <label><input type="radio" name="mk105Destino" value="hibrido">🔀 Híbrido: GitHub MK + Servidor MK</label>
+  </div>
+  <div id="mk105Resultado" aria-live="polite"></div>
+  <div class="mk105-acoes">
+   <button type="button" class="mk105-cancelar" onclick="mk105Fechar()">Cancelar</button>
+   <button type="button" class="mk105-ok" id="mk105Btn" onclick="mk105Publicar()">Publicar agora</button>
+  </div>
+ </div>
+</div>
+<script id="v105-publicar-js">
+function mk105SemLink(btn){alert('"'+(btn.getAttribute("data-nome")||"Este sistema")+'" ainda não tem link publicado. Toque em Publicar, escolha o arquivo e publique primeiro. Depois Abrir, Copiar e QR Code funcionam com o link novo.');}
+function mk105Fechar(){document.getElementById("mk105Fundo").style.display="none";}
+async function mk105AbrirPublicar(btn){
+  if(typeof garantirAdminTrava==="function"&&!(await garantirAdminTrava("publicar sistema")))return;
+  var nome=btn.getAttribute("data-nome")||"",codigo=btn.getAttribute("data-codigo")||"";
+  document.getElementById("mk105Nome").value=nome;
+  document.getElementById("mk105Slug").value=(typeof v101SlugDe==="function"?v101SlugDe(codigo||nome):"");
+  document.getElementById("mk105Desc").value=btn.getAttribute("data-desc")||"";
+  document.getElementById("mk105Arquivo").value="";
+  document.getElementById("mk105Resultado").innerHTML=btn.getAttribute("data-link")?("Link atual: "+v101Esc(btn.getAttribute("data-link"))):"Ainda sem link publicado.";
+  document.getElementById("mk105Fundo").style.display="flex";
+}
+async function mk105Publicar(){
+  var nome=document.getElementById("mk105Nome").value.trim();
+  var slug=document.getElementById("mk105Slug").value.trim();
+  var desc=document.getElementById("mk105Desc").value.trim();
+  var arq=document.getElementById("mk105Arquivo").files[0];
+  var destino=document.querySelector('input[name="mk105Destino"]:checked').value;
+  var res=document.getElementById("mk105Resultado"),btn=document.getElementById("mk105Btn");
+  if(!nome){res.textContent="Coloque o nome do sistema.";return;}
+  if(!/^[a-z0-9][a-z0-9-]{0,39}$/.test(slug)){res.textContent="Slug inválido: só letras minúsculas, números e hífen.";return;}
+  if(!arq){res.textContent="Escolha o arquivo .zip ou .html.";return;}
+  if(!/\.(zip|html?)$/i.test(arq.name)){res.textContent="Arquivo precisa ser .zip ou .html.";return;}
+  if(!window.__mk106HibridoGithub&&!confirm('Publicar "'+nome+'" '+(destino==="github"?"no GitHub na conta da MK":destino==="hibrido"?"híbrido (GitHub MK + Servidor MK)":"só no Servidor MK")+'?'))return;
+  btn.disabled=true;res.textContent="Publicando…";
+  try{
+    if(destino==="github"||(destino==="hibrido"&&window.__mk106HibridoGithub)){window.__mk106HibridoGithub=false;
+      /* Central nao guarda chave do GitHub: registra pedido real e diz a verdade. */
+      var pedido={nome:nome,slug:slug,descricao:desc,arquivo:arq.name,tamanho:arq.size,destino:"github-conta-mk",estado:"aguardando-publicacao-muse",pedido_em:new Date().toISOString()};
+      var gravou=false;
+      try{
+        await v101Api("/api/documentos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sistema:"central-publicacoes",chave:slug,dados:pedido})});
+        gravou=true;
+      }catch(e){}
+      if(!gravou){var fila=[];try{fila=JSON.parse(localStorage.getItem("mk105-publicacoes")||"[]");}catch(e){}fila.push(pedido);localStorage.setItem("mk105-publicacoes",JSON.stringify(fila));}
+      res.innerHTML="📩 <b>Pedido registrado "+(gravou?"no Servidor MK":"neste aparelho")+".</b><br>Resultado sincero: <b>ainda NÃO foi publicado no GitHub</b>, porque a Central não guarda chave do GitHub. A Muse publica na conta MK (repositório <b>mk-audiovisual/"+v101Esc(slug)+"</b>) usando o arquivo escolhido e confirma o link. Nada foi fingido.";
+      return;
+    }
+    if(typeof v101Chave!=="function"||!v101Chave())throw new Error("Este aparelho ainda não está ligado ao Servidor MK. Ligue na aba Servidor.");
+    var corpo=/\.html?$/i.test(arq.name)?v101ZipDeUmHtml(new Uint8Array(await arq.arrayBuffer())):arq;
+    var r=await new Promise(function(resolve,reject){
+      var xhr=new XMLHttpRequest();xhr.open("POST",v101Base()+"/api/publicacao/"+encodeURIComponent(slug),true);
+      xhr.setRequestHeader("X-MK-Chave",v101Chave());xhr.setRequestHeader("Content-Type","application/zip");
+      xhr.onload=function(){var j=null;try{j=JSON.parse(xhr.responseText);}catch(e){}
+        if(xhr.status>=200&&xhr.status<300)resolve(j||{});
+        else{var err=new Error((j&&(j.erro||j.motivo))||("O servidor respondeu "+xhr.status+"."));err.status=xhr.status;reject(err);}};
+      xhr.onerror=function(){reject(new Error("Falha de rede. O Servidor MK respondeu?"));};
+      xhr.send(corpo);
+    });
+    var link=v101Base()+"/sistemas/"+slug+"/";
+    if(desc&&typeof v101Descricoes==="function"){var d=v101Descricoes();d[slug]=desc;try{localStorage.setItem("v101-descricoes",JSON.stringify(d));}catch(e){}}
+    res.innerHTML="✅ <b>Publicado no Servidor MK</b> · "+v101Esc(nome)+" v"+v101Esc(r.versao||"")+"<br>Link: <a href=\""+v101Esc(link)+"\" target=\"_blank\" rel=\"noopener\">"+v101Esc(link)+"</a>";
+    if(destino==="hibrido"){window.__mk106HibridoGithub=true;var antes=res.innerHTML;await mk105Publicar();res.innerHTML=antes+"<hr>"+res.innerHTML;}
+    if(typeof v101ListarPublicados==="function")v101ListarPublicados();
+  }catch(e){
+    res.innerHTML=(e.status===404?"⏳ <b>Pendente: ponte v43 ainda não instalada.</b> Nada foi publicado agora.":"❌ <b>Não publicou:</b> "+v101Esc(e.message));
+  }finally{btn.disabled=false;}
+}
+document.getElementById("mk105Fundo").addEventListener("click",function(e){if(e.target===this)mk105Fechar();});
+</script>
+
+
+<!-- v106: previa lateral formato celular ao clicar sistema + publicar hibrido -->
+<style id="v106-previa-css">
+#mk106Fundo{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99998;display:none}
+#mk106Drawer{position:fixed;top:0;right:0;height:100dvh;width:min(430px,96vw);background:#0b1220;border-left:2px solid #d4af37;z-index:99999;transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column;box-shadow:-18px 0 40px rgba(0,0,0,.5)}
+#mk106Drawer.aberto{transform:none}
+.mk106-topo{display:flex;align-items:center;gap:8px;padding:12px;border-bottom:1px solid rgba(212,175,55,.4)}
+.mk106-topo b{flex:1;color:#f5d67b;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mk106-topo button,.mk106-acoes button{border:0;border-radius:10px;padding:9px 10px;font-weight:900;cursor:pointer;background:#1e293b;color:#e5edf5}
+.mk106-fone{flex:1;margin:12px auto;width:min(390px,92%);border:10px solid #111;border-radius:36px;overflow:hidden;background:#fff;position:relative;box-shadow:0 0 0 2px #334155}
+.mk106-fone iframe{width:100%;height:100%;border:0;display:block}
+#mk106Aviso{position:absolute;inset:0;background:#111827;color:#e5edf5;display:none;align-items:center;justify-content:center;text-align:center;padding:22px;line-height:1.55}
+#mk106Aviso button{background:linear-gradient(135deg,#d4af37,#f5d67b);color:#171106;border:0;border-radius:12px;padding:13px 18px;font-weight:900;cursor:pointer;margin-top:14px}
+.mk106-acoes{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 14px}
+.mk106-acoes button{flex:1;min-width:70px}
+.mk106-acoes .mk106-pub{background:linear-gradient(135deg,#16a34a,#4ade80);color:#06130a}
+.mk106-acoes .mk106-exc{background:rgba(225,29,72,.18);color:#fda4af}
+.ln-card,.lab-card{cursor:pointer}
+</style>
+<div id="mk106Fundo" onclick="mk106Fechar()"></div>
+<aside id="mk106Drawer" aria-label="Prévia do sistema em formato celular">
+ <div class="mk106-topo"><b id="mk106Nome">Sistema</b>
+  <button type="button" onclick="mk106TelaCheia()" title="Abrir em tela cheia">⛶ Tela cheia</button>
+  <button type="button" onclick="mk106Fechar()" title="Fechar prévia">✕ Fechar</button></div>
+ <div class="mk106-fone">
+  <iframe id="mk106Frame" title="Prévia do sistema" allow="camera; microphone; geolocation; fullscreen"></iframe>
+  <div id="mk106Aviso"><div>⚠️ Este sistema <b>bloqueou a prévia</b> dentro da Central.<br>Ele continua funcionando abrindo direto.<br><button type="button" onclick="mk106AbrirDireto()">Abrir sistema</button></div></div>
+ </div>
+ <div class="mk106-acoes">
+  <button type="button" onclick="mk106Acao('qr')">QR Code</button>
+  <button type="button" onclick="mk106Acao('copiar')">Copiar</button>
+  <button type="button" class="mk106-pub" onclick="mk106Acao('publicar')">Publicar</button>
+  <button type="button" class="mk106-exc" onclick="mk106Acao('excluir')">Excluir</button>
+ </div>
+</aside>
+<script id="v106-previa-js">
+var MK106={nome:"",link:"",codigo:"",desc:"",origem:"",timer:null};
+function mk106Fechar(){document.getElementById("mk106Drawer").classList.remove("aberto");document.getElementById("mk106Fundo").style.display="none";document.getElementById("mk106Frame").src="about:blank";clearTimeout(MK106.timer);}
+function mk106AbrirDireto(){if(MK106.link)window.open(MK106.link,"_blank","noopener");}
+function mk106TelaCheia(){var d=document.getElementById("mk106Drawer");if(d.requestFullscreen)d.requestFullscreen().catch(mk106AbrirDireto);else mk106AbrirDireto();}
+function mk106Botao(){var b=document.createElement("button");b.setAttribute("data-nome",MK106.nome);b.setAttribute("data-link",MK106.link);b.setAttribute("data-codigo",MK106.codigo);b.setAttribute("data-desc",MK106.desc);b.setAttribute("data-origem",MK106.origem);return b;}
+function mk106Acao(tipo){
+  if(tipo==="qr"){if(!MK106.link)return mk105SemLink(mk106Botao());return mk104Qr(mk106Botao());}
+  if(tipo==="copiar"){if(!MK106.link)return mk105SemLink(mk106Botao());
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(MK106.link).then(function(){alert("Link copiado.");},function(){prompt("Copie o link:",MK106.link);});
+    else prompt("Copie o link:",MK106.link);return;}
+  if(tipo==="publicar"){mk106Fechar();return mk105AbrirPublicar(mk106Botao());}
+  if(tipo==="excluir"){return mk104Excluir(mk106Botao());}
+}
+function mk106Abrir(nome,link,codigo,desc,origem){
+  MK106={nome:nome||"Sistema",link:link||"",codigo:codigo||"",desc:desc||"",origem:origem||"",timer:null};
+  document.getElementById("mk106Nome").textContent=MK106.nome;
+  document.getElementById("mk106Fundo").style.display="block";
+  document.getElementById("mk106Drawer").classList.add("aberto");
+  var fr=document.getElementById("mk106Frame"),av=document.getElementById("mk106Aviso");
+  av.style.display="none";
+  if(!MK106.link){fr.src="about:blank";av.querySelector("div").firstChild.textContent="";av.style.display="flex";
+    av.querySelector("div").innerHTML="🧪 <b>"+v101Esc(MK106.nome)+"</b> ainda não tem link publicado.<br>Toque em Publicar aqui embaixo para publicar.<br><button type=\"button\" onclick=\"mk106Acao('publicar')\">Publicar</button>";return;}
+  fr.src=MK106.link;
+  clearTimeout(MK106.timer);
+  MK106.timer=setTimeout(function(){
+    var bloqueado=false;
+    try{var h=fr.contentWindow.location.href;if(!h||h==="about:blank")bloqueado=true;}
+    catch(e){bloqueado=false;/* cross-origin carregou */}
+    if(bloqueado){av.querySelector("div").innerHTML="⚠️ Este sistema <b>bloqueou a prévia</b> dentro da Central.<br>Ele continua funcionando abrindo direto.<br><button type=\"button\" onclick=\"mk106AbrirDireto()\">Abrir sistema</button>";av.style.display="flex";}
+  },6000);
+}
+document.addEventListener("click",function(ev){
+  if(ev.target.closest("#mk106Drawer,#mk105Fundo,.mk104-fundo"))return;
+  var card=ev.target.closest(".ln-card,.lab-card");if(!card)return;
+  if(ev.target.closest("button"))return; /* botoes do card fazem a propria acao */
+  ev.preventDefault();
+  var nomeEl=card.querySelector(".ln-nome,.lab-nome");
+  var descEl=card.querySelector(".ln-desc,.lab-desc");
+  var btn=card.querySelector("[data-codigo],[data-link]");
+  var link=card.getAttribute("href")||(btn&&btn.getAttribute("data-link"))||"";
+  mk106Abrir(nomeEl?nomeEl.textContent.trim():"Sistema",link,btn?(btn.getAttribute("data-codigo")||""):"",descEl?descEl.textContent.trim():"",card.classList.contains("lab-card")?"Laboratório":"Meus Sistemas");
+},true);
+document.addEventListener("keydown",function(e){if(e.key==="Escape")mk106Fechar();});
+</script>
+
 </body></html>');
     w.document.close();
   }catch(e){g45Msg('Não consegui montar a folha: '+e.message,1);}}
