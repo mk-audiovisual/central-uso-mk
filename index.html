@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MK Systems v110 — Sistemas e aplicativos</title>
+<title>MK Systems v111 — Sistemas e aplicativos</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -31,7 +31,7 @@
   try{
     if(window.caches&&caches.keys)caches.keys().then(function(ks){
       ks.forEach(function(k){
-        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v110-mk-systems-logo')caches.delete(k);
+        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v111-melhorias')caches.delete(k);
       });
     }).catch(function(){});
   }catch(e){}
@@ -598,7 +598,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v110</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar o MK Systems neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair do MK Systems neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v111</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar o MK Systems neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair do MK Systems neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -6074,7 +6074,63 @@ function mk107Aba(aba){
   document.getElementById("mk107TabCodigo").classList.toggle("ativa",aba==="codigo");
 }
 function mk107Modelo(nome){
-  return "<!DOCTYPE html>\n<!-- versao 1 -->\n<html lang=\"pt-BR\"><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>"+nome+" v1</title>\n<style>body{margin:0;font-family:Arial,sans-serif;background:#0b1220;color:#fff;padding:24px}h1{color:#f5d67b}.caixa{background:#111827;border:1px solid #d4af37;border-radius:16px;padding:18px;margin:14px 0}button{background:linear-gradient(135deg,#d4af37,#f5d67b);border:0;border-radius:12px;padding:13px 18px;font-weight:900;cursor:pointer}.selo-v{background:#d4af37;color:#171106;border-radius:999px;padding:3px 10px;font-weight:900}</style></head>\n<body><h1>"+nome+" <span class=\"selo-v\">v1</span></h1>\n<div class=\"caixa\"><p>Edite este texto clicando nele na Central.</p><button>Botão</button></div>\n</body></html>";
+  return "<!DOCTYPE html>\n<!-- versao 1 -->\n<html lang=\"pt-BR\"><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>"+nome+" v1</title>\n<style>body{margin:0;font-family:Arial,sans-serif;background:#0b1220;color:#fff;padding:24px}h1{color:#f5d67b}.caixa{background:#111827;border:1px solid #d4af37;border-radius:16px;padding:18px;margin:14px 0}button{background:linear-gradient(135deg,#d4af37,#f5d67b);border:0;border-radius:12px;padding:13px 18px;font-weight:900;cursor:pointer}.selo-v{background:#d4af37;color:#171106;border-radius:999px;padding:3px 10px;font-weight:900}</style></head>\n<body><h1>"+nome+" <span class=\"selo-v\">v1</span></h1>\n<div class=\"caixa\"><p>Edite este texto clicando nele na Central.</p><button>Botão</button></div>\n
+<!-- MK Systems v111: saúde, busca, favoritos, histórico, voltar versão, avisos e leveza -->
+<style id="mk111-css">
+.appcard,.lab-card,.card{content-visibility:auto;contain-intrinsic-size:auto 180px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+#mk111Btn{position:fixed;left:14px;bottom:14px;z-index:9998;background:#111827;color:#f5c542;border:1px solid #f5c542;border-radius:999px;padding:10px 14px;font-weight:700;box-shadow:0 8px 24px #0008}
+#mk111Panel{position:fixed;inset:0 0 0 auto;width:min(420px,94vw);z-index:9999;background:#0b1020;color:#fff;transform:translateX(105%);transition:.25s;overflow:auto;padding:18px;box-shadow:-12px 0 32px #000a;font-family:system-ui}
+#mk111Panel.aberto{transform:none}#mk111Panel input{width:100%;padding:11px;border-radius:10px;border:1px solid #475569;background:#111827;color:#fff}
+#mk111Panel button{margin:4px 4px 4px 0;padding:8px 10px;border-radius:9px;border:1px solid #f5c542;background:#1f2937;color:#fff}
+.mk111-box{background:#111827;border:1px solid #334155;border-radius:14px;padding:12px;margin:12px 0}.mk111-item{padding:8px;border-bottom:1px solid #334155}
+</style>
+<button id="mk111Btn" type="button">⚡ Saúde e favoritos</button>
+<aside id="mk111Panel" aria-label="Melhorias MK Systems">
+<button id="mk111Close" type="button">✕ Fechar</button><h2>MK Systems v111</h2>
+<div class="mk111-box"><h3>🩺 Saúde numa tela</h3><div id="mk111Health">Conferindo…</div><button id="mk111Refresh" type="button">Atualizar saúde</button></div>
+<div class="mk111-box"><h3>🔎 Busca rápida</h3><input id="mk111Search" placeholder="Buscar sistema…"><div id="mk111Results"></div></div>
+<div class="mk111-box"><h3>⭐ Favoritos</h3><div id="mk111Favs"></div></div>
+<div class="mk111-box"><h3>↩ Histórico e voltar versão</h3><div id="mk111History"></div><div id="mk111Rollback"></div></div>
+<div class="mk111-box"><h3>🔔 Avisos</h3><p>Aviso no aparelho quando cair/voltar internet ou der erro nesta tela.</p><button id="mk111Notify" type="button">Permitir avisos</button><div id="mk111NotifyState"></div></div>
+</aside>
+<script id="mk111-js">
+(function(){
+var $=function(id){return document.getElementById(id)};
+function get(k,d){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d))}catch(e){return d}}
+function set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function log(t){var h=get('mk111-historico',[]);h.unshift({quando:new Date().toLocaleString('pt-BR'),texto:t});set('mk111-historico',h.slice(0,50));renderHistory()}
+function toast(t){var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:10000;background:#111827;color:#fff;border:1px solid #f5c542;padding:12px;border-radius:12px';document.body.appendChild(d);setTimeout(function(){d.remove()},5000);
+ if(window.Notification&&Notification.permission==='granted'){try{new Notification('MK Systems',{body:t,icon:'icon-192.png'})}catch(e){}}}
+function cards(){var seen={},out=[];document.querySelectorAll('.appcard,.lab-card').forEach(function(c){var t=(c.innerText||'').trim().replace(/\s+/g,' ');var name=t.split(/Abrir|Copiar|QR Code|Excluir|Publicar|Editar/)[0].trim().slice(0,80);if(name&&!seen[name]){seen[name]=1;out.push({name:name,el:c})}});return out}
+function renderFavs(){var f=get('mk111-favoritos',[]);$('mk111Favs').innerHTML=f.length?f.map(function(n){return '<div class="mk111-item">⭐ '+n.replace(/</g,'&lt;')+'</div>'}).join(''):'Nenhum favorito ainda. Busque e toque na estrela.'}
+function search(){var q=$('mk111Search').value.toLowerCase();var f=get('mk111-favoritos',[]);var list=cards().filter(function(c){return !q||c.name.toLowerCase().includes(q)}).slice(0,30);
+ $('mk111Results').innerHTML=list.length?list.map(function(c,i){return '<div class="mk111-item"><button data-fav="'+i+'">'+(f.includes(c.name)?'★':'☆')+'</button> '+c.name.replace(/</g,'&lt;')+' <button data-go="'+i+'">Ver</button></div>'}).join(''):'Nada achado nesta tela.';
+ $('mk111Results').querySelectorAll('[data-fav]').forEach(function(b){b.onclick=function(){var n=list[+b.dataset.fav].name;var f=get('mk111-favoritos',[]);f=f.includes(n)?f.filter(function(x){return x!==n}):f.concat(n);set('mk111-favoritos',f);log('Favorito atualizado: '+n);renderFavs();search()}});
+ $('mk111Results').querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){list[+b.dataset.go].el.scrollIntoView({behavior:'smooth',block:'center'});$('mk111Panel').classList.remove('aberto')}})}
+function renderHistory(){var h=get('mk111-historico',[]);$('mk111History').innerHTML=h.length?h.slice(0,12).map(function(x){return '<div class="mk111-item">'+x.quando+' — '+x.texto.replace(/</g,'&lt;')+'</div>'}).join(''):'Sem histórico neste aparelho ainda.';
+ var keys=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/retorno|rollback|ponto/i.test(k))keys.push(k)}}catch(e){}
+ $('mk111Rollback').innerHTML=keys.length?'<p>Pontos de retorno achados:</p>'+keys.map(function(k){return '<div class="mk111-item">'+k.replace(/</g,'&lt;')+'</div>'}).join(''):'<p>Voltar versão: nenhum ponto local achado; use o ponto guardado antes de publicar.</p>'}
+async function health(){var lines=[];lines.push((navigator.onLine?'🟢 Internet: conectado':'🔴 Internet: sem conexão'));
+ lines.push('📱 Aparelho: '+(/iPhone|iPad|Android/i.test(navigator.userAgent)?'celular/tablet':'computador'));
+ lines.push('🧠 Memória do navegador: '+(navigator.deviceMemory?navigator.deviceMemory+' GB (aprox.)':'não informada'));
+ try{if(navigator.storage&&navigator.storage.estimate){var e=await navigator.storage.estimate();lines.push('💾 Espaço usado: '+Math.round((e.usage||0)/1048576)+' MB de '+Math.round((e.quota||0)/1048576)+' MB')}}catch(e){}
+ try{if(window.caches){var ks=await caches.keys();lines.push('📦 Caches: '+ks.length)}}catch(e){}
+ lines.push('⚙️ Service worker: '+(navigator.serviceWorker&&navigator.serviceWorker.controller?'ativo':'aguardando/recarregar'));
+ lines.push('🔔 Avisos: '+(window.Notification?Notification.permission:'não suportado'));
+ $('mk111Health').innerHTML=lines.map(function(x){return '<div class="mk111-item">'+x+'</div>'}).join('')}
+$('mk111Btn').onclick=function(){$('mk111Panel').classList.add('aberto');health();search();renderFavs();renderHistory()};
+$('mk111Close').onclick=function(){$('mk111Panel').classList.remove('aberto')};
+$('mk111Refresh').onclick=health;$('mk111Search').oninput=search;
+$('mk111Notify').onclick=async function(){if(!window.Notification){$('mk111NotifyState').textContent='Este aparelho não suporta aviso.';return}var p=await Notification.requestPermission();$('mk111NotifyState').textContent='Permissão: '+p;log('Avisos: '+p);if(p==='granted')toast('Avisos ligados no MK Systems.')};
+window.addEventListener('offline',function(){toast('Internet caiu.');log('Internet caiu')});
+window.addEventListener('online',function(){toast('Internet voltou.');log('Internet voltou')});
+window.addEventListener('error',function(){log('Erro nesta tela')});
+if(navigator.connection&&navigator.connection.saveData){document.documentElement.style.setProperty('scroll-behavior','auto')}
+log('MK Systems v111 aberto');
+})();
+</script>
+</body></html>";
 }
 function mk107Render(){
   var fr=document.getElementById("mk107Frame");
