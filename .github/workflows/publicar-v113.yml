@@ -14,10 +14,9 @@ jobs:
       - name: Descompactar e substituir
         run: |
           set -e
-          unzip -l central-v113-publicar.zip
-          unzip -o central-v113-publicar.zip 'publicar/index.html' 'publicar/sw.js' -d /tmp/v113
-          cp /tmp/v113/publicar/index.html index.html
-          cp /tmp/v113/publicar/sw.js sw.js
+          unzip -o central-v113-publicar.zip 'index.html' 'sw.js' -d /tmp/v113
+          cp /tmp/v113/index.html index.html
+          cp /tmp/v113/sw.js sw.js
           grep -q 'v113' index.html
           rm central-v113-publicar.zip .github/workflows/publicar-v113.yml
           git config user.name 'github-actions[bot]'
