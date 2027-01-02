@@ -1,0 +1,27 @@
+name: Publicar v113
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'central-v113-publicar.zip'
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descompactar e substituir
+        run: |
+          set -e
+          unzip -l central-v113-publicar.zip
+          unzip -o central-v113-publicar.zip 'publicar/index.html' 'publicar/sw.js' -d /tmp/v113
+          cp /tmp/v113/publicar/index.html index.html
+          cp /tmp/v113/publicar/sw.js sw.js
+          grep -q 'v113' index.html
+          rm central-v113-publicar.zip .github/workflows/publicar-v113.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'Publicar MK Systems v113'
+          git push
