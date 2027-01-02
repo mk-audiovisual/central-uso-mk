@@ -1,6 +1,6 @@
-/* Central MK — Service Worker v108: aba Servidor unica e publicacao no Servidor MK */
-var CACHE = "central-uso-v108-remota-dashboard";
-var FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-180.png", "favicon-32.png", "tutorial-central.mp4", "mk-push.js", "mk-presenca.js"];
+/* MK Systems — Service Worker v110: nome novo, mesmos dados e links */
+var CACHE = "central-uso-v110-mk-systems-logo";
+var FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-180.png", "favicon-32.png", "logo-mk-systems.png", "tutorial-central.mp4", "mk-push.js", "mk-presenca.js"];
 self.addEventListener("install", function (e) {
   e.waitUntil(
     caches.open(CACHE)
@@ -95,7 +95,7 @@ self.addEventListener("fetch", function (e) {
 /* v56/v59: aviso mesmo com o aplicativo fechado; v59 le o texto do servidor */
 // Trecho para colar no FIM do sw.js de cada sistema (trocar nome e endereço).
 // É ele que mostra o aviso com o aplicativo fechado e abre o sistema no toque.
-var MK_PUSH_NOME = 'Central MK';
+var MK_PUSH_NOME = 'MK Systems';
 var MK_PUSH_URL = './';
 self.addEventListener('push', function (event) {
   /* v59: o Servidor MK manda o texto cifrado (disco, backup, tunel, erro,

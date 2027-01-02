@@ -1,1 +1,47 @@
-{"background_color": "#050810", "categories": ["business", "productivity"], "description": "Central de controle dos sistemas MK Audiovisual.", "display": "standalone", "display_override": ["window-controls-overlay", "standalone", "minimal-ui"], "icons": [{"purpose": "any", "sizes": "192x192", "src": "/icon-192.png", "type": "image/png"}, {"purpose": "any", "sizes": "512x512", "src": "/icon-512.png", "type": "image/png"}, {"purpose": "any", "sizes": "180x180", "src": "/icon-180.png", "type": "image/png"}, {"purpose": "maskable", "sizes": "512x512", "src": "/icon-maskable-512.png", "type": "image/png"}], "id": "https://central.mkaudiovisualoficial.com.br/", "lang": "pt-BR", "name": "Central de Uso — MK Audiovisual", "scope": "https://central.mkaudiovisualoficial.com.br/", "short_name": "Central MK", "start_url": "https://central.mkaudiovisualoficial.com.br/", "theme_color": "#050810"}
+{
+  "background_color": "#030305",
+  "categories": [
+    "business",
+    "productivity"
+  ],
+  "description": "MK Systems — Sistemas e aplicativos. Controle dos sistemas MK.",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "180x180",
+      "src": "/icon-180.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "/icon-maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "id": "https://central.mkaudiovisualoficial.com.br/",
+  "lang": "pt-BR",
+  "name": "MK Systems",
+  "scope": "https://central.mkaudiovisualoficial.com.br/",
+  "short_name": "MK Systems",
+  "start_url": "https://central.mkaudiovisualoficial.com.br/",
+  "theme_color": "#030305"
+}
