@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MK Systems v111 — Sistemas e aplicativos</title>
+<title>MK Systems v112 — Sistemas e aplicativos</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -31,7 +31,7 @@
   try{
     if(window.caches&&caches.keys)caches.keys().then(function(ks){
       ks.forEach(function(k){
-        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v111-melhorias')caches.delete(k);
+        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v112-tela-remota')caches.delete(k);
       });
     }).catch(function(){});
   }catch(e){}
@@ -216,7 +216,7 @@ async function restaurar(){
   }catch(e){E.erro="Nao consegui abrir o cofre da chave neste aparelho. Se pedir a chave, confira uma vez que ela volta a ficar salva."}
   E.temChave=!!E.cfg.chave; gravarMeta();
   if(E.sessaoExp>Date.now()){try{sessionStorage.setItem("mk-admin","1")}catch(e){}}
-  E.pronto=true; mk64Campo(); mk64Status();
+  E.pronto=true; if(typeof mk64Campo==='function')mk64Campo(); if(typeof mk64Status==='function')mk64Status();
   try{dispatchEvent(new Event("mk64-pronto"))}catch(e){}
   processarFila();
 }
@@ -598,7 +598,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v111</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar o MK Systems neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair do MK Systems neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v112</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar o MK Systems neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair do MK Systems neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -5642,688 +5642,7 @@ function g45QrPrincipal(){var el=g45El('g45QrPrincipal');if(!el)return;
 async function g45ImprimirFolhaQr(){
   try{var svg=await g45SvgQr(),end=g45Esc(g45EnderecoQr()),hoje=new Date().toLocaleDateString('pt-BR');
     var w=window.open('','_blank');if(!w){g45Msg('O navegador bloqueou a janela de impressão. Libere pop-up para esta página.',1);return;}
-    w.document.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Servidor MK — QR de acesso</title><style>@page{size:A4;margin:12mm}body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#0a0a0a;color:#f5e9c8;-webkit-print-color-adjust:exact;print-color-adjust:exact}.folha{min-height:96vh;border:3px solid #b8912f;border-radius:18px;padding:28px;text-align:center}h1{color:#e8c15a;font-size:34px;margin:0}.sub{color:#d8c690;font-size:17px;margin:6px 0 18px}.qr{background:#fff;display:inline-block;padding:18px;border-radius:14px}.qr svg{width:120mm;height:120mm}ol{text-align:left;font-size:19px;line-height:1.55;max-width:150mm;margin:20px auto}.aviso{border:2px solid #c0392b;color:#ffb3a7;border-radius:12px;padding:14px;font-size:18px;max-width:150mm;margin:14px auto}.end{font-size:15px;color:#d8c690;word-break:break-all}.rodape{margin-top:16px;color:#e8c15a;font-weight:700}</style></head><body><div class="folha"><h1>Servidor MK</h1><div class="sub">QR de acesso ao servidor de casa · Mikael e Claudinho</div><div class="qr">'+svg+'</div><ol><li>Abra o aplicativo (Plataforma 360 ou Galeria) no aparelho que vai ligar.</li><li>Toque na <b>engrenagem ⚙ → Servidores → 🖥 Servidor MK</b> e depois em <b>📷 Escanear QR</b>.</li><li>Aponte a câmera para este código: endereço + chave preenchem sozinhos e a ligação é testada.</li></ol><div class="aviso">⚠️ <b>Este papel é igual à senha do servidor: quem pegar, entra.</b> Guarde em lugar seguro, não fotografe para mandar a ninguém. Se trocar a chave, este QR perde a validade — imprima outro.</div><div class="end">Endereço dentro do QR: '+end+'<br>Impresso em '+hoje+'. Endereço de túnel muda ao reiniciar o computador; se mudar, imprima folha nova.</div><div class="rodape">MK Audiovisual — o seu sonho junto com a nossa tecnologia.</div></div><scr'+'ipt>window.onload=()=>setTimeout(()=>window.print(),350)<\/script>
-<style id="v102-compacto-css">
-/* v102 compacto (dono 02/01): primeira aba resumida, ver sem descer
-   conforme a tela; mapa profissional preto/dourado, barra pequena.
-   Só apresentação: nenhuma função some, menu lateral sem voltar. */
-header{padding-top:10px!important;padding-bottom:2px!important}
-header h1{font-size:22px!important}.icone-mk{width:40px!important;height:40px!important;border-radius:11px!important}
-header p{font-size:11px!important;margin-top:2px!important}
-main{padding-top:4px!important;padding-bottom:18px!important}
-#viewUso .card{padding:11px 13px!important;margin-bottom:9px!important;border-radius:14px!important}
-#viewUso .card h2{font-size:13px!important;letter-spacing:.8px!important;margin-bottom:2px!important}
-#viewUso .card .sub{font-size:11.5px!important;line-height:1.4!important;margin-bottom:7px!important}
-#viewUso .v30-section-title{margin:8px 2px 6px!important;font-size:11px!important}
-#viewUso .v30-quick{grid-template-columns:repeat(4,1fr)!important;gap:8px!important;margin:0 0 9px!important}
-#viewUso .v30-qbtn{padding:9px 11px!important;border-radius:12px!important}
-#viewUso .v30-qbtn .qi{font-size:17px!important;margin-bottom:3px!important}
-#viewUso .v30-qbtn b{font-size:13px!important}
-#viewUso .v30-qbtn span{font-size:11px!important;line-height:1.3!important}
-#v101-visao .v101-nav{gap:6px!important;margin:7px 0!important}
-#v101-visao .v101-nav button{padding:6px 10px!important;border-radius:999px!important;font-size:12px!important}
-#v101-visao .v101-grid{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))!important;gap:7px!important;margin:7px 0!important}
-#v101-visao .v101-kpi{padding:9px 11px!important;border-radius:12px!important}
-#v101-visao .v101-kpi b{font-size:18px!important}
-#v101-visao .v101-kpi span{font-size:11px!important}
-#v101-visao canvas{height:64px!important;border-radius:10px!important}
-#v101-visao label{margin:6px 0 2px!important;font-size:12px!important}
-#v101-visao .v101-btn{padding:8px 13px!important;font-size:13px!important;border-radius:10px!important;margin-top:6px!important}
-#v101-visao .v101-pendente{padding:9px 11px!important;font-size:12px!important;margin:7px 0!important}
-#cardTelaRemota button[onclick*="g67AbrirTelaRemota"]{padding:11px!important;font-size:16px!important;border-radius:11px!important}
-#viewUso .kpis{grid-template-columns:repeat(4,1fr)!important;gap:8px!important;margin-bottom:9px!important}
-#viewUso .kpi{padding:10px 12px!important;border-radius:13px!important}
-#viewUso .kpi b{font-size:23px!important}
-#viewUso .kpi span{font-size:11px!important}
-#viewUso .bar{gap:6px!important;margin-bottom:8px!important}
-#viewUso .bar select,#viewUso .bar button{padding:7px 10px!important;font-size:12.5px!important;border-radius:9px!important}
-#viewUso #chart{height:104px!important}
-#viewUso .grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))!important;gap:8px!important}
-#viewUso .appcard{padding:9px 10px 9px 13px!important;border-radius:12px!important}
-#viewUso .appcard h2{font-size:13px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#viewUso .appcard .url{font-size:10px!important;margin:1px 0 6px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#viewUso .nums{gap:5px!important}
-#viewUso .num{min-width:44px!important;padding:5px 3px!important;border-radius:8px!important}
-#viewUso .num b{font-size:15px!important}
-#viewUso .num span{font-size:9.5px!important}
-#viewUso .meta{font-size:11px!important;margin-top:6px!important;line-height:1.45!important}
-#viewUso table{font-size:12px!important}
-#viewUso th,#viewUso td{padding:6px 8px!important}
-/* Mapa: preto/dourado, ferramentas discretas, mapa manda na tela */
-#cardMapaVivo{display:flex!important;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:7px;background:linear-gradient(160deg,#14110a,#070707)!important;border:1px solid rgba(212,175,55,.45)!important}
-#cardMapaVivo>h2{order:1;flex:1 1 100%;margin:0!important}
-#cardMapaVivo>.sub{order:2;flex:1 1 100%;margin:0!important}
-#cardMapaVivo .mapa-estilos{order:3;display:inline-flex!important;flex-wrap:wrap;gap:5px!important;margin:0!important}
-#cardMapaVivo .mapa-estilos.v102-modo{order:4}
-#cardMapaVivo #map{order:5;flex:1 1 100%;height:clamp(250px,48vh,540px)!important;min-height:250px!important;border-radius:12px!important;border:1px solid rgba(212,175,55,.35)!important}
-#cardMapaVivo #rastreioPainel{order:6;flex:1 1 100%;margin:0!important}
-#cardMapaVivo .mapa-opcoes{order:7;display:inline-flex!important;flex-wrap:wrap;gap:5px!important;margin:0!important}
-#cardMapaVivo #mk97Cx{order:8;display:inline-flex!important;flex-wrap:wrap;gap:5px!important;margin:0!important;width:auto!important}
-#cardMapaVivo .mapa-status{order:9;flex:1 1 100%;margin:0!important;font-size:12.5px!important;line-height:1.45!important}
-#cardMapaVivo .mapa-lista{order:10;flex:1 1 100%;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))!important;gap:6px!important;margin:0!important}
-#cardMapaVivo .mapa-estilos button,#cardMapaVivo .mapa-opcoes button,#cardMapaVivo .mk97-cx button{
-  flex:0 0 auto!important;width:auto!important;padding:6px 11px!important;border-radius:999px!important;
-  border:1px solid rgba(212,175,55,.45)!important;background:#111!important;color:#e8c15a!important;
-  font-size:12px!important;font-weight:700!important;line-height:1.25!important;box-shadow:none!important;margin:0!important}
-#cardMapaVivo .mapa-estilos button:hover,#cardMapaVivo .mapa-opcoes button:hover,#cardMapaVivo .mk97-cx button:hover{border-color:#d4af37!important;color:#ffe9a8!important}
-#cardMapaVivo .mapa-estilos button.ativo{background:#d4af37!important;color:#141414!important;border-color:#d4af37!important}
-#cardMapaVivo .mapa-item{padding:8px 10px!important;border-radius:10px!important;font-size:13px!important}
-#cardMapaVivo .mapa-item span{font-size:11px!important}
-#cardMapaVivo:fullscreen{padding:10px!important}
-#cardMapaVivo:fullscreen #map{height:calc(100vh - 150px)!important}
-@media(max-width:760px){
-  #viewUso .v30-quick{grid-template-columns:repeat(2,1fr)!important}
-  #viewUso .kpis{grid-template-columns:repeat(2,1fr)!important}
-  #viewUso .grid{grid-template-columns:repeat(2,1fr)!important}
-  #v101-visao .v101-grid{grid-template-columns:repeat(2,1fr)!important}
-  #cardMapaVivo #map{height:clamp(240px,44vh,460px)!important;min-height:240px!important}
-  #cardMapaVivo .mapa-lista{grid-template-columns:1fr 1fr!important}
-}
-@media(max-width:420px){
-  #viewUso .appcard{padding:8px 8px 8px 11px!important}
-  #viewUso .num b{font-size:13.5px!important}
-  #cardMapaVivo .mapa-lista{grid-template-columns:1fr!important}
-}
-@media(max-height:700px){
-  #cardMapaVivo #map{height:clamp(220px,42vh,420px)!important;min-height:220px!important}
-  #v101-visao canvas{height:52px!important}
-  #viewUso #chart{height:84px!important}
-}
-@media(min-width:1200px){
-  html.mk-computador #viewUso{columns:auto!important}
-  html.mk-computador #cardMapaVivo #map{height:clamp(280px,50vh,560px)!important;min-height:280px!important}
-}
-</style>
-<script id="v102-compacto-js">
-/* Rótulos curtos no mapa (função e onclick intactos; nome inteiro no title). */
-(function(){
-  var CURTO={"mapaEstilo('ruas')":"Ruas","mapaEstilo('satelite')":"Satélite","mapaEstilo('escuro')":"Escuro",
-    "mapaModo('normal')":"● Ao vivo","mapaModo('rastreio')":"🧭 Rota","mapaTelaCheia()":"⛶ Tela cheia",
-    "mapaVerTodos()":"Ver todos","mapaMinhaLocalizacao()":"📍 Onde estou","mapaAtualizar(true)":"🔄 Atualizar"};
-  function arrumar(){
-    var card=document.getElementById("cardMapaVivo");if(!card)return;
-    var grupos=card.querySelectorAll(".mapa-estilos");
-    if(grupos[1])grupos[1].classList.add("v102-modo");
-    card.querySelectorAll("button[onclick]").forEach(function(b){
-      var oc=(b.getAttribute("onclick")||"").trim();
-      if(CURTO[oc]&&b.textContent.trim()!==CURTO[oc]){
-        if(!b.title)b.title=b.textContent.trim();
-        b.textContent=CURTO[oc];
-      }
-    });
-    var sub=card.querySelector(".sub");
-    if(sub&&sub.dataset.v102Curto!=="1"){sub.dataset.v102Curto="1";
-      sub.title=sub.textContent.trim();
-      sub.innerHTML="Ponto só com localização <b>real e permitida</b>. Fechou ou parou: some em até 90s.";}
-    var dash=document.querySelector("#v101-visao .sub");
-    if(dash&&dash.dataset.v102Curto!=="1"){dash.dataset.v102Curto="1";
-      dash.title=dash.textContent.trim();
-      dash.textContent="Só para ver. Mexer fica na aba 🖥 SERVIDOR MK.";}
-    var remota=document.querySelector("#cardTelaRemota .sub");
-    if(remota&&remota.dataset.v102Curto!=="1"){remota.dataset.v102Curto="1";
-      remota.title=remota.textContent.trim();
-      remota.textContent="Veja e mexa na tela do Servidor MK daqui do celular.";}
-    /* Botões que nascem depois (fixar casa): encurta sem tirar função. */
-    card.querySelectorAll("#mk97Cx button").forEach(function(b){
-      var t=b.textContent.trim(),novo=null;
-      if(/fixo na casa/.test(t))novo="🖥️ Servidor fixo ✓";
-      else if(/Ajustar o lugar/.test(t))novo="🎯 Ajustar casa";
-      else if(/Fixar o Servidor/.test(t))novo="🏠 Fixar na casa";
-      else if(/Clicar no mapa/.test(t))novo="🎯 Clicar no mapa";
-      if(novo&&t!==novo){if(!b.title)b.title=t;b.textContent=novo;}
-    });
-  }
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",arrumar);else arrumar();
-  setInterval(arrumar,2000);
-})();
-</script>
-
-<script id="v102-servidor-lateral-js">
-/* v102 (dono 02/01): Servidor só no menu lateral. Sem dashboard nem
-   atalho de servidor na primeira aba: os cards do servidor moram
-   dentro da aba 🖥 SERVIDOR MK — clicou no lateral, mostra como está.
-   Primeira aba fica só dashboards de aplicativos, compactos. */
-(function(){
-  function mover(){
-    var destino=document.getElementById("viewServidormk");
-    if(!destino)return;
-    ["v101-visao","cardServidores","cardArmazenamento"].forEach(function(id){
-      var el=document.getElementById(id);
-      if(el&&el.parentNode!==destino)destino.insertBefore(el,destino.firstChild);
-    });
-    /* ordem dentro da aba: dashboard, servidores, armazenamento no topo */
-    ["cardArmazenamento","cardServidores","v101-visao"].forEach(function(id){
-      var el=document.getElementById(id);
-      if(el)destino.insertBefore(el,destino.firstChild);
-    });
-  }
-  mover();
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mover);
-})();
-</script>
-
-<!-- v105: Publicar em todos os cards do Laboratorio (02/01/2027) -->
-<style id="v105-publicar-css">
-.mk105-publicar{background:linear-gradient(135deg,#16a34a,#4ade80);color:#06130a;border:0}
-.mk105-fundo{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:99999;display:none;align-items:center;justify-content:center;padding:14px}
-.mk105-caixa{background:#111827;color:#e5edf5;border:1px solid #d4af37;border-radius:18px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:20px}
-.mk105-caixa h2{color:#f5d67b;margin:0 0 8px}.mk105-caixa label{display:block;margin:12px 0 5px;font-weight:800}
-.mk105-caixa input,.mk105-caixa textarea{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #475569;background:#020617;color:#fff}
-.mk105-destino{display:grid;gap:8px;margin-top:8px}.mk105-destino label{border:1px solid #475569;border-radius:12px;padding:12px;margin:0;font-weight:700}
-.mk105-destino input{width:auto;margin-right:8px}.mk105-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-.mk105-acoes button{flex:1;padding:13px;border-radius:12px;border:0;font-weight:900;cursor:pointer}
-.mk105-ok{background:linear-gradient(135deg,#d4af37,#f5d67b);color:#171106}.mk105-cancelar{background:#334155;color:#fff}
-#mk105Resultado{margin-top:14px;line-height:1.55;word-break:break-word}
-</style>
-<div class="mk105-fundo" id="mk105Fundo" role="dialog" aria-modal="true" aria-label="Publicar sistema do Laboratório">
- <div class="mk105-caixa">
-  <h2>🚀 Publicar sistema</h2>
-  <div>Confira os dados, escolha o arquivo e onde publicar.</div>
-  <label for="mk105Nome">Nome do sistema</label><input id="mk105Nome" autocomplete="off">
-  <label for="mk105Slug">Endereço / slug (letras, números e hífen)</label><input id="mk105Slug" autocomplete="off">
-  <label for="mk105Desc">Descrição</label><textarea id="mk105Desc" rows="3"></textarea>
-  <label for="mk105Arquivo">Arquivo do sistema (.zip com index.html ou .html)</label>
-  <input id="mk105Arquivo" type="file" accept=".zip,.html,.htm,application/zip,text/html">
-  <label>Onde publicar?</label>
-  <div class="mk105-destino">
-   <label><input type="radio" name="mk105Destino" value="servidor" checked>🖥️ Só no Servidor MK</label>
-   <label><input type="radio" name="mk105Destino" value="github">🐙 GitHub na conta da MK</label>
-   <label><input type="radio" name="mk105Destino" value="hibrido">🔀 Híbrido: GitHub MK + Servidor MK</label>
-  </div>
-  <div id="mk105Resultado" aria-live="polite"></div>
-  <div class="mk105-acoes">
-   <button type="button" class="mk105-cancelar" onclick="mk105Fechar()">Cancelar</button>
-   <button type="button" class="mk105-ok" id="mk105Btn" onclick="mk105Publicar()">Publicar agora</button>
-  </div>
- </div>
-</div>
-<script id="v105-publicar-js">
-function mk105SemLink(btn){alert('"'+(btn.getAttribute("data-nome")||"Este sistema")+'" ainda não tem link publicado. Toque em Publicar, escolha o arquivo e publique primeiro. Depois Abrir, Copiar e QR Code funcionam com o link novo.');}
-function mk105Fechar(){document.getElementById("mk105Fundo").style.display="none";}
-async function mk105AbrirPublicar(btn){
-  if(typeof garantirAdminTrava==="function"&&!(await garantirAdminTrava("publicar sistema")))return;
-  var nome=btn.getAttribute("data-nome")||"",codigo=btn.getAttribute("data-codigo")||"";
-  document.getElementById("mk105Nome").value=nome;
-  document.getElementById("mk105Slug").value=(typeof v101SlugDe==="function"?v101SlugDe(codigo||nome):"");
-  document.getElementById("mk105Desc").value=btn.getAttribute("data-desc")||"";
-  document.getElementById("mk105Arquivo").value="";
-  document.getElementById("mk105Resultado").innerHTML=btn.getAttribute("data-link")?("Link atual: "+v101Esc(btn.getAttribute("data-link"))):"Ainda sem link publicado.";
-  document.getElementById("mk105Fundo").style.display="flex";
-}
-async function mk105Publicar(){
-  var nome=document.getElementById("mk105Nome").value.trim();
-  var slug=document.getElementById("mk105Slug").value.trim();
-  var desc=document.getElementById("mk105Desc").value.trim();
-  var arq=document.getElementById("mk105Arquivo").files[0];
-  var destino=document.querySelector('input[name="mk105Destino"]:checked').value;
-  var res=document.getElementById("mk105Resultado"),btn=document.getElementById("mk105Btn");
-  if(!nome){res.textContent="Coloque o nome do sistema.";return;}
-  if(!/^[a-z0-9][a-z0-9-]{0,39}$/.test(slug)){res.textContent="Slug inválido: só letras minúsculas, números e hífen.";return;}
-  if(!arq){res.textContent="Escolha o arquivo .zip ou .html.";return;}
-  if(!/\.(zip|html?)$/i.test(arq.name)){res.textContent="Arquivo precisa ser .zip ou .html.";return;}
-  if(!window.__mk106HibridoGithub&&!confirm('Publicar "'+nome+'" '+(destino==="github"?"no GitHub na conta da MK":destino==="hibrido"?"híbrido (GitHub MK + Servidor MK)":"só no Servidor MK")+'?'))return;
-  btn.disabled=true;res.textContent="Publicando…";
-  try{
-    if(destino==="github"||(destino==="hibrido"&&window.__mk106HibridoGithub)){window.__mk106HibridoGithub=false;
-      /* Central nao guarda chave do GitHub: registra pedido real e diz a verdade. */
-      var pedido={nome:nome,slug:slug,descricao:desc,arquivo:arq.name,tamanho:arq.size,destino:"github-conta-mk",estado:"aguardando-publicacao-muse",pedido_em:new Date().toISOString()};
-      var gravou=false;
-      try{
-        await v101Api("/api/documentos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sistema:"central-publicacoes",chave:slug,dados:pedido})});
-        gravou=true;
-      }catch(e){}
-      if(!gravou){var fila=[];try{fila=JSON.parse(localStorage.getItem("mk105-publicacoes")||"[]");}catch(e){}fila.push(pedido);localStorage.setItem("mk105-publicacoes",JSON.stringify(fila));}
-      res.innerHTML="📩 <b>Pedido registrado "+(gravou?"no Servidor MK":"neste aparelho")+".</b><br>Resultado sincero: <b>ainda NÃO foi publicado no GitHub</b>, porque a Central não guarda chave do GitHub. A Muse publica na conta MK (repositório <b>mk-audiovisual/"+v101Esc(slug)+"</b>) usando o arquivo escolhido e confirma o link. Nada foi fingido.";
-      return;
-    }
-    if(typeof v101Chave!=="function"||!v101Chave())throw new Error("Este aparelho ainda não está ligado ao Servidor MK. Ligue na aba Servidor.");
-    var corpo=/\.html?$/i.test(arq.name)?v101ZipDeUmHtml(new Uint8Array(await arq.arrayBuffer())):arq;
-    var r=await new Promise(function(resolve,reject){
-      var xhr=new XMLHttpRequest();xhr.open("POST",v101Base()+"/api/publicacao/"+encodeURIComponent(slug),true);
-      xhr.setRequestHeader("X-MK-Chave",v101Chave());xhr.setRequestHeader("Content-Type","application/zip");
-      xhr.onload=function(){var j=null;try{j=JSON.parse(xhr.responseText);}catch(e){}
-        if(xhr.status>=200&&xhr.status<300)resolve(j||{});
-        else{var err=new Error((j&&(j.erro||j.motivo))||("O servidor respondeu "+xhr.status+"."));err.status=xhr.status;reject(err);}};
-      xhr.onerror=function(){reject(new Error("Falha de rede. O Servidor MK respondeu?"));};
-      xhr.send(corpo);
-    });
-    var link=v101Base()+"/sistemas/"+slug+"/";
-    if(desc&&typeof v101Descricoes==="function"){var d=v101Descricoes();d[slug]=desc;try{localStorage.setItem("v101-descricoes",JSON.stringify(d));}catch(e){}}
-    res.innerHTML="✅ <b>Publicado no Servidor MK</b> · "+v101Esc(nome)+" v"+v101Esc(r.versao||"")+"<br>Link: <a href=\""+v101Esc(link)+"\" target=\"_blank\" rel=\"noopener\">"+v101Esc(link)+"</a>";
-    if(destino==="hibrido"){window.__mk106HibridoGithub=true;var antes=res.innerHTML;await mk105Publicar();res.innerHTML=antes+"<hr>"+res.innerHTML;}
-    if(typeof v101ListarPublicados==="function")v101ListarPublicados();
-  }catch(e){
-    res.innerHTML=(e.status===404?"⏳ <b>Pendente: ponte v43 ainda não instalada.</b> Nada foi publicado agora.":"❌ <b>Não publicou:</b> "+v101Esc(e.message));
-  }finally{btn.disabled=false;}
-}
-document.getElementById("mk105Fundo").addEventListener("click",function(e){if(e.target===this)mk105Fechar();});
-</script>
-
-
-<!-- v106: previa lateral formato celular ao clicar sistema + publicar hibrido -->
-<style id="v106-previa-css">
-#mk106Fundo{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99998;display:none}
-#mk106Drawer{position:fixed;top:0;right:0;height:100dvh;width:min(430px,96vw);background:#0b1220;border-left:2px solid #d4af37;z-index:99999;transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column;box-shadow:-18px 0 40px rgba(0,0,0,.5)}
-#mk106Drawer.aberto{transform:none}
-.mk106-topo{display:flex;align-items:center;gap:8px;padding:12px;border-bottom:1px solid rgba(212,175,55,.4)}
-.mk106-topo b{flex:1;color:#f5d67b;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mk106-topo button,.mk106-acoes button{border:0;border-radius:10px;padding:9px 10px;font-weight:900;cursor:pointer;background:#1e293b;color:#e5edf5}
-.mk106-fone{flex:1;margin:12px auto;width:min(390px,92%);border:10px solid #111;border-radius:36px;overflow:hidden;background:#fff;position:relative;box-shadow:0 0 0 2px #334155}
-.mk106-fone iframe{width:100%;height:100%;border:0;display:block}
-#mk106Aviso{position:absolute;inset:0;background:#111827;color:#e5edf5;display:none;align-items:center;justify-content:center;text-align:center;padding:22px;line-height:1.55}
-#mk106Aviso button{background:linear-gradient(135deg,#d4af37,#f5d67b);color:#171106;border:0;border-radius:12px;padding:13px 18px;font-weight:900;cursor:pointer;margin-top:14px}
-.mk106-acoes{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 14px}
-.mk106-acoes button{flex:1;min-width:70px}
-.mk106-acoes .mk106-pub{background:linear-gradient(135deg,#16a34a,#4ade80);color:#06130a}
-.mk106-acoes .mk106-exc{background:rgba(225,29,72,.18);color:#fda4af}
-.ln-card,.lab-card{cursor:pointer}
-</style>
-<div id="mk106Fundo" onclick="mk106Fechar()"></div>
-<aside id="mk106Drawer" aria-label="Prévia do sistema em formato celular">
- <div class="mk106-topo"><b id="mk106Nome">Sistema</b>
-  <button type="button" onclick="mk106TelaCheia()" title="Abrir em tela cheia">⛶ Tela cheia</button>
-  <button type="button" onclick="mk106Fechar()" title="Fechar prévia">✕ Fechar</button></div>
- <div class="mk106-fone">
-  <iframe id="mk106Frame" title="Prévia do sistema" allow="camera; microphone; geolocation; fullscreen"></iframe>
-  <div id="mk106Aviso"><div>⚠️ Este sistema <b>bloqueou a prévia</b> dentro da Central.<br>Ele continua funcionando abrindo direto.<br><button type="button" onclick="mk106AbrirDireto()">Abrir sistema</button></div></div>
- </div>
- <div class="mk106-acoes">
-  <button type="button" onclick="mk106Acao('qr')">QR Code</button>
-  <button type="button" onclick="mk106Acao('copiar')">Copiar</button>
-  <button type="button" class="mk106-pub" onclick="mk106Acao('publicar')">Publicar</button>
-  <button type="button" onclick="mk106Acao('editar')">Editar</button>
-  <button type="button" class="mk106-exc" onclick="mk106Acao('excluir')">Excluir</button>
- </div>
-</aside>
-<script id="v106-previa-js">
-var MK106={nome:"",link:"",codigo:"",desc:"",origem:"",timer:null};
-function mk106Fechar(){document.getElementById("mk106Drawer").classList.remove("aberto");document.getElementById("mk106Fundo").style.display="none";document.getElementById("mk106Frame").src="about:blank";clearTimeout(MK106.timer);}
-function mk106AbrirDireto(){if(MK106.link)window.open(MK106.link,"_blank","noopener");}
-function mk106TelaCheia(){var d=document.getElementById("mk106Drawer");if(d.requestFullscreen)d.requestFullscreen().catch(mk106AbrirDireto);else mk106AbrirDireto();}
-function mk106Botao(){var b=document.createElement("button");b.setAttribute("data-nome",MK106.nome);b.setAttribute("data-link",MK106.link);b.setAttribute("data-codigo",MK106.codigo);b.setAttribute("data-desc",MK106.desc);b.setAttribute("data-origem",MK106.origem);return b;}
-function mk106Acao(tipo){
-  if(tipo==="qr"){if(!MK106.link)return mk105SemLink(mk106Botao());return mk104Qr(mk106Botao());}
-  if(tipo==="copiar"){if(!MK106.link)return mk105SemLink(mk106Botao());
-    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(MK106.link).then(function(){alert("Link copiado.");},function(){prompt("Copie o link:",MK106.link);});
-    else prompt("Copie o link:",MK106.link);return;}
-  if(tipo==="publicar"){mk106Fechar();return mk105AbrirPublicar(mk106Botao());}
-  if(tipo==="editar"){mk106Fechar();return mk107Abrir(mk106Botao());}
-  if(tipo==="excluir"){return mk104Excluir(mk106Botao());}
-}
-function mk106Abrir(nome,link,codigo,desc,origem){
-  MK106={nome:nome||"Sistema",link:link||"",codigo:codigo||"",desc:desc||"",origem:origem||"",timer:null};
-  document.getElementById("mk106Nome").textContent=MK106.nome;
-  document.getElementById("mk106Fundo").style.display="block";
-  document.getElementById("mk106Drawer").classList.add("aberto");
-  var fr=document.getElementById("mk106Frame"),av=document.getElementById("mk106Aviso");
-  av.style.display="none";
-  if(!MK106.link){fr.src="about:blank";av.querySelector("div").firstChild.textContent="";av.style.display="flex";
-    av.querySelector("div").innerHTML="🧪 <b>"+v101Esc(MK106.nome)+"</b> ainda não tem link publicado.<br>Toque em Publicar aqui embaixo para publicar.<br><button type=\"button\" onclick=\"mk106Acao('publicar')\">Publicar</button>";return;}
-  fr.src=MK106.link;
-  clearTimeout(MK106.timer);
-  MK106.timer=setTimeout(function(){
-    var bloqueado=false;
-    try{var h=fr.contentWindow.location.href;if(!h||h==="about:blank")bloqueado=true;}
-    catch(e){bloqueado=false;/* cross-origin carregou */}
-    if(bloqueado){av.querySelector("div").innerHTML="⚠️ Este sistema <b>bloqueou a prévia</b> dentro da Central.<br>Ele continua funcionando abrindo direto.<br><button type=\"button\" onclick=\"mk106AbrirDireto()\">Abrir sistema</button>";av.style.display="flex";}
-  },6000);
-}
-document.addEventListener("click",function(ev){
-  if(ev.target.closest("#mk106Drawer,#mk105Fundo,.mk104-fundo"))return;
-  var card=ev.target.closest(".ln-card,.lab-card");if(!card)return;
-  if(ev.target.closest("button"))return; /* botoes do card fazem a propria acao */
-  ev.preventDefault();
-  var nomeEl=card.querySelector(".ln-nome,.lab-nome");
-  var descEl=card.querySelector(".ln-desc,.lab-desc");
-  var btn=card.querySelector("[data-codigo],[data-link]");
-  var link=card.getAttribute("href")||(btn&&btn.getAttribute("data-link"))||"";
-  mk106Abrir(nomeEl?nomeEl.textContent.trim():"Sistema",link,btn?(btn.getAttribute("data-codigo")||""):"",descEl?descEl.textContent.trim():"",card.classList.contains("lab-card")?"Laboratório":"Meus Sistemas");
-},true);
-document.addEventListener("keydown",function(e){if(e.key==="Escape")mk106Fechar();});
-</script>
-
-
-<!-- v107: editor visual/manual lateral em todos os sistemas -->
-<style id="v107-editor-css">
-.mk107-editar{background:linear-gradient(135deg,#7c3aed,#c084fc);color:#fff;border:0}
-#mk107Fundo{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100000;display:none}
-#mk107Drawer{position:fixed;top:0;right:0;height:100dvh;width:min(820px,98vw);background:#0b1220;border-left:2px solid #d4af37;z-index:100001;transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column;box-shadow:-18px 0 40px rgba(0,0,0,.5);color:#e5edf5}
-#mk107Drawer.aberto{transform:none}
-.mk107-topo{display:flex;align-items:center;gap:8px;padding:12px;border-bottom:1px solid rgba(212,175,55,.4);flex-wrap:wrap}
-.mk107-topo b{flex:1;color:#f5d67b;font-size:16px;min-width:140px}
-.mk107-topo button,.mk107-barra button,.mk107-painel button{border:0;border-radius:10px;padding:9px 11px;font-weight:900;cursor:pointer;background:#1e293b;color:#e5edf5}
-.mk107-topo button.ativa{background:linear-gradient(135deg,#d4af37,#f5d67b);color:#171106}
-.mk107-barra{display:flex;gap:6px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid #1e293b;align-items:center}
-.mk107-barra .mk107-salvar{background:linear-gradient(135deg,#2563eb,#60a5fa);color:#fff}
-.mk107-barra .mk107-publicar{background:linear-gradient(135deg,#16a34a,#4ade80);color:#06130a}
-.mk107-corpo{flex:1;display:flex;min-height:0}
-#mk107Visual{flex:1;display:flex;flex-direction:column;min-width:0}
-#mk107Frame{flex:1;width:100%;border:0;background:#fff}
-#mk107Codigo{flex:1;display:none;width:100%;box-sizing:border-box;background:#020617;color:#a5f3fc;border:0;padding:14px;font:13px/1.5 ui-monospace,Consolas,monospace;resize:none}
-.mk107-painel{width:min(280px,42vw);border-left:1px solid #1e293b;padding:12px;overflow:auto;background:#0f172a}
-.mk107-painel h3{margin:4px 0 8px;color:#f5d67b;font-size:14px}
-.mk107-painel label{display:block;margin:10px 0 4px;font-weight:800;font-size:12.5px}
-.mk107-painel input,.mk107-painel textarea{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #475569;background:#020617;color:#fff}
-.mk107-painel .linha{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.mk107-painel .linha button{flex:1;min-width:76px}
-.mk107-painel .perigo{background:rgba(225,29,72,.18);color:#fda4af}
-#mk107Status{padding:10px 12px;border-top:1px solid #1e293b;line-height:1.5;font-size:13.5px;max-height:26vh;overflow:auto}
-.mk107-destino{display:grid;gap:6px;margin-top:6px}
-.mk107-destino label{border:1px solid #475569;border-radius:10px;padding:9px;margin:0;font-weight:700;font-size:13px}
-.mk107-destino input{width:auto;margin-right:7px}
-@media(max-width:640px){.mk107-corpo{flex-direction:column}.mk107-painel{width:auto;border-left:0;border-top:1px solid #1e293b;max-height:42%}}
-</style>
-<div id="mk107Fundo" onclick="mk107Fechar()"></div>
-<aside id="mk107Drawer" aria-label="Editor do sistema">
- <div class="mk107-topo"><b id="mk107Nome">✏️ Editar sistema</b>
-  <button type="button" id="mk107TabVisual" class="ativa" onclick="mk107Aba('visual')">👁 Visual</button>
-  <button type="button" id="mk107TabCodigo" onclick="mk107Aba('codigo')">&lt;/&gt; Código</button>
-  <button type="button" onclick="mk107Fechar()">✕ Fechar</button></div>
- <div class="mk107-barra">
-  <button type="button" onclick="mk107Adicionar('caixa')">➕ Caixa</button>
-  <button type="button" onclick="mk107Adicionar('texto')">➕ Texto</button>
-  <button type="button" onclick="mk107Adicionar('botao')">➕ Botão</button>
-  <button type="button" onclick="mk107Adicionar('imagem')">➕ Imagem</button>
-  <button type="button" onclick="mk107Baixar()">⬇ Baixar cópia</button>
-  <button type="button" class="mk107-salvar" onclick="mk107Salvar()">💾 Salvar</button>
-  <button type="button" class="mk107-publicar" id="mk107BtnPublicar" onclick="mk107PublicarVersaoNova()">🚀 Publicar versão nova</button>
- </div>
- <div class="mk107-corpo">
-  <div id="mk107Visual"><iframe id="mk107Frame" title="Editor visual do sistema"></iframe></div>
-  <textarea id="mk107Codigo" spellcheck="false" aria-label="Código HTML do sistema"></textarea>
-  <div class="mk107-painel">
-   <h3>🖱 Clique num ícone, frase ou caixa</h3>
-   <div id="mk107SelInfo">Nada selecionado ainda. Clique dentro da prévia para editar.</div>
-   <label>Nome / título do elemento</label><input id="mk107ElNome" placeholder="Ex.: botão principal">
-   <label>Texto</label><textarea id="mk107ElTexto" rows="3"></textarea>
-   <label>Trocar imagem / ícone (endereço)</label><input id="mk107ElImg" placeholder="https://...">
-   <label>Ou enviar imagem do aparelho</label><input id="mk107ElImgFile" type="file" accept="image/*">
-   <label>Cor do fundo</label><input id="mk107ElFundo" type="color" value="#111827">
-   <label>Cor do texto</label><input id="mk107ElCor" type="color" value="#ffffff">
-   <label>Tamanho da letra (px)</label><input id="mk107ElFonte" type="number" min="8" max="120" placeholder="16">
-   <div class="linha">
-    <button type="button" onclick="mk107AplicarEl()">Aplicar</button>
-    <button type="button" onclick="mk107Duplicar()">Duplicar</button>
-    <button type="button" class="perigo" onclick="mk107ApagarEl()">Apagar</button>
-   </div>
-   <h3 style="margin-top:18px">📦 Sistema</h3>
-   <label>Nome do sistema</label><input id="mk107SysNome">
-   <label>Descrição</label><textarea id="mk107SysDesc" rows="2"></textarea>
-   <label>Carregar código de arquivo (.html)</label><input id="mk107Arquivo" type="file" accept=".html,.htm,text/html">
-   <label>Publicar versão nova em</label>
-   <div class="mk107-destino">
-    <label><input type="radio" name="mk107Destino" value="servidor" checked>🖥️ Só no Servidor MK</label>
-    <label><input type="radio" name="mk107Destino" value="github">🐙 GitHub na conta da MK</label>
-    <label><input type="radio" name="mk107Destino" value="hibrido">🔀 Híbrido: GitHub MK + Servidor MK</label>
-   </div>
-  </div>
- </div>
- <div id="mk107Status" aria-live="polite"></div>
-</aside>
-<script id="v107-editor-js">
-var MK107={nome:"",link:"",codigo:"",desc:"",origem:"",html:"",original:"",sel:null,aba:"visual",publicado:false};
-function mk107Status(h){document.getElementById("mk107Status").innerHTML=h;}
-function mk107Fechar(){document.getElementById("mk107Drawer").classList.remove("aberto");document.getElementById("mk107Fundo").style.display="none";}
-function mk107Aba(aba){
-  if(aba==="codigo"){mk107SincronizarCodigo();}
-  if(aba==="visual"&&MK107.aba==="codigo"){MK107.html=document.getElementById("mk107Codigo").value;mk107Render();}
-  MK107.aba=aba;
-  document.getElementById("mk107Visual").style.display=aba==="visual"?"flex":"none";
-  document.getElementById("mk107Codigo").style.display=aba==="codigo"?"block":"none";
-  document.getElementById("mk107TabVisual").classList.toggle("ativa",aba==="visual");
-  document.getElementById("mk107TabCodigo").classList.toggle("ativa",aba==="codigo");
-}
-function mk107Modelo(nome){
-  return "<!DOCTYPE html>\n<!-- versao 1 -->\n<html lang=\"pt-BR\"><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>"+nome+" v1</title>\n<style>body{margin:0;font-family:Arial,sans-serif;background:#0b1220;color:#fff;padding:24px}h1{color:#f5d67b}.caixa{background:#111827;border:1px solid #d4af37;border-radius:16px;padding:18px;margin:14px 0}button{background:linear-gradient(135deg,#d4af37,#f5d67b);border:0;border-radius:12px;padding:13px 18px;font-weight:900;cursor:pointer}.selo-v{background:#d4af37;color:#171106;border-radius:999px;padding:3px 10px;font-weight:900}</style></head>\n<body><h1>"+nome+" <span class=\"selo-v\">v1</span></h1>\n<div class=\"caixa\"><p>Edite este texto clicando nele na Central.</p><button>Botão</button></div>\n
-<!-- MK Systems v111: saúde, busca, favoritos, histórico, voltar versão, avisos e leveza -->
-<style id="mk111-css">
-.appcard,.lab-card,.card{content-visibility:auto;contain-intrinsic-size:auto 180px}
-@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-#mk111Btn{position:fixed;left:14px;bottom:14px;z-index:9998;background:#111827;color:#f5c542;border:1px solid #f5c542;border-radius:999px;padding:10px 14px;font-weight:700;box-shadow:0 8px 24px #0008}
-#mk111Panel{position:fixed;inset:0 0 0 auto;width:min(420px,94vw);z-index:9999;background:#0b1020;color:#fff;transform:translateX(105%);transition:.25s;overflow:auto;padding:18px;box-shadow:-12px 0 32px #000a;font-family:system-ui}
-#mk111Panel.aberto{transform:none}#mk111Panel input{width:100%;padding:11px;border-radius:10px;border:1px solid #475569;background:#111827;color:#fff}
-#mk111Panel button{margin:4px 4px 4px 0;padding:8px 10px;border-radius:9px;border:1px solid #f5c542;background:#1f2937;color:#fff}
-.mk111-box{background:#111827;border:1px solid #334155;border-radius:14px;padding:12px;margin:12px 0}.mk111-item{padding:8px;border-bottom:1px solid #334155}
-</style>
-<button id="mk111Btn" type="button">⚡ Saúde e favoritos</button>
-<aside id="mk111Panel" aria-label="Melhorias MK Systems">
-<button id="mk111Close" type="button">✕ Fechar</button><h2>MK Systems v111</h2>
-<div class="mk111-box"><h3>🩺 Saúde numa tela</h3><div id="mk111Health">Conferindo…</div><button id="mk111Refresh" type="button">Atualizar saúde</button></div>
-<div class="mk111-box"><h3>🔎 Busca rápida</h3><input id="mk111Search" placeholder="Buscar sistema…"><div id="mk111Results"></div></div>
-<div class="mk111-box"><h3>⭐ Favoritos</h3><div id="mk111Favs"></div></div>
-<div class="mk111-box"><h3>↩ Histórico e voltar versão</h3><div id="mk111History"></div><div id="mk111Rollback"></div></div>
-<div class="mk111-box"><h3>🔔 Avisos</h3><p>Aviso no aparelho quando cair/voltar internet ou der erro nesta tela.</p><button id="mk111Notify" type="button">Permitir avisos</button><div id="mk111NotifyState"></div></div>
-</aside>
-<script id="mk111-js">
-(function(){
-var $=function(id){return document.getElementById(id)};
-function get(k,d){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d))}catch(e){return d}}
-function set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-function log(t){var h=get('mk111-historico',[]);h.unshift({quando:new Date().toLocaleString('pt-BR'),texto:t});set('mk111-historico',h.slice(0,50));renderHistory()}
-function toast(t){var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:10000;background:#111827;color:#fff;border:1px solid #f5c542;padding:12px;border-radius:12px';document.body.appendChild(d);setTimeout(function(){d.remove()},5000);
- if(window.Notification&&Notification.permission==='granted'){try{new Notification('MK Systems',{body:t,icon:'icon-192.png'})}catch(e){}}}
-function cards(){var seen={},out=[];document.querySelectorAll('.appcard,.lab-card').forEach(function(c){var t=(c.innerText||'').trim().replace(/\s+/g,' ');var name=t.split(/Abrir|Copiar|QR Code|Excluir|Publicar|Editar/)[0].trim().slice(0,80);if(name&&!seen[name]){seen[name]=1;out.push({name:name,el:c})}});return out}
-function renderFavs(){var f=get('mk111-favoritos',[]);$('mk111Favs').innerHTML=f.length?f.map(function(n){return '<div class="mk111-item">⭐ '+n.replace(/</g,'&lt;')+'</div>'}).join(''):'Nenhum favorito ainda. Busque e toque na estrela.'}
-function search(){var q=$('mk111Search').value.toLowerCase();var f=get('mk111-favoritos',[]);var list=cards().filter(function(c){return !q||c.name.toLowerCase().includes(q)}).slice(0,30);
- $('mk111Results').innerHTML=list.length?list.map(function(c,i){return '<div class="mk111-item"><button data-fav="'+i+'">'+(f.includes(c.name)?'★':'☆')+'</button> '+c.name.replace(/</g,'&lt;')+' <button data-go="'+i+'">Ver</button></div>'}).join(''):'Nada achado nesta tela.';
- $('mk111Results').querySelectorAll('[data-fav]').forEach(function(b){b.onclick=function(){var n=list[+b.dataset.fav].name;var f=get('mk111-favoritos',[]);f=f.includes(n)?f.filter(function(x){return x!==n}):f.concat(n);set('mk111-favoritos',f);log('Favorito atualizado: '+n);renderFavs();search()}});
- $('mk111Results').querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){list[+b.dataset.go].el.scrollIntoView({behavior:'smooth',block:'center'});$('mk111Panel').classList.remove('aberto')}})}
-function renderHistory(){var h=get('mk111-historico',[]);$('mk111History').innerHTML=h.length?h.slice(0,12).map(function(x){return '<div class="mk111-item">'+x.quando+' — '+x.texto.replace(/</g,'&lt;')+'</div>'}).join(''):'Sem histórico neste aparelho ainda.';
- var keys=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/retorno|rollback|ponto/i.test(k))keys.push(k)}}catch(e){}
- $('mk111Rollback').innerHTML=keys.length?'<p>Pontos de retorno achados:</p>'+keys.map(function(k){return '<div class="mk111-item">'+k.replace(/</g,'&lt;')+'</div>'}).join(''):'<p>Voltar versão: nenhum ponto local achado; use o ponto guardado antes de publicar.</p>'}
-async function health(){var lines=[];lines.push((navigator.onLine?'🟢 Internet: conectado':'🔴 Internet: sem conexão'));
- lines.push('📱 Aparelho: '+(/iPhone|iPad|Android/i.test(navigator.userAgent)?'celular/tablet':'computador'));
- lines.push('🧠 Memória do navegador: '+(navigator.deviceMemory?navigator.deviceMemory+' GB (aprox.)':'não informada'));
- try{if(navigator.storage&&navigator.storage.estimate){var e=await navigator.storage.estimate();lines.push('💾 Espaço usado: '+Math.round((e.usage||0)/1048576)+' MB de '+Math.round((e.quota||0)/1048576)+' MB')}}catch(e){}
- try{if(window.caches){var ks=await caches.keys();lines.push('📦 Caches: '+ks.length)}}catch(e){}
- lines.push('⚙️ Service worker: '+(navigator.serviceWorker&&navigator.serviceWorker.controller?'ativo':'aguardando/recarregar'));
- lines.push('🔔 Avisos: '+(window.Notification?Notification.permission:'não suportado'));
- $('mk111Health').innerHTML=lines.map(function(x){return '<div class="mk111-item">'+x+'</div>'}).join('')}
-$('mk111Btn').onclick=function(){$('mk111Panel').classList.add('aberto');health();search();renderFavs();renderHistory()};
-$('mk111Close').onclick=function(){$('mk111Panel').classList.remove('aberto')};
-$('mk111Refresh').onclick=health;$('mk111Search').oninput=search;
-$('mk111Notify').onclick=async function(){if(!window.Notification){$('mk111NotifyState').textContent='Este aparelho não suporta aviso.';return}var p=await Notification.requestPermission();$('mk111NotifyState').textContent='Permissão: '+p;log('Avisos: '+p);if(p==='granted')toast('Avisos ligados no MK Systems.')};
-window.addEventListener('offline',function(){toast('Internet caiu.');log('Internet caiu')});
-window.addEventListener('online',function(){toast('Internet voltou.');log('Internet voltou')});
-window.addEventListener('error',function(){log('Erro nesta tela')});
-if(navigator.connection&&navigator.connection.saveData){document.documentElement.style.setProperty('scroll-behavior','auto')}
-log('MK Systems v111 aberto');
-})();
-</script>
-</body></html>";
-}
-function mk107Render(){
-  var fr=document.getElementById("mk107Frame");
-  fr.srcdoc=MK107.html;
-  fr.onload=function(){
-    try{
-      var doc=fr.contentDocument;if(!doc)return;
-      doc.addEventListener("click",function(ev){
-        ev.preventDefault();ev.stopPropagation();
-        mk107Selecionar(ev.target);
-      },true);
-    }catch(e){}
-  };
-}
-function mk107Selecionar(el){
-  var fr=document.getElementById("mk107Frame");
-  try{var ant=fr.contentDocument.querySelector("[data-mk107-sel]");if(ant){ant.removeAttribute("data-mk107-sel");ant.style.outline=ant.getAttribute("data-mk107-outline")||"";}}catch(e){}
-  MK107.sel=el;
-  el.setAttribute("data-mk107-sel","1");
-  el.setAttribute("data-mk107-outline",el.style.outline||"");
-  el.style.outline="3px solid #d4af37";el.style.outlineOffset="2px";
-  document.getElementById("mk107SelInfo").innerHTML="Selecionado: <b>&lt;"+el.tagName.toLowerCase()+"&gt;</b>"+(el.className?" · classe "+v101Esc(String(el.className)):"");
-  document.getElementById("mk107ElNome").value=el.getAttribute("title")||el.getAttribute("alt")||el.getAttribute("aria-label")||"";
-  document.getElementById("mk107ElTexto").value=(el.children.length===0?(el.textContent||""):"");
-  document.getElementById("mk107ElImg").value=el.tagName==="IMG"?(el.getAttribute("src")||""):"";
-}
-function mk107AplicarEl(){
-  var el=MK107.sel;if(!el)return alert("Clique primeiro num ícone, frase ou caixa dentro da prévia.");
-  var nome=document.getElementById("mk107ElNome").value.trim();
-  if(nome){el.setAttribute("title",nome);if(el.tagName==="IMG")el.setAttribute("alt",nome);}
-  var texto=document.getElementById("mk107ElTexto").value;
-  if(texto!==""&&el.children.length===0)el.textContent=texto;
-  var img=document.getElementById("mk107ElImg").value.trim();
-  if(img){if(el.tagName==="IMG")el.setAttribute("src",img);else el.style.backgroundImage="url("+img+")";}
-  el.style.backgroundColor=document.getElementById("mk107ElFundo").value;
-  el.style.color=document.getElementById("mk107ElCor").value;
-  var fonte=document.getElementById("mk107ElFonte").value;
-  if(fonte)el.style.fontSize=fonte+"px";
-  mk107Salvar(true);
-}
-function mk107Duplicar(){var el=MK107.sel;if(!el)return alert("Selecione um elemento primeiro.");var c=el.cloneNode(true);c.removeAttribute("data-mk107-sel");el.after(c);mk107Selecionar(c);mk107Salvar(true);}
-function mk107ApagarEl(){var el=MK107.sel;if(!el)return alert("Selecione um elemento primeiro.");if(!confirm("Apagar este elemento?"))return;el.remove();MK107.sel=null;document.getElementById("mk107SelInfo").textContent="Elemento apagado.";mk107Salvar(true);}
-function mk107Adicionar(tipo){
-  var fr=document.getElementById("mk107Frame"),doc=fr.contentDocument;if(!doc||!doc.body)return;
-  var el;
-  if(tipo==="caixa"){el=doc.createElement("div");el.className="caixa";el.innerHTML="<p>Nova caixa — clique para editar.</p>";}
-  else if(tipo==="texto"){el=doc.createElement("p");el.textContent="Novo texto — clique para editar.";}
-  else if(tipo==="botao"){el=doc.createElement("button");el.textContent="Novo botão";}
-  else{el=doc.createElement("img");el.alt="Nova imagem";el.src="icon-192.png";el.style.maxWidth="160px";}
-  if(MK107.sel&&MK107.sel.parentNode)MK107.sel.after(el);else doc.body.appendChild(el);
-  mk107Selecionar(el);mk107Salvar(true);
-}
-function mk107HtmlAtual(){
-  if(MK107.aba==="codigo")return document.getElementById("mk107Codigo").value;
-  var fr=document.getElementById("mk107Frame");
-  try{
-    var doc=fr.contentDocument;
-    var clone=doc.documentElement.cloneNode(true);
-    var sel=clone.querySelector("[data-mk107-sel]");
-    if(sel){sel.removeAttribute("data-mk107-sel");sel.style.outline=sel.getAttribute("data-mk107-outline")||"";sel.removeAttribute("data-mk107-outline");}
-    return "<!DOCTYPE html>\n"+clone.outerHTML;
-  }catch(e){return MK107.html;}
-}
-function mk107SincronizarCodigo(){document.getElementById("mk107Codigo").value=mk107HtmlAtual();}
-function mk107Baixar(){
-  var blob=new Blob([mk107HtmlAtual()],{type:"text/html"});
-  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
-  a.download=((typeof v101SlugDe==="function"?v101SlugDe(MK107.codigo||MK107.nome):"sistema")||"sistema")+".html";a.click();
-  setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
-}
-/* Salvar ja altera: aplica na previa/codigo e guarda rascunho na hora. */
-async function mk107Salvar(silencioso){
-  MK107.html=mk107HtmlAtual();
-  if(MK107.aba==="visual")mk107SincronizarCodigo();
-  var registro={sistema:document.getElementById("mk107SysNome").value.trim()||MK107.nome,codigo:MK107.codigo,link:MK107.link,descricao:document.getElementById("mk107SysDesc").value.trim(),salvo_em:new Date().toISOString(),html:MK107.html};
-  try{localStorage.setItem("mk107-rascunho-"+(MK107.codigo||MK107.nome),JSON.stringify(registro));}catch(e){}
-  var noServidor=false;
-  try{
-    if(typeof v101Api==="function"&&typeof v101Chave==="function"&&v101Chave()){
-      await v101Api("/api/documentos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sistema:"central-edicoes-rascunhos",chave:(MK107.codigo||MK107.nome),dados:registro})});
-      noServidor=true;
-    }
-  }catch(e){}
-  mk107Status("💾 <b>Salvo — já alterou</b> na prévia e no código, rascunho guardado "+(noServidor?"no Servidor MK":"neste aparelho")+". Para valer no sistema no ar, toque em <b>🚀 Publicar versão nova</b>.");
-  return registro;
-}
-async function mk107PontoRetorno(html){
-  var registro={sistema:MK107.nome,codigo:MK107.codigo,link:MK107.link,guardado_em:new Date().toISOString(),html:html};
-  try{localStorage.setItem("mk107-ponto-retorno-"+(MK107.codigo||MK107.nome),JSON.stringify(registro));}catch(e){}
-  var noServidor=false;
-  try{
-    if(typeof v101Api==="function"&&typeof v101Chave==="function"&&v101Chave()){
-      await v101Api("/api/documentos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sistema:"central-edicoes-pontos-retorno",chave:(MK107.codigo||MK107.nome)+"-"+Date.now(),dados:registro})});
-      noServidor=true;
-    }
-  }catch(e){}
-  return noServidor;
-}
-/* Sobe versao: selo, titulo e nome de cache vNNN -> vNNN+1. */
-function mk107SubirVersao(html){
-  var achados=[];
-  function bump(re,rotulo){
-    html=html.replace(re,function(m,pre,num,pos){
-      var novo=parseInt(num,10)+1;achados.push(rotulo+" v"+num+" → v"+novo);
-      return pre+novo+pos;
-    });
-  }
-  bump(/(<span[^>]*class="[^"]*selo-v[^"]*"[^>]*>\s*v)(\d+)(\s*<\/span>)/g,"selo");
-  bump(/(<title>[^<]*?\bv)(\d+)(\b[^<]*<\/title>)/g,"título");
-  bump(/((?:central-uso|cache|CACHE)[^"']*?-v)(\d+)([-"'])/gi,"cache");
-  bump(/(<!--\s*versao\s+)(\d+)(\s*-->)/g,"versão");
-  if(!achados.length){
-    html=html.replace(/<!DOCTYPE html>/i,"<!DOCTYPE html>\n<!-- versao 2 -->");
-    achados.push("versão nova marcada v2 (não achei selo/cache vNNN no código)");
-  }
-  return {html:html,mudancas:achados};
-}
-async function mk107PublicarVersaoNova(){
-  await mk107Salvar(true);
-  var nome=document.getElementById("mk107SysNome").value.trim()||MK107.nome;
-  var desc=document.getElementById("mk107SysDesc").value.trim();
-  var destino=document.querySelector('input[name="mk107Destino"]:checked').value;
-  var subida=mk107SubirVersao(MK107.html);
-  if(!confirm('Publicar versão nova de "'+nome+'" '+(destino==="github"?"no GitHub na conta da MK":destino==="hibrido"?"híbrido (GitHub MK + Servidor MK)":"só no Servidor MK")+'?\nSobe: '+subida.mudancas.join(", ")+'.\nAntes, guardo ponto de retorno da versão anterior.'))return;
-  mk107Status("💾 Guardando ponto de retorno da versão anterior…");
-  var noServidor=await mk107PontoRetorno(MK107.original||MK107.html);
-  MK107.html=subida.html;mk107Render();mk107SincronizarCodigo();
-  mk107Status("✅ Ponto de retorno guardado "+(noServidor?"no Servidor MK e neste aparelho":"neste aparelho (Servidor MK não respondeu agora)")+". Versão subiu: <b>"+v101Esc(subida.mudancas.join(", "))+"</b>. Publicando…");
-  var slug=(typeof v101SlugDe==="function"?v101SlugDe(MK107.codigo||nome):"sistema");
-  var arq=new File([MK107.html],slug+".html",{type:"text/html"});
-  document.getElementById("mk105Nome").value=nome;
-  document.getElementById("mk105Slug").value=slug;
-  document.getElementById("mk105Desc").value=desc;
-  var input=document.getElementById("mk105Arquivo");
-  try{var dt=new DataTransfer();dt.items.add(arq);input.files=dt.files;}catch(e){}
-  var radio=document.querySelector('input[name="mk105Destino"][value="'+destino+'"]');
-  if(radio)radio.checked=true;
-  document.getElementById("mk105Fundo").style.display="flex";
-  await mk105Publicar();
-  mk107Status("🚀 <b>Versão nova:</b> "+v101Esc(subida.mudancas.join(", "))+"<br>"+document.getElementById("mk105Resultado").innerHTML);
-  MK107.original=MK107.html;MK107.publicado=true;
-}
-async function mk107Abrir(btn){
-  if(typeof garantirAdminTrava==="function"&&!(await garantirAdminTrava("editar sistema")))return;
-  MK107={nome:btn.getAttribute("data-nome")||"Sistema",link:btn.getAttribute("data-link")||"",codigo:btn.getAttribute("data-codigo")||"",desc:btn.getAttribute("data-desc")||"",origem:btn.getAttribute("data-origem")||"",html:"",original:"",sel:null,aba:"visual",publicado:!!btn.getAttribute("data-link")};
-  document.getElementById("mk107Nome").textContent="✏️ Editar · "+MK107.nome;
-  document.getElementById("mk107SysNome").value=MK107.nome;
-  document.getElementById("mk107SysDesc").value=MK107.desc;
-  document.getElementById("mk107BtnPublicar").textContent=MK107.publicado?"🚀 Publicar versão nova":"🚀 Publicar";
-  document.getElementById("mk107Fundo").style.display="block";
-  document.getElementById("mk107Drawer").classList.add("aberto");
-  mk107Aba("visual");
-  /* Rascunho salvo volta primeiro: salvar ja alterou. */
-  try{
-    var rasc=JSON.parse(localStorage.getItem("mk107-rascunho-"+(MK107.codigo||MK107.nome))||"null");
-    if(rasc&&rasc.html){MK107.html=rasc.html;mk107Render();
-      mk107Status("💾 Rascunho salvo de "+v101Esc(rasc.salvo_em||"")+" carregado — já está alterado aqui. <b>Publicar versão nova</b> sobe versão, selo e cache e publica no destino escolhido.");
-      /* original continua sendo o publicado, buscado abaixo sem apagar o rascunho */
-    }
-  }catch(e){}
-  if(!MK107.link){
-    if(!MK107.html){MK107.html=mk107Modelo(MK107.nome);mk107Render();}
-    MK107.original=MK107.original||MK107.html;
-    if(!document.getElementById("mk107Status").innerHTML)mk107Status("🧪 Sistema ainda sem link: modelo editável na tela. <b>Salvar</b> já altera; <b>Publicar</b> põe no ar no destino escolhido.");
-    return;
-  }
-  if(!MK107.html)mk107Status("⏳ Tentando baixar o código atual de "+v101Esc(MK107.link)+" …");
-  try{
-    var r=await fetch(MK107.link,{cache:"no-store"});
-    if(!r.ok)throw new Error("respondeu "+r.status);
-    var publicado=await r.text();MK107.original=publicado;
-    if(!MK107.html){MK107.html=publicado;mk107Render();
-      mk107Status("✅ Código publicado carregado. Clique num <b>ícone, frase ou caixa</b> para editar. <b>Salvar já altera</b>; <b>Publicar versão nova</b> sobe versão, selo e cache, guarda ponto de retorno e publica no destino escolhido.");}
-  }catch(e){
-    if(!MK107.html){MK107.html=mk107Modelo(MK107.nome);mk107Render();}
-    mk107Status("⚠️ <b>Limite sincero:</b> o site bloqueou baixar o código direto daqui ("+v101Esc(e.message)+"), comum em código externo. Nada mudou no sistema real. Carregue o arquivo <b>.html</b> no painel para editar o código de verdade; <b>Salvar já altera</b> o rascunho e <b>Publicar versão nova</b> sobe versão/selo/cache com ponto de retorno.");
-  }
-}
-document.getElementById("mk107Arquivo").addEventListener("change",async function(){
-  var f=this.files[0];if(!f)return;
-  MK107.html=await f.text();MK107.original=MK107.html;mk107Render();mk107Aba("visual");
-  mk107Status("✅ Arquivo <b>"+v101Esc(f.name)+"</b> carregado. Edite, <b>Salvar já altera</b>, <b>Publicar versão nova</b> põe no ar.");
-});
-document.getElementById("mk107ElImgFile").addEventListener("change",function(){
-  var f=this.files[0];if(!f)return;
-  var leitor=new FileReader();
-  leitor.onload=function(){document.getElementById("mk107ElImg").value=leitor.result;mk107AplicarEl();};
-  leitor.readAsDataURL(f);
-});
-document.addEventListener("keydown",function(e){if(e.key==="Escape")mk107Fechar();});
-</script>
-
-</body></html>');
+    w.document.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Servidor MK — QR de acesso</title><style>@page{size:A4;margin:12mm}body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#0a0a0a;color:#f5e9c8;-webkit-print-color-adjust:exact;print-color-adjust:exact}.folha{min-height:96vh;border:3px solid #b8912f;border-radius:18px;padding:28px;text-align:center}h1{color:#e8c15a;font-size:34px;margin:0}.sub{color:#d8c690;font-size:17px;margin:6px 0 18px}.qr{background:#fff;display:inline-block;padding:18px;border-radius:14px}.qr svg{width:120mm;height:120mm}ol{text-align:left;font-size:19px;line-height:1.55;max-width:150mm;margin:20px auto}.aviso{border:2px solid #c0392b;color:#ffb3a7;border-radius:12px;padding:14px;font-size:18px;max-width:150mm;margin:14px auto}.end{font-size:15px;color:#d8c690;word-break:break-all}.rodape{margin-top:16px;color:#e8c15a;font-weight:700}</style></head><body><div class="folha"><h1>Servidor MK</h1><div class="sub">QR de acesso ao servidor de casa · Mikael e Claudinho</div><div class="qr">'+svg+'</div><ol><li>Abra o aplicativo (Plataforma 360 ou Galeria) no aparelho que vai ligar.</li><li>Toque na <b>engrenagem ⚙ → Servidores → 🖥 Servidor MK</b> e depois em <b>📷 Escanear QR</b>.</li><li>Aponte a câmera para este código: endereço + chave preenchem sozinhos e a ligação é testada.</li></ol><div class="aviso">⚠️ <b>Este papel é igual à senha do servidor: quem pegar, entra.</b> Guarde em lugar seguro, não fotografe para mandar a ninguém. Se trocar a chave, este QR perde a validade — imprima outro.</div><div class="end">Endereço dentro do QR: '+end+'<br>Impresso em '+hoje+'. Endereço de túnel muda ao reiniciar o computador; se mudar, imprima folha nova.</div><div class="rodape">MK Audiovisual — o seu sonho junto com a nossa tecnologia.</div></div><scr'+'ipt>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>');
     w.document.close();
   }catch(e){g45Msg('Não consegui montar a folha: '+e.message,1);}}
 function g45BaixarConfig(){var a=document.createElement('a');
@@ -6471,14 +5790,27 @@ function v102TelaRemotaHTML(){return (
     '<button onclick="g66Tecla(\'direita\')" style="font-size:17px;padding:12px 16px">➡️</button>'+
     '</div><div id="g66Msg" style="margin-top:10px;font-size:17px"></div></div></div></div>'
 );}
-function g67AbrirTelaRemota(){
+async function g67AbrirTelaRemota(){
+  /* v112: um toque abre a TV ao vivo direto (antes so expandia o card
+     e o segundo botao ficava fora da tela no celular). */
   var aba=null;
   document.querySelectorAll('.tab').forEach(function(t){if(t.textContent.trim()==='USO')aba=t;});
   showTab('uso',aba);
   var corpo=document.getElementById('v102TelaRemotaCorpo');
   if(corpo&&!document.getElementById('g66BtnRemoto'))corpo.innerHTML=v102TelaRemotaHTML();
-  var card=document.getElementById('cardTelaRemota');
-  if(card)card.scrollIntoView({behavior:'smooth',block:'start'});
+  try{
+    var cfg=(typeof smkCfg==='function')?smkCfg():{};
+    if(!cfg.chave&&window.MK64&&MK64.prontoPromise){try{await MK64.prontoPromise;}catch(e){}cfg=smkCfg();}
+    if(!cfg.url&&typeof smkSalvar==='function')smkSalvar({url:'https://servidor.mkaudiovisualoficial.com.br'});
+    if(!cfg.chave){
+      var msg=document.getElementById('g66Msg');
+      if(msg)msg.innerHTML='⚠️ A chave do Servidor MK ainda não chegou neste aparelho. Abra a aba <b>SERVIDOR MK</b>, confira uma vez (ou escaneie o QR) e toque de novo aqui — depois fica salva.';
+      var card0=document.getElementById('cardTelaRemota');
+      if(card0)card0.scrollIntoView({behavior:'smooth',block:'start'});
+      return;
+    }
+  }catch(e){}
+  g66RemotoLigar();
 }
 /* Central v66 — tela remota (dono 30/12 19:34): ver, clicar, arrastar,
    rolar e teclado no Servidor MK, pela ponte v29. Toque vira clique. */
@@ -10852,5 +10184,696 @@ function mk108TipoAparelho(ua,maxTouch,uaMobile){
 })();
 </script>
 
+
+<!-- v112: blocos v102-v107 e v111 remontados fora das strings JS -->
+<style id="v102-compacto-css">
+/* v102 compacto (dono 02/01): primeira aba resumida, ver sem descer
+   conforme a tela; mapa profissional preto/dourado, barra pequena.
+   Só apresentação: nenhuma função some, menu lateral sem voltar. */
+header{padding-top:10px!important;padding-bottom:2px!important}
+header h1{font-size:22px!important}.icone-mk{width:40px!important;height:40px!important;border-radius:11px!important}
+header p{font-size:11px!important;margin-top:2px!important}
+main{padding-top:4px!important;padding-bottom:18px!important}
+#viewUso .card{padding:11px 13px!important;margin-bottom:9px!important;border-radius:14px!important}
+#viewUso .card h2{font-size:13px!important;letter-spacing:.8px!important;margin-bottom:2px!important}
+#viewUso .card .sub{font-size:11.5px!important;line-height:1.4!important;margin-bottom:7px!important}
+#viewUso .v30-section-title{margin:8px 2px 6px!important;font-size:11px!important}
+#viewUso .v30-quick{grid-template-columns:repeat(4,1fr)!important;gap:8px!important;margin:0 0 9px!important}
+#viewUso .v30-qbtn{padding:9px 11px!important;border-radius:12px!important}
+#viewUso .v30-qbtn .qi{font-size:17px!important;margin-bottom:3px!important}
+#viewUso .v30-qbtn b{font-size:13px!important}
+#viewUso .v30-qbtn span{font-size:11px!important;line-height:1.3!important}
+#v101-visao .v101-nav{gap:6px!important;margin:7px 0!important}
+#v101-visao .v101-nav button{padding:6px 10px!important;border-radius:999px!important;font-size:12px!important}
+#v101-visao .v101-grid{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))!important;gap:7px!important;margin:7px 0!important}
+#v101-visao .v101-kpi{padding:9px 11px!important;border-radius:12px!important}
+#v101-visao .v101-kpi b{font-size:18px!important}
+#v101-visao .v101-kpi span{font-size:11px!important}
+#v101-visao canvas{height:64px!important;border-radius:10px!important}
+#v101-visao label{margin:6px 0 2px!important;font-size:12px!important}
+#v101-visao .v101-btn{padding:8px 13px!important;font-size:13px!important;border-radius:10px!important;margin-top:6px!important}
+#v101-visao .v101-pendente{padding:9px 11px!important;font-size:12px!important;margin:7px 0!important}
+#cardTelaRemota button[onclick*="g67AbrirTelaRemota"]{padding:11px!important;font-size:16px!important;border-radius:11px!important}
+#viewUso .kpis{grid-template-columns:repeat(4,1fr)!important;gap:8px!important;margin-bottom:9px!important}
+#viewUso .kpi{padding:10px 12px!important;border-radius:13px!important}
+#viewUso .kpi b{font-size:23px!important}
+#viewUso .kpi span{font-size:11px!important}
+#viewUso .bar{gap:6px!important;margin-bottom:8px!important}
+#viewUso .bar select,#viewUso .bar button{padding:7px 10px!important;font-size:12.5px!important;border-radius:9px!important}
+#viewUso #chart{height:104px!important}
+#viewUso .grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))!important;gap:8px!important}
+#viewUso .appcard{padding:9px 10px 9px 13px!important;border-radius:12px!important}
+#viewUso .appcard h2{font-size:13px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#viewUso .appcard .url{font-size:10px!important;margin:1px 0 6px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#viewUso .nums{gap:5px!important}
+#viewUso .num{min-width:44px!important;padding:5px 3px!important;border-radius:8px!important}
+#viewUso .num b{font-size:15px!important}
+#viewUso .num span{font-size:9.5px!important}
+#viewUso .meta{font-size:11px!important;margin-top:6px!important;line-height:1.45!important}
+#viewUso table{font-size:12px!important}
+#viewUso th,#viewUso td{padding:6px 8px!important}
+/* Mapa: preto/dourado, ferramentas discretas, mapa manda na tela */
+#cardMapaVivo{display:flex!important;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:7px;background:linear-gradient(160deg,#14110a,#070707)!important;border:1px solid rgba(212,175,55,.45)!important}
+#cardMapaVivo>h2{order:1;flex:1 1 100%;margin:0!important}
+#cardMapaVivo>.sub{order:2;flex:1 1 100%;margin:0!important}
+#cardMapaVivo .mapa-estilos{order:3;display:inline-flex!important;flex-wrap:wrap;gap:5px!important;margin:0!important}
+#cardMapaVivo .mapa-estilos.v102-modo{order:4}
+#cardMapaVivo #map{order:5;flex:1 1 100%;height:clamp(250px,48vh,540px)!important;min-height:250px!important;border-radius:12px!important;border:1px solid rgba(212,175,55,.35)!important}
+#cardMapaVivo #rastreioPainel{order:6;flex:1 1 100%;margin:0!important}
+#cardMapaVivo .mapa-opcoes{order:7;display:inline-flex!important;flex-wrap:wrap;gap:5px!important;margin:0!important}
+#cardMapaVivo #mk97Cx{order:8;display:inline-flex!important;flex-wrap:wrap;gap:5px!important;margin:0!important;width:auto!important}
+#cardMapaVivo .mapa-status{order:9;flex:1 1 100%;margin:0!important;font-size:12.5px!important;line-height:1.45!important}
+#cardMapaVivo .mapa-lista{order:10;flex:1 1 100%;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))!important;gap:6px!important;margin:0!important}
+#cardMapaVivo .mapa-estilos button,#cardMapaVivo .mapa-opcoes button,#cardMapaVivo .mk97-cx button{
+  flex:0 0 auto!important;width:auto!important;padding:6px 11px!important;border-radius:999px!important;
+  border:1px solid rgba(212,175,55,.45)!important;background:#111!important;color:#e8c15a!important;
+  font-size:12px!important;font-weight:700!important;line-height:1.25!important;box-shadow:none!important;margin:0!important}
+#cardMapaVivo .mapa-estilos button:hover,#cardMapaVivo .mapa-opcoes button:hover,#cardMapaVivo .mk97-cx button:hover{border-color:#d4af37!important;color:#ffe9a8!important}
+#cardMapaVivo .mapa-estilos button.ativo{background:#d4af37!important;color:#141414!important;border-color:#d4af37!important}
+#cardMapaVivo .mapa-item{padding:8px 10px!important;border-radius:10px!important;font-size:13px!important}
+#cardMapaVivo .mapa-item span{font-size:11px!important}
+#cardMapaVivo:fullscreen{padding:10px!important}
+#cardMapaVivo:fullscreen #map{height:calc(100vh - 150px)!important}
+@media(max-width:760px){
+  #viewUso .v30-quick{grid-template-columns:repeat(2,1fr)!important}
+  #viewUso .kpis{grid-template-columns:repeat(2,1fr)!important}
+  #viewUso .grid{grid-template-columns:repeat(2,1fr)!important}
+  #v101-visao .v101-grid{grid-template-columns:repeat(2,1fr)!important}
+  #cardMapaVivo #map{height:clamp(240px,44vh,460px)!important;min-height:240px!important}
+  #cardMapaVivo .mapa-lista{grid-template-columns:1fr 1fr!important}
+}
+@media(max-width:420px){
+  #viewUso .appcard{padding:8px 8px 8px 11px!important}
+  #viewUso .num b{font-size:13.5px!important}
+  #cardMapaVivo .mapa-lista{grid-template-columns:1fr!important}
+}
+@media(max-height:700px){
+  #cardMapaVivo #map{height:clamp(220px,42vh,420px)!important;min-height:220px!important}
+  #v101-visao canvas{height:52px!important}
+  #viewUso #chart{height:84px!important}
+}
+@media(min-width:1200px){
+  html.mk-computador #viewUso{columns:auto!important}
+  html.mk-computador #cardMapaVivo #map{height:clamp(280px,50vh,560px)!important;min-height:280px!important}
+}
+</style>
+<script id="v102-compacto-js">
+/* Rótulos curtos no mapa (função e onclick intactos; nome inteiro no title). */
+(function(){
+  var CURTO={"mapaEstilo('ruas')":"Ruas","mapaEstilo('satelite')":"Satélite","mapaEstilo('escuro')":"Escuro",
+    "mapaModo('normal')":"● Ao vivo","mapaModo('rastreio')":"🧭 Rota","mapaTelaCheia()":"⛶ Tela cheia",
+    "mapaVerTodos()":"Ver todos","mapaMinhaLocalizacao()":"📍 Onde estou","mapaAtualizar(true)":"🔄 Atualizar"};
+  function arrumar(){
+    var card=document.getElementById("cardMapaVivo");if(!card)return;
+    var grupos=card.querySelectorAll(".mapa-estilos");
+    if(grupos[1])grupos[1].classList.add("v102-modo");
+    card.querySelectorAll("button[onclick]").forEach(function(b){
+      var oc=(b.getAttribute("onclick")||"").trim();
+      if(CURTO[oc]&&b.textContent.trim()!==CURTO[oc]){
+        if(!b.title)b.title=b.textContent.trim();
+        b.textContent=CURTO[oc];
+      }
+    });
+    var sub=card.querySelector(".sub");
+    if(sub&&sub.dataset.v102Curto!=="1"){sub.dataset.v102Curto="1";
+      sub.title=sub.textContent.trim();
+      sub.innerHTML="Ponto só com localização <b>real e permitida</b>. Fechou ou parou: some em até 90s.";}
+    var dash=document.querySelector("#v101-visao .sub");
+    if(dash&&dash.dataset.v102Curto!=="1"){dash.dataset.v102Curto="1";
+      dash.title=dash.textContent.trim();
+      dash.textContent="Só para ver. Mexer fica na aba 🖥 SERVIDOR MK.";}
+    var remota=document.querySelector("#cardTelaRemota .sub");
+    if(remota&&remota.dataset.v102Curto!=="1"){remota.dataset.v102Curto="1";
+      remota.title=remota.textContent.trim();
+      remota.textContent="Veja e mexa na tela do Servidor MK daqui do celular.";}
+    /* Botões que nascem depois (fixar casa): encurta sem tirar função. */
+    card.querySelectorAll("#mk97Cx button").forEach(function(b){
+      var t=b.textContent.trim(),novo=null;
+      if(/fixo na casa/.test(t))novo="🖥️ Servidor fixo ✓";
+      else if(/Ajustar o lugar/.test(t))novo="🎯 Ajustar casa";
+      else if(/Fixar o Servidor/.test(t))novo="🏠 Fixar na casa";
+      else if(/Clicar no mapa/.test(t))novo="🎯 Clicar no mapa";
+      if(novo&&t!==novo){if(!b.title)b.title=t;b.textContent=novo;}
+    });
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",arrumar);else arrumar();
+  setInterval(arrumar,2000);
+})();
+</script>
+
+<script id="v102-servidor-lateral-js">
+/* v102 (dono 02/01): Servidor só no menu lateral. Sem dashboard nem
+   atalho de servidor na primeira aba: os cards do servidor moram
+   dentro da aba 🖥 SERVIDOR MK — clicou no lateral, mostra como está.
+   Primeira aba fica só dashboards de aplicativos, compactos. */
+(function(){
+  function mover(){
+    var destino=document.getElementById("viewServidormk");
+    if(!destino)return;
+    ["v101-visao","cardServidores","cardArmazenamento"].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el&&el.parentNode!==destino)destino.insertBefore(el,destino.firstChild);
+    });
+    /* ordem dentro da aba: dashboard, servidores, armazenamento no topo */
+    ["cardArmazenamento","cardServidores","v101-visao"].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el)destino.insertBefore(el,destino.firstChild);
+    });
+  }
+  mover();
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mover);
+})();
+</script>
+
+<!-- v105: Publicar em todos os cards do Laboratorio (02/01/2027) -->
+<style id="v105-publicar-css">
+.mk105-publicar{background:linear-gradient(135deg,#16a34a,#4ade80);color:#06130a;border:0}
+.mk105-fundo{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:99999;display:none;align-items:center;justify-content:center;padding:14px}
+.mk105-caixa{background:#111827;color:#e5edf5;border:1px solid #d4af37;border-radius:18px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:20px}
+.mk105-caixa h2{color:#f5d67b;margin:0 0 8px}.mk105-caixa label{display:block;margin:12px 0 5px;font-weight:800}
+.mk105-caixa input,.mk105-caixa textarea{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #475569;background:#020617;color:#fff}
+.mk105-destino{display:grid;gap:8px;margin-top:8px}.mk105-destino label{border:1px solid #475569;border-radius:12px;padding:12px;margin:0;font-weight:700}
+.mk105-destino input{width:auto;margin-right:8px}.mk105-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.mk105-acoes button{flex:1;padding:13px;border-radius:12px;border:0;font-weight:900;cursor:pointer}
+.mk105-ok{background:linear-gradient(135deg,#d4af37,#f5d67b);color:#171106}.mk105-cancelar{background:#334155;color:#fff}
+#mk105Resultado{margin-top:14px;line-height:1.55;word-break:break-word}
+</style>
+<div class="mk105-fundo" id="mk105Fundo" role="dialog" aria-modal="true" aria-label="Publicar sistema do Laboratório">
+ <div class="mk105-caixa">
+  <h2>🚀 Publicar sistema</h2>
+  <div>Confira os dados, escolha o arquivo e onde publicar.</div>
+  <label for="mk105Nome">Nome do sistema</label><input id="mk105Nome" autocomplete="off">
+  <label for="mk105Slug">Endereço / slug (letras, números e hífen)</label><input id="mk105Slug" autocomplete="off">
+  <label for="mk105Desc">Descrição</label><textarea id="mk105Desc" rows="3"></textarea>
+  <label for="mk105Arquivo">Arquivo do sistema (.zip com index.html ou .html)</label>
+  <input id="mk105Arquivo" type="file" accept=".zip,.html,.htm,application/zip,text/html">
+  <label>Onde publicar?</label>
+  <div class="mk105-destino">
+   <label><input type="radio" name="mk105Destino" value="servidor" checked>🖥️ Só no Servidor MK</label>
+   <label><input type="radio" name="mk105Destino" value="github">🐙 GitHub na conta da MK</label>
+   <label><input type="radio" name="mk105Destino" value="hibrido">🔀 Híbrido: GitHub MK + Servidor MK</label>
+  </div>
+  <div id="mk105Resultado" aria-live="polite"></div>
+  <div class="mk105-acoes">
+   <button type="button" class="mk105-cancelar" onclick="mk105Fechar()">Cancelar</button>
+   <button type="button" class="mk105-ok" id="mk105Btn" onclick="mk105Publicar()">Publicar agora</button>
+  </div>
+ </div>
+</div>
+<script id="v105-publicar-js">
+function mk105SemLink(btn){alert('"'+(btn.getAttribute("data-nome")||"Este sistema")+'" ainda não tem link publicado. Toque em Publicar, escolha o arquivo e publique primeiro. Depois Abrir, Copiar e QR Code funcionam com o link novo.');}
+function mk105Fechar(){document.getElementById("mk105Fundo").style.display="none";}
+async function mk105AbrirPublicar(btn){
+  if(typeof garantirAdminTrava==="function"&&!(await garantirAdminTrava("publicar sistema")))return;
+  var nome=btn.getAttribute("data-nome")||"",codigo=btn.getAttribute("data-codigo")||"";
+  document.getElementById("mk105Nome").value=nome;
+  document.getElementById("mk105Slug").value=(typeof v101SlugDe==="function"?v101SlugDe(codigo||nome):"");
+  document.getElementById("mk105Desc").value=btn.getAttribute("data-desc")||"";
+  document.getElementById("mk105Arquivo").value="";
+  document.getElementById("mk105Resultado").innerHTML=btn.getAttribute("data-link")?("Link atual: "+v101Esc(btn.getAttribute("data-link"))):"Ainda sem link publicado.";
+  document.getElementById("mk105Fundo").style.display="flex";
+}
+async function mk105Publicar(){
+  var nome=document.getElementById("mk105Nome").value.trim();
+  var slug=document.getElementById("mk105Slug").value.trim();
+  var desc=document.getElementById("mk105Desc").value.trim();
+  var arq=document.getElementById("mk105Arquivo").files[0];
+  var destino=document.querySelector('input[name="mk105Destino"]:checked').value;
+  var res=document.getElementById("mk105Resultado"),btn=document.getElementById("mk105Btn");
+  if(!nome){res.textContent="Coloque o nome do sistema.";return;}
+  if(!/^[a-z0-9][a-z0-9-]{0,39}$/.test(slug)){res.textContent="Slug inválido: só letras minúsculas, números e hífen.";return;}
+  if(!arq){res.textContent="Escolha o arquivo .zip ou .html.";return;}
+  if(!/\.(zip|html?)$/i.test(arq.name)){res.textContent="Arquivo precisa ser .zip ou .html.";return;}
+  if(!window.__mk106HibridoGithub&&!confirm('Publicar "'+nome+'" '+(destino==="github"?"no GitHub na conta da MK":destino==="hibrido"?"híbrido (GitHub MK + Servidor MK)":"só no Servidor MK")+'?'))return;
+  btn.disabled=true;res.textContent="Publicando…";
+  try{
+    if(destino==="github"||(destino==="hibrido"&&window.__mk106HibridoGithub)){window.__mk106HibridoGithub=false;
+      /* Central nao guarda chave do GitHub: registra pedido real e diz a verdade. */
+      var pedido={nome:nome,slug:slug,descricao:desc,arquivo:arq.name,tamanho:arq.size,destino:"github-conta-mk",estado:"aguardando-publicacao-muse",pedido_em:new Date().toISOString()};
+      var gravou=false;
+      try{
+        await v101Api("/api/documentos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sistema:"central-publicacoes",chave:slug,dados:pedido})});
+        gravou=true;
+      }catch(e){}
+      if(!gravou){var fila=[];try{fila=JSON.parse(localStorage.getItem("mk105-publicacoes")||"[]");}catch(e){}fila.push(pedido);localStorage.setItem("mk105-publicacoes",JSON.stringify(fila));}
+      res.innerHTML="📩 <b>Pedido registrado "+(gravou?"no Servidor MK":"neste aparelho")+".</b><br>Resultado sincero: <b>ainda NÃO foi publicado no GitHub</b>, porque a Central não guarda chave do GitHub. A Muse publica na conta MK (repositório <b>mk-audiovisual/"+v101Esc(slug)+"</b>) usando o arquivo escolhido e confirma o link. Nada foi fingido.";
+      return;
+    }
+    if(typeof v101Chave!=="function"||!v101Chave())throw new Error("Este aparelho ainda não está ligado ao Servidor MK. Ligue na aba Servidor.");
+    var corpo=/\.html?$/i.test(arq.name)?v101ZipDeUmHtml(new Uint8Array(await arq.arrayBuffer())):arq;
+    var r=await new Promise(function(resolve,reject){
+      var xhr=new XMLHttpRequest();xhr.open("POST",v101Base()+"/api/publicacao/"+encodeURIComponent(slug),true);
+      xhr.setRequestHeader("X-MK-Chave",v101Chave());xhr.setRequestHeader("Content-Type","application/zip");
+      xhr.onload=function(){var j=null;try{j=JSON.parse(xhr.responseText);}catch(e){}
+        if(xhr.status>=200&&xhr.status<300)resolve(j||{});
+        else{var err=new Error((j&&(j.erro||j.motivo))||("O servidor respondeu "+xhr.status+"."));err.status=xhr.status;reject(err);}};
+      xhr.onerror=function(){reject(new Error("Falha de rede. O Servidor MK respondeu?"));};
+      xhr.send(corpo);
+    });
+    var link=v101Base()+"/sistemas/"+slug+"/";
+    if(desc&&typeof v101Descricoes==="function"){var d=v101Descricoes();d[slug]=desc;try{localStorage.setItem("v101-descricoes",JSON.stringify(d));}catch(e){}}
+    res.innerHTML="✅ <b>Publicado no Servidor MK</b> · "+v101Esc(nome)+" v"+v101Esc(r.versao||"")+"<br>Link: <a href=\""+v101Esc(link)+"\" target=\"_blank\" rel=\"noopener\">"+v101Esc(link)+"</a>";
+    if(destino==="hibrido"){window.__mk106HibridoGithub=true;var antes=res.innerHTML;await mk105Publicar();res.innerHTML=antes+"<hr>"+res.innerHTML;}
+    if(typeof v101ListarPublicados==="function")v101ListarPublicados();
+  }catch(e){
+    res.innerHTML=(e.status===404?"⏳ <b>Pendente: ponte v43 ainda não instalada.</b> Nada foi publicado agora.":"❌ <b>Não publicou:</b> "+v101Esc(e.message));
+  }finally{btn.disabled=false;}
+}
+document.getElementById("mk105Fundo").addEventListener("click",function(e){if(e.target===this)mk105Fechar();});
+</script>
+
+
+<!-- v106: previa lateral formato celular ao clicar sistema + publicar hibrido -->
+<style id="v106-previa-css">
+#mk106Fundo{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99998;display:none}
+#mk106Drawer{position:fixed;top:0;right:0;height:100dvh;width:min(430px,96vw);background:#0b1220;border-left:2px solid #d4af37;z-index:99999;transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column;box-shadow:-18px 0 40px rgba(0,0,0,.5)}
+#mk106Drawer.aberto{transform:none}
+.mk106-topo{display:flex;align-items:center;gap:8px;padding:12px;border-bottom:1px solid rgba(212,175,55,.4)}
+.mk106-topo b{flex:1;color:#f5d67b;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mk106-topo button,.mk106-acoes button{border:0;border-radius:10px;padding:9px 10px;font-weight:900;cursor:pointer;background:#1e293b;color:#e5edf5}
+.mk106-fone{flex:1;margin:12px auto;width:min(390px,92%);border:10px solid #111;border-radius:36px;overflow:hidden;background:#fff;position:relative;box-shadow:0 0 0 2px #334155}
+.mk106-fone iframe{width:100%;height:100%;border:0;display:block}
+#mk106Aviso{position:absolute;inset:0;background:#111827;color:#e5edf5;display:none;align-items:center;justify-content:center;text-align:center;padding:22px;line-height:1.55}
+#mk106Aviso button{background:linear-gradient(135deg,#d4af37,#f5d67b);color:#171106;border:0;border-radius:12px;padding:13px 18px;font-weight:900;cursor:pointer;margin-top:14px}
+.mk106-acoes{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 14px}
+.mk106-acoes button{flex:1;min-width:70px}
+.mk106-acoes .mk106-pub{background:linear-gradient(135deg,#16a34a,#4ade80);color:#06130a}
+.mk106-acoes .mk106-exc{background:rgba(225,29,72,.18);color:#fda4af}
+.ln-card,.lab-card{cursor:pointer}
+</style>
+<div id="mk106Fundo" onclick="mk106Fechar()"></div>
+<aside id="mk106Drawer" aria-label="Prévia do sistema em formato celular">
+ <div class="mk106-topo"><b id="mk106Nome">Sistema</b>
+  <button type="button" onclick="mk106TelaCheia()" title="Abrir em tela cheia">⛶ Tela cheia</button>
+  <button type="button" onclick="mk106Fechar()" title="Fechar prévia">✕ Fechar</button></div>
+ <div class="mk106-fone">
+  <iframe id="mk106Frame" title="Prévia do sistema" allow="camera; microphone; geolocation; fullscreen"></iframe>
+  <div id="mk106Aviso"><div>⚠️ Este sistema <b>bloqueou a prévia</b> dentro da Central.<br>Ele continua funcionando abrindo direto.<br><button type="button" onclick="mk106AbrirDireto()">Abrir sistema</button></div></div>
+ </div>
+ <div class="mk106-acoes">
+  <button type="button" onclick="mk106Acao('qr')">QR Code</button>
+  <button type="button" onclick="mk106Acao('copiar')">Copiar</button>
+  <button type="button" class="mk106-pub" onclick="mk106Acao('publicar')">Publicar</button>
+  <button type="button" onclick="mk106Acao('editar')">Editar</button>
+  <button type="button" class="mk106-exc" onclick="mk106Acao('excluir')">Excluir</button>
+ </div>
+</aside>
+<script id="v106-previa-js">
+var MK106={nome:"",link:"",codigo:"",desc:"",origem:"",timer:null};
+function mk106Fechar(){document.getElementById("mk106Drawer").classList.remove("aberto");document.getElementById("mk106Fundo").style.display="none";document.getElementById("mk106Frame").src="about:blank";clearTimeout(MK106.timer);}
+function mk106AbrirDireto(){if(MK106.link)window.open(MK106.link,"_blank","noopener");}
+function mk106TelaCheia(){var d=document.getElementById("mk106Drawer");if(d.requestFullscreen)d.requestFullscreen().catch(mk106AbrirDireto);else mk106AbrirDireto();}
+function mk106Botao(){var b=document.createElement("button");b.setAttribute("data-nome",MK106.nome);b.setAttribute("data-link",MK106.link);b.setAttribute("data-codigo",MK106.codigo);b.setAttribute("data-desc",MK106.desc);b.setAttribute("data-origem",MK106.origem);return b;}
+function mk106Acao(tipo){
+  if(tipo==="qr"){if(!MK106.link)return mk105SemLink(mk106Botao());return mk104Qr(mk106Botao());}
+  if(tipo==="copiar"){if(!MK106.link)return mk105SemLink(mk106Botao());
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(MK106.link).then(function(){alert("Link copiado.");},function(){prompt("Copie o link:",MK106.link);});
+    else prompt("Copie o link:",MK106.link);return;}
+  if(tipo==="publicar"){mk106Fechar();return mk105AbrirPublicar(mk106Botao());}
+  if(tipo==="editar"){mk106Fechar();return mk107Abrir(mk106Botao());}
+  if(tipo==="excluir"){return mk104Excluir(mk106Botao());}
+}
+function mk106Abrir(nome,link,codigo,desc,origem){
+  MK106={nome:nome||"Sistema",link:link||"",codigo:codigo||"",desc:desc||"",origem:origem||"",timer:null};
+  document.getElementById("mk106Nome").textContent=MK106.nome;
+  document.getElementById("mk106Fundo").style.display="block";
+  document.getElementById("mk106Drawer").classList.add("aberto");
+  var fr=document.getElementById("mk106Frame"),av=document.getElementById("mk106Aviso");
+  av.style.display="none";
+  if(!MK106.link){fr.src="about:blank";av.querySelector("div").firstChild.textContent="";av.style.display="flex";
+    av.querySelector("div").innerHTML="🧪 <b>"+v101Esc(MK106.nome)+"</b> ainda não tem link publicado.<br>Toque em Publicar aqui embaixo para publicar.<br><button type=\"button\" onclick=\"mk106Acao('publicar')\">Publicar</button>";return;}
+  fr.src=MK106.link;
+  clearTimeout(MK106.timer);
+  MK106.timer=setTimeout(function(){
+    var bloqueado=false;
+    try{var h=fr.contentWindow.location.href;if(!h||h==="about:blank")bloqueado=true;}
+    catch(e){bloqueado=false;/* cross-origin carregou */}
+    if(bloqueado){av.querySelector("div").innerHTML="⚠️ Este sistema <b>bloqueou a prévia</b> dentro da Central.<br>Ele continua funcionando abrindo direto.<br><button type=\"button\" onclick=\"mk106AbrirDireto()\">Abrir sistema</button>";av.style.display="flex";}
+  },6000);
+}
+document.addEventListener("click",function(ev){
+  if(ev.target.closest("#mk106Drawer,#mk105Fundo,.mk104-fundo"))return;
+  var card=ev.target.closest(".ln-card,.lab-card");if(!card)return;
+  if(ev.target.closest("button"))return; /* botoes do card fazem a propria acao */
+  ev.preventDefault();
+  var nomeEl=card.querySelector(".ln-nome,.lab-nome");
+  var descEl=card.querySelector(".ln-desc,.lab-desc");
+  var btn=card.querySelector("[data-codigo],[data-link]");
+  var link=card.getAttribute("href")||(btn&&btn.getAttribute("data-link"))||"";
+  mk106Abrir(nomeEl?nomeEl.textContent.trim():"Sistema",link,btn?(btn.getAttribute("data-codigo")||""):"",descEl?descEl.textContent.trim():"",card.classList.contains("lab-card")?"Laboratório":"Meus Sistemas");
+},true);
+document.addEventListener("keydown",function(e){if(e.key==="Escape")mk106Fechar();});
+</script>
+
+
+<!-- v107: editor visual/manual lateral em todos os sistemas -->
+<style id="v107-editor-css">
+.mk107-editar{background:linear-gradient(135deg,#7c3aed,#c084fc);color:#fff;border:0}
+#mk107Fundo{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100000;display:none}
+#mk107Drawer{position:fixed;top:0;right:0;height:100dvh;width:min(820px,98vw);background:#0b1220;border-left:2px solid #d4af37;z-index:100001;transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column;box-shadow:-18px 0 40px rgba(0,0,0,.5);color:#e5edf5}
+#mk107Drawer.aberto{transform:none}
+.mk107-topo{display:flex;align-items:center;gap:8px;padding:12px;border-bottom:1px solid rgba(212,175,55,.4);flex-wrap:wrap}
+.mk107-topo b{flex:1;color:#f5d67b;font-size:16px;min-width:140px}
+.mk107-topo button,.mk107-barra button,.mk107-painel button{border:0;border-radius:10px;padding:9px 11px;font-weight:900;cursor:pointer;background:#1e293b;color:#e5edf5}
+.mk107-topo button.ativa{background:linear-gradient(135deg,#d4af37,#f5d67b);color:#171106}
+.mk107-barra{display:flex;gap:6px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid #1e293b;align-items:center}
+.mk107-barra .mk107-salvar{background:linear-gradient(135deg,#2563eb,#60a5fa);color:#fff}
+.mk107-barra .mk107-publicar{background:linear-gradient(135deg,#16a34a,#4ade80);color:#06130a}
+.mk107-corpo{flex:1;display:flex;min-height:0}
+#mk107Visual{flex:1;display:flex;flex-direction:column;min-width:0}
+#mk107Frame{flex:1;width:100%;border:0;background:#fff}
+#mk107Codigo{flex:1;display:none;width:100%;box-sizing:border-box;background:#020617;color:#a5f3fc;border:0;padding:14px;font:13px/1.5 ui-monospace,Consolas,monospace;resize:none}
+.mk107-painel{width:min(280px,42vw);border-left:1px solid #1e293b;padding:12px;overflow:auto;background:#0f172a}
+.mk107-painel h3{margin:4px 0 8px;color:#f5d67b;font-size:14px}
+.mk107-painel label{display:block;margin:10px 0 4px;font-weight:800;font-size:12.5px}
+.mk107-painel input,.mk107-painel textarea{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #475569;background:#020617;color:#fff}
+.mk107-painel .linha{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.mk107-painel .linha button{flex:1;min-width:76px}
+.mk107-painel .perigo{background:rgba(225,29,72,.18);color:#fda4af}
+#mk107Status{padding:10px 12px;border-top:1px solid #1e293b;line-height:1.5;font-size:13.5px;max-height:26vh;overflow:auto}
+.mk107-destino{display:grid;gap:6px;margin-top:6px}
+.mk107-destino label{border:1px solid #475569;border-radius:10px;padding:9px;margin:0;font-weight:700;font-size:13px}
+.mk107-destino input{width:auto;margin-right:7px}
+@media(max-width:640px){.mk107-corpo{flex-direction:column}.mk107-painel{width:auto;border-left:0;border-top:1px solid #1e293b;max-height:42%}}
+</style>
+<div id="mk107Fundo" onclick="mk107Fechar()"></div>
+<aside id="mk107Drawer" aria-label="Editor do sistema">
+ <div class="mk107-topo"><b id="mk107Nome">✏️ Editar sistema</b>
+  <button type="button" id="mk107TabVisual" class="ativa" onclick="mk107Aba('visual')">👁 Visual</button>
+  <button type="button" id="mk107TabCodigo" onclick="mk107Aba('codigo')">&lt;/&gt; Código</button>
+  <button type="button" onclick="mk107Fechar()">✕ Fechar</button></div>
+ <div class="mk107-barra">
+  <button type="button" onclick="mk107Adicionar('caixa')">➕ Caixa</button>
+  <button type="button" onclick="mk107Adicionar('texto')">➕ Texto</button>
+  <button type="button" onclick="mk107Adicionar('botao')">➕ Botão</button>
+  <button type="button" onclick="mk107Adicionar('imagem')">➕ Imagem</button>
+  <button type="button" onclick="mk107Baixar()">⬇ Baixar cópia</button>
+  <button type="button" class="mk107-salvar" onclick="mk107Salvar()">💾 Salvar</button>
+  <button type="button" class="mk107-publicar" id="mk107BtnPublicar" onclick="mk107PublicarVersaoNova()">🚀 Publicar versão nova</button>
+ </div>
+ <div class="mk107-corpo">
+  <div id="mk107Visual"><iframe id="mk107Frame" title="Editor visual do sistema"></iframe></div>
+  <textarea id="mk107Codigo" spellcheck="false" aria-label="Código HTML do sistema"></textarea>
+  <div class="mk107-painel">
+   <h3>🖱 Clique num ícone, frase ou caixa</h3>
+   <div id="mk107SelInfo">Nada selecionado ainda. Clique dentro da prévia para editar.</div>
+   <label>Nome / título do elemento</label><input id="mk107ElNome" placeholder="Ex.: botão principal">
+   <label>Texto</label><textarea id="mk107ElTexto" rows="3"></textarea>
+   <label>Trocar imagem / ícone (endereço)</label><input id="mk107ElImg" placeholder="https://...">
+   <label>Ou enviar imagem do aparelho</label><input id="mk107ElImgFile" type="file" accept="image/*">
+   <label>Cor do fundo</label><input id="mk107ElFundo" type="color" value="#111827">
+   <label>Cor do texto</label><input id="mk107ElCor" type="color" value="#ffffff">
+   <label>Tamanho da letra (px)</label><input id="mk107ElFonte" type="number" min="8" max="120" placeholder="16">
+   <div class="linha">
+    <button type="button" onclick="mk107AplicarEl()">Aplicar</button>
+    <button type="button" onclick="mk107Duplicar()">Duplicar</button>
+    <button type="button" class="perigo" onclick="mk107ApagarEl()">Apagar</button>
+   </div>
+   <h3 style="margin-top:18px">📦 Sistema</h3>
+   <label>Nome do sistema</label><input id="mk107SysNome">
+   <label>Descrição</label><textarea id="mk107SysDesc" rows="2"></textarea>
+   <label>Carregar código de arquivo (.html)</label><input id="mk107Arquivo" type="file" accept=".html,.htm,text/html">
+   <label>Publicar versão nova em</label>
+   <div class="mk107-destino">
+    <label><input type="radio" name="mk107Destino" value="servidor" checked>🖥️ Só no Servidor MK</label>
+    <label><input type="radio" name="mk107Destino" value="github">🐙 GitHub na conta da MK</label>
+    <label><input type="radio" name="mk107Destino" value="hibrido">🔀 Híbrido: GitHub MK + Servidor MK</label>
+   </div>
+  </div>
+ </div>
+ <div id="mk107Status" aria-live="polite"></div>
+</aside>
+<script id="v107-editor-js">
+var MK107={nome:"",link:"",codigo:"",desc:"",origem:"",html:"",original:"",sel:null,aba:"visual",publicado:false};
+function mk107Status(h){document.getElementById("mk107Status").innerHTML=h;}
+function mk107Fechar(){document.getElementById("mk107Drawer").classList.remove("aberto");document.getElementById("mk107Fundo").style.display="none";}
+function mk107Aba(aba){
+  if(aba==="codigo"){mk107SincronizarCodigo();}
+  if(aba==="visual"&&MK107.aba==="codigo"){MK107.html=document.getElementById("mk107Codigo").value;mk107Render();}
+  MK107.aba=aba;
+  document.getElementById("mk107Visual").style.display=aba==="visual"?"flex":"none";
+  document.getElementById("mk107Codigo").style.display=aba==="codigo"?"block":"none";
+  document.getElementById("mk107TabVisual").classList.toggle("ativa",aba==="visual");
+  document.getElementById("mk107TabCodigo").classList.toggle("ativa",aba==="codigo");
+}
+function mk107Modelo(nome){
+  return "<!DOCTYPE html>\n<!-- versao 1 -->\n<html lang=\"pt-BR\"><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>"+nome+" v1</title>\n<style>body{margin:0;font-family:Arial,sans-serif;background:#0b1220;color:#fff;padding:24px}h1{color:#f5d67b}.caixa{background:#111827;border:1px solid #d4af37;border-radius:16px;padding:18px;margin:14px 0}button{background:linear-gradient(135deg,#d4af37,#f5d67b);border:0;border-radius:12px;padding:13px 18px;font-weight:900;cursor:pointer}.selo-v{background:#d4af37;color:#171106;border-radius:999px;padding:3px 10px;font-weight:900}</style></head>\n<body><h1>"+nome+" <span class=\"selo-v\">v1</span></h1>\n<div class=\"caixa\"><p>Edite este texto clicando nele na Central.</p><button>Botão</button></div>\n</body></html>";
+}
+function mk107Render(){
+  var fr=document.getElementById("mk107Frame");
+  fr.srcdoc=MK107.html;
+  fr.onload=function(){
+    try{
+      var doc=fr.contentDocument;if(!doc)return;
+      doc.addEventListener("click",function(ev){
+        ev.preventDefault();ev.stopPropagation();
+        mk107Selecionar(ev.target);
+      },true);
+    }catch(e){}
+  };
+}
+function mk107Selecionar(el){
+  var fr=document.getElementById("mk107Frame");
+  try{var ant=fr.contentDocument.querySelector("[data-mk107-sel]");if(ant){ant.removeAttribute("data-mk107-sel");ant.style.outline=ant.getAttribute("data-mk107-outline")||"";}}catch(e){}
+  MK107.sel=el;
+  el.setAttribute("data-mk107-sel","1");
+  el.setAttribute("data-mk107-outline",el.style.outline||"");
+  el.style.outline="3px solid #d4af37";el.style.outlineOffset="2px";
+  document.getElementById("mk107SelInfo").innerHTML="Selecionado: <b>&lt;"+el.tagName.toLowerCase()+"&gt;</b>"+(el.className?" · classe "+v101Esc(String(el.className)):"");
+  document.getElementById("mk107ElNome").value=el.getAttribute("title")||el.getAttribute("alt")||el.getAttribute("aria-label")||"";
+  document.getElementById("mk107ElTexto").value=(el.children.length===0?(el.textContent||""):"");
+  document.getElementById("mk107ElImg").value=el.tagName==="IMG"?(el.getAttribute("src")||""):"";
+}
+function mk107AplicarEl(){
+  var el=MK107.sel;if(!el)return alert("Clique primeiro num ícone, frase ou caixa dentro da prévia.");
+  var nome=document.getElementById("mk107ElNome").value.trim();
+  if(nome){el.setAttribute("title",nome);if(el.tagName==="IMG")el.setAttribute("alt",nome);}
+  var texto=document.getElementById("mk107ElTexto").value;
+  if(texto!==""&&el.children.length===0)el.textContent=texto;
+  var img=document.getElementById("mk107ElImg").value.trim();
+  if(img){if(el.tagName==="IMG")el.setAttribute("src",img);else el.style.backgroundImage="url("+img+")";}
+  el.style.backgroundColor=document.getElementById("mk107ElFundo").value;
+  el.style.color=document.getElementById("mk107ElCor").value;
+  var fonte=document.getElementById("mk107ElFonte").value;
+  if(fonte)el.style.fontSize=fonte+"px";
+  mk107Salvar(true);
+}
+function mk107Duplicar(){var el=MK107.sel;if(!el)return alert("Selecione um elemento primeiro.");var c=el.cloneNode(true);c.removeAttribute("data-mk107-sel");el.after(c);mk107Selecionar(c);mk107Salvar(true);}
+function mk107ApagarEl(){var el=MK107.sel;if(!el)return alert("Selecione um elemento primeiro.");if(!confirm("Apagar este elemento?"))return;el.remove();MK107.sel=null;document.getElementById("mk107SelInfo").textContent="Elemento apagado.";mk107Salvar(true);}
+function mk107Adicionar(tipo){
+  var fr=document.getElementById("mk107Frame"),doc=fr.contentDocument;if(!doc||!doc.body)return;
+  var el;
+  if(tipo==="caixa"){el=doc.createElement("div");el.className="caixa";el.innerHTML="<p>Nova caixa — clique para editar.</p>";}
+  else if(tipo==="texto"){el=doc.createElement("p");el.textContent="Novo texto — clique para editar.";}
+  else if(tipo==="botao"){el=doc.createElement("button");el.textContent="Novo botão";}
+  else{el=doc.createElement("img");el.alt="Nova imagem";el.src="icon-192.png";el.style.maxWidth="160px";}
+  if(MK107.sel&&MK107.sel.parentNode)MK107.sel.after(el);else doc.body.appendChild(el);
+  mk107Selecionar(el);mk107Salvar(true);
+}
+function mk107HtmlAtual(){
+  if(MK107.aba==="codigo")return document.getElementById("mk107Codigo").value;
+  var fr=document.getElementById("mk107Frame");
+  try{
+    var doc=fr.contentDocument;
+    var clone=doc.documentElement.cloneNode(true);
+    var sel=clone.querySelector("[data-mk107-sel]");
+    if(sel){sel.removeAttribute("data-mk107-sel");sel.style.outline=sel.getAttribute("data-mk107-outline")||"";sel.removeAttribute("data-mk107-outline");}
+    return "<!DOCTYPE html>\n"+clone.outerHTML;
+  }catch(e){return MK107.html;}
+}
+function mk107SincronizarCodigo(){document.getElementById("mk107Codigo").value=mk107HtmlAtual();}
+function mk107Baixar(){
+  var blob=new Blob([mk107HtmlAtual()],{type:"text/html"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download=((typeof v101SlugDe==="function"?v101SlugDe(MK107.codigo||MK107.nome):"sistema")||"sistema")+".html";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+}
+/* Salvar ja altera: aplica na previa/codigo e guarda rascunho na hora. */
+async function mk107Salvar(silencioso){
+  MK107.html=mk107HtmlAtual();
+  if(MK107.aba==="visual")mk107SincronizarCodigo();
+  var registro={sistema:document.getElementById("mk107SysNome").value.trim()||MK107.nome,codigo:MK107.codigo,link:MK107.link,descricao:document.getElementById("mk107SysDesc").value.trim(),salvo_em:new Date().toISOString(),html:MK107.html};
+  try{localStorage.setItem("mk107-rascunho-"+(MK107.codigo||MK107.nome),JSON.stringify(registro));}catch(e){}
+  var noServidor=false;
+  try{
+    if(typeof v101Api==="function"&&typeof v101Chave==="function"&&v101Chave()){
+      await v101Api("/api/documentos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sistema:"central-edicoes-rascunhos",chave:(MK107.codigo||MK107.nome),dados:registro})});
+      noServidor=true;
+    }
+  }catch(e){}
+  mk107Status("💾 <b>Salvo — já alterou</b> na prévia e no código, rascunho guardado "+(noServidor?"no Servidor MK":"neste aparelho")+". Para valer no sistema no ar, toque em <b>🚀 Publicar versão nova</b>.");
+  return registro;
+}
+async function mk107PontoRetorno(html){
+  var registro={sistema:MK107.nome,codigo:MK107.codigo,link:MK107.link,guardado_em:new Date().toISOString(),html:html};
+  try{localStorage.setItem("mk107-ponto-retorno-"+(MK107.codigo||MK107.nome),JSON.stringify(registro));}catch(e){}
+  var noServidor=false;
+  try{
+    if(typeof v101Api==="function"&&typeof v101Chave==="function"&&v101Chave()){
+      await v101Api("/api/documentos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sistema:"central-edicoes-pontos-retorno",chave:(MK107.codigo||MK107.nome)+"-"+Date.now(),dados:registro})});
+      noServidor=true;
+    }
+  }catch(e){}
+  return noServidor;
+}
+/* Sobe versao: selo, titulo e nome de cache vNNN -> vNNN+1. */
+function mk107SubirVersao(html){
+  var achados=[];
+  function bump(re,rotulo){
+    html=html.replace(re,function(m,pre,num,pos){
+      var novo=parseInt(num,10)+1;achados.push(rotulo+" v"+num+" → v"+novo);
+      return pre+novo+pos;
+    });
+  }
+  bump(/(<span[^>]*class="[^"]*selo-v[^"]*"[^>]*>\s*v)(\d+)(\s*<\/span>)/g,"selo");
+  bump(/(<title>[^<]*?\bv)(\d+)(\b[^<]*<\/title>)/g,"título");
+  bump(/((?:central-uso|cache|CACHE)[^"']*?-v)(\d+)([-"'])/gi,"cache");
+  bump(/(<!--\s*versao\s+)(\d+)(\s*-->)/g,"versão");
+  if(!achados.length){
+    html=html.replace(/<!DOCTYPE html>/i,"<!DOCTYPE html>\n<!-- versao 2 -->");
+    achados.push("versão nova marcada v2 (não achei selo/cache vNNN no código)");
+  }
+  return {html:html,mudancas:achados};
+}
+async function mk107PublicarVersaoNova(){
+  await mk107Salvar(true);
+  var nome=document.getElementById("mk107SysNome").value.trim()||MK107.nome;
+  var desc=document.getElementById("mk107SysDesc").value.trim();
+  var destino=document.querySelector('input[name="mk107Destino"]:checked').value;
+  var subida=mk107SubirVersao(MK107.html);
+  if(!confirm('Publicar versão nova de "'+nome+'" '+(destino==="github"?"no GitHub na conta da MK":destino==="hibrido"?"híbrido (GitHub MK + Servidor MK)":"só no Servidor MK")+'?\nSobe: '+subida.mudancas.join(", ")+'.\nAntes, guardo ponto de retorno da versão anterior.'))return;
+  mk107Status("💾 Guardando ponto de retorno da versão anterior…");
+  var noServidor=await mk107PontoRetorno(MK107.original||MK107.html);
+  MK107.html=subida.html;mk107Render();mk107SincronizarCodigo();
+  mk107Status("✅ Ponto de retorno guardado "+(noServidor?"no Servidor MK e neste aparelho":"neste aparelho (Servidor MK não respondeu agora)")+". Versão subiu: <b>"+v101Esc(subida.mudancas.join(", "))+"</b>. Publicando…");
+  var slug=(typeof v101SlugDe==="function"?v101SlugDe(MK107.codigo||nome):"sistema");
+  var arq=new File([MK107.html],slug+".html",{type:"text/html"});
+  document.getElementById("mk105Nome").value=nome;
+  document.getElementById("mk105Slug").value=slug;
+  document.getElementById("mk105Desc").value=desc;
+  var input=document.getElementById("mk105Arquivo");
+  try{var dt=new DataTransfer();dt.items.add(arq);input.files=dt.files;}catch(e){}
+  var radio=document.querySelector('input[name="mk105Destino"][value="'+destino+'"]');
+  if(radio)radio.checked=true;
+  document.getElementById("mk105Fundo").style.display="flex";
+  await mk105Publicar();
+  mk107Status("🚀 <b>Versão nova:</b> "+v101Esc(subida.mudancas.join(", "))+"<br>"+document.getElementById("mk105Resultado").innerHTML);
+  MK107.original=MK107.html;MK107.publicado=true;
+}
+async function mk107Abrir(btn){
+  if(typeof garantirAdminTrava==="function"&&!(await garantirAdminTrava("editar sistema")))return;
+  MK107={nome:btn.getAttribute("data-nome")||"Sistema",link:btn.getAttribute("data-link")||"",codigo:btn.getAttribute("data-codigo")||"",desc:btn.getAttribute("data-desc")||"",origem:btn.getAttribute("data-origem")||"",html:"",original:"",sel:null,aba:"visual",publicado:!!btn.getAttribute("data-link")};
+  document.getElementById("mk107Nome").textContent="✏️ Editar · "+MK107.nome;
+  document.getElementById("mk107SysNome").value=MK107.nome;
+  document.getElementById("mk107SysDesc").value=MK107.desc;
+  document.getElementById("mk107BtnPublicar").textContent=MK107.publicado?"🚀 Publicar versão nova":"🚀 Publicar";
+  document.getElementById("mk107Fundo").style.display="block";
+  document.getElementById("mk107Drawer").classList.add("aberto");
+  mk107Aba("visual");
+  /* Rascunho salvo volta primeiro: salvar ja alterou. */
+  try{
+    var rasc=JSON.parse(localStorage.getItem("mk107-rascunho-"+(MK107.codigo||MK107.nome))||"null");
+    if(rasc&&rasc.html){MK107.html=rasc.html;mk107Render();
+      mk107Status("💾 Rascunho salvo de "+v101Esc(rasc.salvo_em||"")+" carregado — já está alterado aqui. <b>Publicar versão nova</b> sobe versão, selo e cache e publica no destino escolhido.");
+      /* original continua sendo o publicado, buscado abaixo sem apagar o rascunho */
+    }
+  }catch(e){}
+  if(!MK107.link){
+    if(!MK107.html){MK107.html=mk107Modelo(MK107.nome);mk107Render();}
+    MK107.original=MK107.original||MK107.html;
+    if(!document.getElementById("mk107Status").innerHTML)mk107Status("🧪 Sistema ainda sem link: modelo editável na tela. <b>Salvar</b> já altera; <b>Publicar</b> põe no ar no destino escolhido.");
+    return;
+  }
+  if(!MK107.html)mk107Status("⏳ Tentando baixar o código atual de "+v101Esc(MK107.link)+" …");
+  try{
+    var r=await fetch(MK107.link,{cache:"no-store"});
+    if(!r.ok)throw new Error("respondeu "+r.status);
+    var publicado=await r.text();MK107.original=publicado;
+    if(!MK107.html){MK107.html=publicado;mk107Render();
+      mk107Status("✅ Código publicado carregado. Clique num <b>ícone, frase ou caixa</b> para editar. <b>Salvar já altera</b>; <b>Publicar versão nova</b> sobe versão, selo e cache, guarda ponto de retorno e publica no destino escolhido.");}
+  }catch(e){
+    if(!MK107.html){MK107.html=mk107Modelo(MK107.nome);mk107Render();}
+    mk107Status("⚠️ <b>Limite sincero:</b> o site bloqueou baixar o código direto daqui ("+v101Esc(e.message)+"), comum em código externo. Nada mudou no sistema real. Carregue o arquivo <b>.html</b> no painel para editar o código de verdade; <b>Salvar já altera</b> o rascunho e <b>Publicar versão nova</b> sobe versão/selo/cache com ponto de retorno.");
+  }
+}
+document.getElementById("mk107Arquivo").addEventListener("change",async function(){
+  var f=this.files[0];if(!f)return;
+  MK107.html=await f.text();MK107.original=MK107.html;mk107Render();mk107Aba("visual");
+  mk107Status("✅ Arquivo <b>"+v101Esc(f.name)+"</b> carregado. Edite, <b>Salvar já altera</b>, <b>Publicar versão nova</b> põe no ar.");
+});
+document.getElementById("mk107ElImgFile").addEventListener("change",function(){
+  var f=this.files[0];if(!f)return;
+  var leitor=new FileReader();
+  leitor.onload=function(){document.getElementById("mk107ElImg").value=leitor.result;mk107AplicarEl();};
+  leitor.readAsDataURL(f);
+});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")mk107Fechar();});
+</script>
+
+<!-- MK Systems v111: saúde, busca, favoritos, histórico, voltar versão, avisos e leveza -->
+<style id="mk111-css">
+.appcard,.lab-card,.card{content-visibility:auto;contain-intrinsic-size:auto 180px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+#mk111Btn{position:fixed;left:14px;bottom:14px;z-index:9998;background:#111827;color:#f5c542;border:1px solid #f5c542;border-radius:999px;padding:10px 14px;font-weight:700;box-shadow:0 8px 24px #0008}
+#mk111Panel{position:fixed;inset:0 0 0 auto;width:min(420px,94vw);z-index:9999;background:#0b1020;color:#fff;transform:translateX(105%);transition:.25s;overflow:auto;padding:18px;box-shadow:-12px 0 32px #000a;font-family:system-ui}
+#mk111Panel.aberto{transform:none}#mk111Panel input{width:100%;padding:11px;border-radius:10px;border:1px solid #475569;background:#111827;color:#fff}
+#mk111Panel button{margin:4px 4px 4px 0;padding:8px 10px;border-radius:9px;border:1px solid #f5c542;background:#1f2937;color:#fff}
+.mk111-box{background:#111827;border:1px solid #334155;border-radius:14px;padding:12px;margin:12px 0}.mk111-item{padding:8px;border-bottom:1px solid #334155}
+</style>
+<button id="mk111Btn" type="button">⚡ Saúde e favoritos</button>
+<aside id="mk111Panel" aria-label="Melhorias MK Systems">
+<button id="mk111Close" type="button">✕ Fechar</button><h2>MK Systems v112</h2>
+<div class="mk111-box"><h3>🩺 Saúde numa tela</h3><div id="mk111Health">Conferindo…</div><button id="mk111Refresh" type="button">Atualizar saúde</button></div>
+<div class="mk111-box"><h3>🔎 Busca rápida</h3><input id="mk111Search" placeholder="Buscar sistema…"><div id="mk111Results"></div></div>
+<div class="mk111-box"><h3>⭐ Favoritos</h3><div id="mk111Favs"></div></div>
+<div class="mk111-box"><h3>↩ Histórico e voltar versão</h3><div id="mk111History"></div><div id="mk111Rollback"></div></div>
+<div class="mk111-box"><h3>🔔 Avisos</h3><p>Aviso no aparelho quando cair/voltar internet ou der erro nesta tela.</p><button id="mk111Notify" type="button">Permitir avisos</button><div id="mk111NotifyState"></div></div>
+</aside>
+<script id="mk111-js">
+(function(){
+var $=function(id){return document.getElementById(id)};
+function get(k,d){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d))}catch(e){return d}}
+function set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function log(t){var h=get('mk111-historico',[]);h.unshift({quando:new Date().toLocaleString('pt-BR'),texto:t});set('mk111-historico',h.slice(0,50));renderHistory()}
+function toast(t){var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:10000;background:#111827;color:#fff;border:1px solid #f5c542;padding:12px;border-radius:12px';document.body.appendChild(d);setTimeout(function(){d.remove()},5000);
+ if(window.Notification&&Notification.permission==='granted'){try{new Notification('MK Systems',{body:t,icon:'icon-192.png'})}catch(e){}}}
+function cards(){var seen={},out=[];document.querySelectorAll('.appcard,.lab-card').forEach(function(c){var t=(c.innerText||'').trim().replace(/\s+/g,' ');var name=t.split(/Abrir|Copiar|QR Code|Excluir|Publicar|Editar/)[0].trim().slice(0,80);if(name&&!seen[name]){seen[name]=1;out.push({name:name,el:c})}});return out}
+function renderFavs(){var f=get('mk111-favoritos',[]);$('mk111Favs').innerHTML=f.length?f.map(function(n){return '<div class="mk111-item">⭐ '+n.replace(/</g,'&lt;')+'</div>'}).join(''):'Nenhum favorito ainda. Busque e toque na estrela.'}
+function search(){var q=$('mk111Search').value.toLowerCase();var f=get('mk111-favoritos',[]);var list=cards().filter(function(c){return !q||c.name.toLowerCase().includes(q)}).slice(0,30);
+ $('mk111Results').innerHTML=list.length?list.map(function(c,i){return '<div class="mk111-item"><button data-fav="'+i+'">'+(f.includes(c.name)?'★':'☆')+'</button> '+c.name.replace(/</g,'&lt;')+' <button data-go="'+i+'">Ver</button></div>'}).join(''):'Nada achado nesta tela.';
+ $('mk111Results').querySelectorAll('[data-fav]').forEach(function(b){b.onclick=function(){var n=list[+b.dataset.fav].name;var f=get('mk111-favoritos',[]);f=f.includes(n)?f.filter(function(x){return x!==n}):f.concat(n);set('mk111-favoritos',f);log('Favorito atualizado: '+n);renderFavs();search()}});
+ $('mk111Results').querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){list[+b.dataset.go].el.scrollIntoView({behavior:'smooth',block:'center'});$('mk111Panel').classList.remove('aberto')}})}
+function renderHistory(){var h=get('mk111-historico',[]);$('mk111History').innerHTML=h.length?h.slice(0,12).map(function(x){return '<div class="mk111-item">'+x.quando+' — '+x.texto.replace(/</g,'&lt;')+'</div>'}).join(''):'Sem histórico neste aparelho ainda.';
+ var keys=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/retorno|rollback|ponto/i.test(k))keys.push(k)}}catch(e){}
+ $('mk111Rollback').innerHTML=keys.length?'<p>Pontos de retorno achados:</p>'+keys.map(function(k){return '<div class="mk111-item">'+k.replace(/</g,'&lt;')+'</div>'}).join(''):'<p>Voltar versão: nenhum ponto local achado; use o ponto guardado antes de publicar.</p>'}
+async function health(){var lines=[];lines.push((navigator.onLine?'🟢 Internet: conectado':'🔴 Internet: sem conexão'));
+ lines.push('📱 Aparelho: '+(/iPhone|iPad|Android/i.test(navigator.userAgent)?'celular/tablet':'computador'));
+ lines.push('🧠 Memória do navegador: '+(navigator.deviceMemory?navigator.deviceMemory+' GB (aprox.)':'não informada'));
+ try{if(navigator.storage&&navigator.storage.estimate){var e=await navigator.storage.estimate();lines.push('💾 Espaço usado: '+Math.round((e.usage||0)/1048576)+' MB de '+Math.round((e.quota||0)/1048576)+' MB')}}catch(e){}
+ try{if(window.caches){var ks=await caches.keys();lines.push('📦 Caches: '+ks.length)}}catch(e){}
+ lines.push('⚙️ Service worker: '+(navigator.serviceWorker&&navigator.serviceWorker.controller?'ativo':'aguardando/recarregar'));
+ lines.push('🔔 Avisos: '+(window.Notification?Notification.permission:'não suportado'));
+ $('mk111Health').innerHTML=lines.map(function(x){return '<div class="mk111-item">'+x+'</div>'}).join('')}
+$('mk111Btn').onclick=function(){$('mk111Panel').classList.add('aberto');health();search();renderFavs();renderHistory()};
+$('mk111Close').onclick=function(){$('mk111Panel').classList.remove('aberto')};
+$('mk111Refresh').onclick=health;$('mk111Search').oninput=search;
+$('mk111Notify').onclick=async function(){if(!window.Notification){$('mk111NotifyState').textContent='Este aparelho não suporta aviso.';return}var p=await Notification.requestPermission();$('mk111NotifyState').textContent='Permissão: '+p;log('Avisos: '+p);if(p==='granted')toast('Avisos ligados no MK Systems.')};
+window.addEventListener('offline',function(){toast('Internet caiu.');log('Internet caiu')});
+window.addEventListener('online',function(){toast('Internet voltou.');log('Internet voltou')});
+window.addEventListener('error',function(){log('Erro nesta tela')});
+if(navigator.connection&&navigator.connection.saveData){document.documentElement.style.setProperty('scroll-behavior','auto')}
+log('MK Systems v112 aberto');
+})();
+</script>
+
+
+<script id="v112-tela-remota-js">
+/* v112: v43Linha era chamada e nao existia (conferir servidores quebrava). */
+if(typeof window.v43Linha!=='function'){
+  window.v43Linha=function(ico,nome,estado,desc){
+    return '<div class="srv-linha"><span style="font-size:20px">'+ico+'</span><span><b>'+nome+'</b> — '+estado+'<br>'+desc+'</span></div>';
+  };
+}
+</script>
 </body>
 </html>
