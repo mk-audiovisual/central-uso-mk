@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v107 — Painel Corporativo</title>
+<title>Central MK v108 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -30,7 +30,7 @@
   try{
     if(window.caches&&caches.keys)caches.keys().then(function(ks){
       ks.forEach(function(k){
-        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v107-editor')caches.delete(k);
+        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v108-remota-dashboard')caches.delete(k);
       });
     }).catch(function(){});
   }catch(e){}
@@ -597,7 +597,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v107</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v108</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -10594,6 +10594,205 @@ async function mk104ExcluirConfirmado(){
   if(typeof renderLinksNovos==="function")renderLinksNovos();
   if(typeof renderSistemas==="function")renderSistemas(window.SISTEMAS_ULTIMA_LISTA);
 }
+</script>
+
+<!-- v108: tela remota so em celular/tablet + dashboard compacto (02/01/2027) -->
+<style id="v108-remota-dashboard-css">
+/* Dono 02/01: no computador a tela remota NAO aparece (ele ja esta no
+   computador); so em celular, tablet, iPhone e iPad. O atalho "Area do
+   Servidor MK" da frente tambem sai no computador (servidor fica no
+   menu lateral). */
+html.mk-computador #cardTelaRemota,
+html.mk-computador #v79AbrirServidor{display:none!important}
+/* Dashboard debaixo do banco online: o compacto da v102 so valia na
+   primeira aba (#viewUso); o dashboard movido pra aba Servidor perdeu
+   o estilo e ficou grande. Mesmo compacto profissional preto/dourado
+   da primeira aba, valendo onde o dashboard estiver. So CSS: nenhum
+   card novo, nada duplicado, funcao nenhuma escondida. */
+#viewServidormk #v101-visao,
+#viewServidormk #cardServidores,
+#viewServidormk #cardArmazenamento,
+#v79ServidorResumo .card{
+  padding:11px 13px!important;margin-bottom:9px!important;border-radius:14px!important;
+  background:linear-gradient(160deg,#14110a,#070707)!important;
+  border:1px solid rgba(212,175,55,.38)!important}
+#viewServidormk #v101-visao h2,
+#viewServidormk #cardServidores h2,
+#viewServidormk #cardArmazenamento h2,
+#v79ServidorResumo .card h2,#v79ServidorResumo .card h3{
+  font-size:13px!important;letter-spacing:.8px!important;margin-bottom:2px!important}
+#viewServidormk #v101-visao .sub,
+#viewServidormk #cardServidores .sub,
+#viewServidormk #cardArmazenamento .sub,
+#v79ServidorResumo .card .sub{
+  font-size:11.5px!important;line-height:1.4!important;margin-bottom:7px!important}
+#v79ServidorResumo{margin-top:9px!important}
+#v79ServidorResumo>.v79-titulo{font-size:12px!important;margin:10px 2px 7px!important}
+/* Linhas dos servidores (Central, Servidor MK, Banco online, Vigia):
+   caixinhas compactas lado a lado, igual aos cards da primeira aba. */
+#cardServidores #srvLista,#cardServidores #srvDetalhe{
+  display:grid!important;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))!important;
+  gap:7px!important;margin-top:8px!important;font-size:12.5px!important;line-height:1.45!important}
+#cardServidores .srv-linha{
+  display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:11px;
+  background:rgba(212,175,55,.06);border:1px solid rgba(212,175,55,.28)}
+#cardServidores .srv-linha span{font-size:11px!important;line-height:1.4!important}
+#cardServidores #dashServidorEscolha{font-size:12.5px;line-height:1.45}
+#cardServidores #srvBtnConferir{padding:7px 12px!important;font-size:12.5px!important;border-radius:9px!important;margin-top:8px!important}
+/* KPIs, grafico, cards de aplicativo e ultimos movimentos do resumo:
+   mesmos tamanhos da primeira aba. */
+#v79ServidorResumo .kpis{grid-template-columns:repeat(4,1fr)!important;gap:8px!important;margin-bottom:9px!important}
+#v79ServidorResumo .kpi{padding:10px 12px!important;border-radius:13px!important}
+#v79ServidorResumo .kpi b{font-size:23px!important}
+#v79ServidorResumo .kpi span{font-size:11px!important}
+#v79ServidorResumo #chart{height:104px!important}
+#v79ServidorResumo .grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))!important;gap:8px!important}
+#v79ServidorResumo .appcard{padding:9px 10px 9px 13px!important;border-radius:12px!important}
+#v79ServidorResumo .appcard h2{font-size:13px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v79ServidorResumo .appcard .url{font-size:10px!important;margin:1px 0 6px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v79ServidorResumo .nums{gap:5px!important}
+#v79ServidorResumo .num{min-width:44px!important;padding:5px 3px!important;border-radius:8px!important}
+#v79ServidorResumo .num b{font-size:15px!important}
+#v79ServidorResumo .num span{font-size:9.5px!important}
+#v79ServidorResumo .meta{font-size:11px!important;margin-top:6px!important;line-height:1.45!important}
+#v79ServidorResumo table{font-size:12px!important}
+#v79ServidorResumo th,#v79ServidorResumo td{padding:6px 8px!important}
+@media(max-width:760px){
+  #v79ServidorResumo .kpis{grid-template-columns:repeat(2,1fr)!important}
+  #v79ServidorResumo .grid{grid-template-columns:repeat(2,1fr)!important}
+  #cardServidores #srvLista,#cardServidores #srvDetalhe{grid-template-columns:1fr!important}
+}
+@media(max-height:700px){#v79ServidorResumo #chart{height:84px!important}}
+</style>
+<script id="v108-remota-so-movel-js">
+/* v108 (dono 02/01): tela remota do computador so aparece em celular,
+   tablet, iPhone e iPad. Aberta no computador, oculta — ele ja esta
+   no computador. A v90 so marcava a classe do aparelho e nunca
+   escondia o card; agora esconde de verdade. */
+function mk108TipoAparelho(ua,maxTouch,uaMobile){
+  ua=String(ua||"");
+  var tablet=/iPad|Tablet/i.test(ua)
+    ||(/Macintosh/i.test(ua)&&(maxTouch||0)>1)
+    ||(/Android/i.test(ua)&&!/Mobile/i.test(ua));
+  var celular=!tablet&&(/iPhone|iPod/i.test(ua)
+    ||(/Android/i.test(ua)&&/Mobile/i.test(ua))
+    ||uaMobile===true);
+  return tablet?"tablet":(celular?"celular":"computador");
+}
+(function(){
+  function aplicar(){
+    var tipo=mk108TipoAparelho(navigator.userAgent,navigator.maxTouchPoints,
+      !!(navigator.userAgentData&&navigator.userAgentData.mobile));
+    var raiz=document.documentElement;
+    raiz.classList.remove("mk-celular","mk-tablet","mk-computador");
+    raiz.classList.add(tipo==="computador"?"mk-computador":(tipo==="tablet"?"mk-tablet":"mk-celular"));
+    window.__mkEhComputador=(tipo==="computador");
+    ["cardTelaRemota","v79AbrirServidor"].forEach(function(id){
+      var el=document.getElementById(id);if(!el)return;
+      if(tipo==="computador"){el.style.display="none";el.setAttribute("aria-hidden","true");}
+      else{el.style.display="";el.removeAttribute("aria-hidden");}
+    });
+    /* Dashboard sem duplicar: se algum card do dashboard nascer duas
+       vezes (movidas antigas), fica so o primeiro. */
+    ["v101-visao","cardServidores","cardArmazenamento","cardTelaRemota"].forEach(function(id){
+      var todos=document.querySelectorAll('[id="'+id+'"]');
+      for(var i=1;i<todos.length;i++)todos[i].remove();
+    });
+  }
+  aplicar();
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",aplicar);
+  /* O botao Area do Servidor nasce depois (v79); confere de novo. */
+  setInterval(aplicar,1000);
+})();
+</script>
+<style id="v108-dashboard-resumo-css">
+/* Dono 02/01: dashboard resumido — nao mostrar todos os aplicativos
+   rolando. Resumo geral + seletor individual, um por vez. */
+#mk108DashResumo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 9px;
+  padding:9px 11px;border-radius:13px;background:linear-gradient(160deg,#14110a,#070707);
+  border:1px solid rgba(212,175,55,.38)}
+#mk108DashResumo label{font-size:12px;font-weight:800;color:#f5d67b}
+#mk108DashResumo select{padding:7px 10px;border-radius:9px;border:1px solid rgba(212,175,55,.55);
+  background:#111;color:#fff;font-size:13px;max-width:100%}
+#mk108DashResumo .mk108-resumo{font-size:12.5px;color:#e8e2d0;line-height:1.45}
+#grid.mk108-um{grid-template-columns:minmax(0,440px)!important;justify-content:start}
+#recent tr:nth-child(n+6){display:none}
+</style>
+<script id="v108-dashboard-resumo-js">
+/* Resumo geral + seletor individual do dashboard de aplicativos.
+   Vale pras tres fontes (banco online, Servidor MK, CSMM) porque le
+   os cards ja prontos no #grid. Nenhum dado apagado: card fora da
+   escolha so fica oculto. */
+(function(){
+  var assinatura="";
+  function cards(){var g=document.getElementById("grid");
+    return g?Array.prototype.slice.call(g.querySelectorAll(".appcard")):[];}
+  function nomeDe(card){var h=card.querySelector("h2");
+    return h?h.textContent.replace(/^[📱📁]\s*/,"").trim():"Aplicativo";}
+  function montar(){
+    var grid=document.getElementById("grid");if(!grid)return;
+    var lista=cards();
+    var sig=lista.map(nomeDe).join("|");
+    var caixa=document.getElementById("mk108DashResumo");
+    if(!caixa){
+      caixa=document.createElement("div");caixa.id="mk108DashResumo";
+      caixa.innerHTML='<label for="mk108AppSel">📊 Ver:</label>'+
+        '<select id="mk108AppSel" aria-label="Escolher aplicativo do dashboard"></select>'+
+        '<span class="mk108-resumo" id="mk108ResumoTxt"></span>';
+      grid.parentNode.insertBefore(caixa,grid);
+      caixa.querySelector("select").addEventListener("change",function(){
+        try{localStorage.setItem("mk108-app-dashboard",this.value);}catch(e){}
+        aplicar();
+      });
+    }
+    if(sig!==assinatura){
+      assinatura=sig;
+      var sel=caixa.querySelector("select"),guardado="";
+      try{guardado=localStorage.getItem("mk108-app-dashboard")||"";}catch(e){}
+      sel.innerHTML="";
+      var geral=document.createElement("option");
+      geral.value="";geral.textContent="Resumo geral";sel.appendChild(geral);
+      lista.forEach(function(card){
+        var op=document.createElement("option");
+        op.value=nomeDe(card);op.textContent=nomeDe(card);sel.appendChild(op);
+      });
+      sel.value=lista.some(function(c){return nomeDe(c)===guardado;})?guardado:"";
+    }
+    aplicar();
+  }
+  function aplicar(){
+    var grid=document.getElementById("grid"),sel=document.getElementById("mk108AppSel"),
+        txt=document.getElementById("mk108ResumoTxt");
+    if(!grid||!sel)return;
+    var lista=cards(),escolha=sel.value,total=0,ativos=0,temIdle=false;
+    lista.forEach(function(card){
+      var b=card.querySelector(".num b");
+      var n=b?parseFloat(String(b.textContent).replace(/[^\d.,]/g,"").replace(",",".")):0;
+      if(isFinite(n))total+=n;
+      if(card.classList.contains("idle"))temIdle=true;else ativos++;
+      card.style.display=(!escolha||nomeDe(card)===escolha)?"":"none";
+      if(escolha&&nomeDe(card)===escolha)card.style.display="";
+      if(!escolha)card.style.display="none";
+    });
+    grid.classList.toggle("mk108-um",!!escolha);
+    if(txt)txt.textContent=lista.length
+      ?(escolha?("Mostrando só: "+escolha+" — volte pra Resumo geral pra ver o todo.")
+        :("Resumo geral: "+lista.length+" aplicativo(s) · total "+total+
+          (temIdle?(" · "+ativos+" usado(s) hoje"):"")+
+          ". Escolha um aplicativo no seletor pra ver ele sozinho."))
+      :"Sem aplicativos no dashboard agora.";
+  }
+  function iniciar(){
+    montar();
+    var grid=document.getElementById("grid");
+    if(grid&&window.MutationObserver){
+      new MutationObserver(function(){montar();}).observe(grid,{childList:true});
+    }
+    setInterval(montar,1500);
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciar);
+  else iniciar();
+})();
 </script>
 
 </body>
