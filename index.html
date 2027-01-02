@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v100 — Painel Corporativo</title>
+<title>Central MK v101 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -29,7 +29,7 @@
   try{
     if(window.caches&&caches.keys)caches.keys().then(function(ks){
       ks.forEach(function(k){
-        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v100-mk-jogos')caches.delete(k);
+        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v101-servidor')caches.delete(k);
       });
     }).catch(function(){});
   }catch(e){}
@@ -596,7 +596,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v100</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v101</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -1087,6 +1087,112 @@ try{obs=new MutationObserver(function(){tentar()});
   </div>
 
   <div id="viewServidormk" style="display:none">
+<!-- Central v101: aba Servidor única e organizada (02/01/2027) -->
+<div id="v101Gate" class="card" style="display:none">
+  <h2>🖥 Servidor</h2>
+  <div class="sub">Área do dono. Entre com a senha de administrador da Central para ver e mexer no Servidor MK. Cliente nunca vê esta aba.</div>
+</div>
+<div id="v101Painel">
+<style id="v101-css">
+#v101Painel .v101-nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#v101Painel .v101-nav button{padding:11px 15px;border-radius:12px;border:1px solid rgba(212,175,55,.55);background:rgba(212,175,55,.10);color:#f5d67b;font-weight:800;cursor:pointer}
+#v101Painel .v101-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:12px 0}
+#v101Painel .v101-kpi{background:rgba(21,19,14,.9);border:1px solid #6b5518;border-radius:16px;padding:16px}
+#v101Painel .v101-kpi b{display:block;font-size:24px;color:#fff}
+#v101Painel .v101-kpi span{color:#d8c690;font-size:13px}
+#v101Painel .v101-ok{color:#7ee787!important}#v101Painel .v101-erro{color:#ff9d8a!important}#v101Painel .v101-aviso{color:#ffb020!important}
+#v101Painel canvas{width:100%;height:110px;background:#0b0b0b;border:1px solid #3a331f;border-radius:14px}
+#v101Painel label{display:block;margin:14px 0 4px;font-weight:700;color:#fff}
+#v101Painel input,#v101Painel textarea{width:100%;box-sizing:border-box;padding:13px 14px;border-radius:12px;border:1px solid #6b5518;background:rgba(0,0,0,.4);color:#fff;font-size:16px}
+#v101Painel .v101-btn{padding:14px 20px;border-radius:13px;border:1px solid rgba(212,175,55,.65);background:rgba(212,175,55,.14);color:#f5d67b;font-weight:900;font-size:16px;cursor:pointer;margin:10px 8px 0 0}
+#v101Painel .v101-btn.destaque{background:#f5c542;color:#111}
+#v101Painel .v101-btn.perigo{border-color:#c0392b;color:#ffb3a7;background:rgba(192,57,43,.12)}
+#v101Painel .v101-btn:disabled{opacity:.45;cursor:not-allowed}
+#v101Painel table{width:100%;border-collapse:collapse;margin:10px 0}
+#v101Painel th,#v101Painel td{border:1px solid #3a331f;padding:9px 11px;text-align:left;vertical-align:top;word-break:break-word}
+#v101Painel th{background:#241f12;color:#e8c15a}
+#v101Painel .v101-pendente{border:1px dashed rgba(255,176,32,.7);border-radius:14px;padding:14px;color:#ffd9a0;line-height:1.55;margin:12px 0}
+#v101Painel progress{width:100%;height:22px}
+#v101Painel .v101-link{word-break:break-all;color:#e8c15a}
+@media(max-width:560px){#v101Painel .v101-grid{grid-template-columns:1fr 1fr}}
+</style>
+<div class="card" id="v101-visao">
+  <h2>🖥 Servidor — visão geral</h2>
+  <div class="sub">Tudo do Servidor MK num lugar só: saúde, publicação de sistemas, backup, aparelhos, travas, TV, mapa, erros e alertas. O Servidor MK é o principal; auxiliar só entra se ele parar.</div>
+  <nav class="v101-nav">
+    <button type="button" onclick="v101Ir('v101-visao')">Visão geral</button>
+    <button type="button" onclick="v101Ir('v101-publicar')">Publicar sistema</button>
+    <button type="button" onclick="v101Ir('v101-publicados')">Sistemas publicados</button>
+    <button type="button" onclick="v101Ir('v101-backup')">Backup</button>
+    <button type="button" onclick="v101Ir('v101-aparelhos')">Aparelhos e travas</button>
+    <button type="button" onclick="v101Ir('v101-tvmapa')">TV e mapa</button>
+    <button type="button" onclick="v101Ir('v101-erros')">Erros e alertas</button>
+  </nav>
+  <div id="v101Estado" class="sub">Conferindo o Servidor MK…</div>
+  <div class="v101-grid" id="v101Kpis"></div>
+  <div class="v101-grid">
+    <div><label>CPU %</label><canvas id="v101GrafCpu" width="600" height="220"></canvas></div>
+    <div><label>RAM %</label><canvas id="v101GrafRam" width="600" height="220"></canvas></div>
+    <div><label>Disco usado %</label><canvas id="v101GrafDisco" width="600" height="220"></canvas></div>
+    <div><label>Rede (recebido MB)</label><canvas id="v101GrafRede" width="600" height="220"></canvas></div>
+  </div>
+  <div id="v101Fila" class="sub"></div>
+  <button type="button" class="v101-btn" onclick="v101Atualizar(true)">🔄 Atualizar agora</button>
+</div>
+<div class="card" id="v101-publicar">
+  <h2>🚀 Publicar sistema no Servidor MK</h2>
+  <div class="sub">Coloque o nome, escolha o arquivo e aperte Publicar. Aceita <b>.zip</b> com index.html dentro ou um <b>.html</b> sozinho. No fim, o link pronto aparece aqui para copiar e abrir.</div>
+  <label for="v101Nome">Nome do sistema</label>
+  <input id="v101Nome" placeholder="Ex.: MK Retoque" autocomplete="off">
+  <label for="v101Slug">Endereço no servidor (só letras, números e hífen)</label>
+  <input id="v101Slug" placeholder="ex.: mk-retoque" autocomplete="off">
+  <label for="v101Versao">Versão (deixe vazio para a próxima automática)</label>
+  <input id="v101Versao" inputmode="numeric" placeholder="automática" autocomplete="off">
+  <label for="v101Desc">Descrição curta (opcional, fica guardada nesta Central)</label>
+  <textarea id="v101Desc" rows="2" placeholder="Para que serve este sistema"></textarea>
+  <label for="v101Arquivo">Arquivo do sistema (.zip ou .html)</label>
+  <input id="v101Arquivo" type="file" accept=".zip,.html,.htm,application/zip,text/html">
+  <div id="v101PubEstado" class="sub" style="margin-top:12px"></div>
+  <progress id="v101PubBarra" value="0" max="100" style="display:none"></progress>
+  <button type="button" class="v101-btn destaque" id="v101BtnPublicar" onclick="v101Publicar()">🚀 Publicar no Servidor MK</button>
+  <div id="v101PubResultado" style="margin-top:14px;line-height:1.6"></div>
+</div>
+<div class="card" id="v101-publicados">
+  <h2>📦 Sistemas publicados no Servidor MK</h2>
+  <div class="sub">Link pronto, versão atual e anterior. Voltar versão e excluir sempre pedem confirmação.</div>
+  <div id="v101Lista"><div class="sub">Carregando…</div></div>
+  <button type="button" class="v101-btn" onclick="v101ListarPublicados()">🔄 Atualizar lista</button>
+</div>
+<div class="card" id="v101-backup">
+  <h2>💾 Backup e restauração</h2>
+  <div id="v101BackupEstado" class="sub">Conferindo o último backup…</div>
+  <button type="button" class="v101-btn" onclick="v101BackupAgora()">Fazer backup agora</button>
+  <button type="button" class="v101-btn" onclick="v101BackupEnsaio()">Testar restauração (ensaio)</button>
+  <div class="v101-pendente">Restauração automática por cima dos dados: <b>pendente</b> na ponte. O ensaio prova que o backup abre e confere, sem apagar nada. Restaurar de verdade continua sendo passo manual com ponto de retorno.</div>
+</div>
+<div class="card" id="v101-aparelhos">
+  <h2>📱 Aparelhos, chave e travas</h2>
+  <div class="sub">Chave automática, QR para outros aparelhos e aprovações ficam no gerenciador logo abaixo nesta mesma aba. Logins e permissão por aba ficam na aba Logins.</div>
+  <button type="button" class="v101-btn" onclick="v101IrGerenciador()">Aparelhos e chave (abaixo)</button>
+  <button type="button" class="v101-btn" onclick="showTab('logins',null)">Logins e permissões</button>
+  <button type="button" class="v101-btn" onclick="showTab('dispositivos',null)">Dispositivos</button>
+  <button type="button" class="v101-btn" onclick="showTab('erros',null)">Erros e Consertar</button>
+</div>
+<div class="card" id="v101-tvmapa">
+  <h2>📺 TV ao vivo e mapa</h2>
+  <div class="sub">TV e mapa já existem na Central e continuam nos lugares deles. Daqui você chega neles sem procurar.</div>
+  <button type="button" class="v101-btn" onclick="v101IrGerenciador()">Tela remota / TV do computador</button>
+  <button type="button" class="v101-btn" onclick="showTab('uso',null);setTimeout(function(){var m=document.getElementById('cardMapaVivo');if(m)m.scrollIntoView({behavior:'smooth'});},300)">Mapa ao vivo</button>
+</div>
+<div class="card" id="v101-erros">
+  <h2>⚠️ Erros, alertas e eventos</h2>
+  <div id="v101Alertas" class="sub">Conferindo alertas…</div>
+  <div id="v101Eventos" class="sub">Carregando eventos…</div>
+  <button type="button" class="v101-btn" onclick="v101TestarAviso()">Testar aviso no celular</button>
+  <button type="button" class="v101-btn" onclick="v101Atualizar(true)">🔄 Atualizar erros e alertas</button>
+</div>
+</div>
+
     <div class="card"><h2>🤖 MK Assistente — ilimitado, sem crédito</h2><div class="sub">O assistente da tua Central roda no teu Servidor MK, sem contador e sem crédito: é ilimitado, do jeito que tu mandou em 31/12/2026.</div><div class="sub" style="border:1px solid rgba(212,175,55,.6);border-radius:14px;padding:14px;line-height:1.65"><b>🔒 Trava do MK Assistente (regra padrão do sistema):</b> MK Assistente é o nome padrão do assistente nos sistemas MK. O assistente do cliente só usa e responde — <b>não modifica o sistema</b>: não altera código, telas, regras nem configurações. Se pedirem pra mudar o sistema, <b>bloqueia na hora</b> e orienta falar com o dono. <b>Só o dono Claudinho pode modificar</b> ou autorizar modificação.</div></div>
     <style id="v45-gerenciador-css">
     #viewServidormk .g45-nav{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0 4px}
@@ -1242,7 +1348,7 @@ function showTab(which, btn){
     if(ADMIN_OK){ gate.style.display = "none"; cont.style.display = ""; loadDocumentos(); }
     else { gate.style.display = ""; cont.style.display = "none"; }
   }
-  if(which === "servidormk"){ smkAbrir(); }
+  if(which === "servidormk"){ if(typeof v101AbrirServidor==="function")v101AbrirServidor(); else smkAbrir(); }
   if(which === "codigos"){ codAbrir(); }
   if(which === "erros"){
     var gate = document.getElementById("errGate"), cont = document.getElementById("errContent");
@@ -10735,5 +10841,307 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)carr
 window.__mk98={marcacao:marcacao,padrao:padrao,carregarPedidos:carregarPedidos};
 })();
 </script>
+<script id="v101-servidor-js">
+/* Central v101 — aba Servidor. Rotas reais da ponte v43:
+   GET /api/servidor/saude · GET /api/servidor/eventos · GET /api/publicacao
+   POST /api/publicacao/<slug> (zip cru) · POST /api/publicacao/<slug>/voltar
+   POST /api/backup/agora · POST /api/backup/ensaio
+   POST /api/autoconserto/rodar · POST /api/avisos-servidor/testar
+   A chave vem do cofre já existente da Central e fica só na memória
+   desta aba durante o uso; nada novo é gravado. Sem a v43 no LG, o
+   painel diz pendente, sem fingir dado real. */
+var V101={hist:{cpu:[],ram:[],disco:[],rede:[]},timer:null,saude:null,publicando:false};
+function v101El(id){return document.getElementById(id);}
+function v101Esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function v101Ir(id){var e=v101El(id);if(e)e.scrollIntoView({behavior:"smooth",block:"start"});}
+function v101IrGerenciador(){var e=document.querySelector("#viewServidormk .g45-nav");if(e)e.scrollIntoView({behavior:"smooth"});}
+function v101Base(){try{return smkBase()||"https://servidor.mkaudiovisualoficial.com.br";}catch(e){return "https://servidor.mkaudiovisualoficial.com.br";}}
+function v101Chave(){try{return String(smkCfg().chave||"");}catch(e){return "";}}
+async function v101Api(rota,op){
+  op=op||{};op.headers=Object.assign({},op.headers||{},{"X-MK-Chave":v101Chave()});
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  var t=ctrl?setTimeout(function(){try{ctrl.abort();}catch(e){}},20000):null;
+  if(ctrl)op.signal=ctrl.signal;
+  try{
+    var r=await fetch(v101Base()+rota,op);
+    var txt=await r.text();var j=null;try{j=JSON.parse(txt);}catch(e){}
+    if(!r.ok){var err=new Error((j&&j.erro)||("O servidor respondeu "+r.status+"."));err.status=r.status;throw err;}
+    return j;
+  }finally{if(t)clearTimeout(t);}
+}
+function v101Kpi(rotulo,valor,classe){
+  return '<div class="v101-kpi"><b class="'+(classe||"")+'">'+v101Esc(valor)+'</b><span>'+v101Esc(rotulo)+"</span></div>";
+}
+function v101Grafico(id,serie,maximo){
+  var c=v101El(id);if(!c||!c.getContext)return;var g=c.getContext("2d");
+  g.clearRect(0,0,c.width,c.height);g.strokeStyle="#3a331f";g.lineWidth=1;
+  for(var i=1;i<4;i++){g.beginPath();g.moveTo(0,c.height*i/4);g.lineTo(c.width,c.height*i/4);g.stroke();}
+  if(serie.length<2){g.fillStyle="#d8c690";g.font="28px sans-serif";g.fillText(serie.length?String(Math.round(serie[0]*10)/10):"sem dados ainda",24,60);return;}
+  var max=maximo||Math.max.apply(null,serie.concat([1]));
+  g.beginPath();g.strokeStyle="#f5c542";g.lineWidth=4;
+  serie.forEach(function(v,i){var x=i/(serie.length-1)*(c.width-20)+10;var y=c.height-12-(Math.min(v,max)/max)*(c.height-30);if(i===0)g.moveTo(x,y);else g.lineTo(x,y);});
+  g.stroke();
+  g.lineTo(c.width-10,c.height-8);g.lineTo(10,c.height-8);g.closePath();
+  g.fillStyle="rgba(245,197,66,.16)";g.fill();
+}
+function v101Empurrar(chave,valor){
+  if(valor==null||isNaN(valor))return;
+  var s=V101.hist[chave];s.push(Number(valor));if(s.length>40)s.shift();
+}
+function v101FmtBytes(b){
+  if(b==null)return "—";b=Number(b);
+  if(b>=1073741824)return (b/1073741824).toFixed(1)+" GB";
+  if(b>=1048576)return (b/1048576).toFixed(1)+" MB";
+  return Math.round(b/1024)+" KB";
+}
+function v101Pendente(msg){v101El("v101Estado").innerHTML='<div class="v101-pendente">'+msg+"</div>";}
+async function v101Atualizar(manual){
+  if(!window.ADMIN_OK)return;
+  if(!v101Chave()){v101Pendente("Este aparelho ainda não está ligado ao Servidor MK. Ligue no gerenciador abaixo nesta aba (endereço e chave, ou QR) e volte aqui.");return;}
+  try{
+    var s=await v101Api("/api/servidor/saude");
+    V101.saude=s;
+    var vigia=s.vigia||{},ram=s.ram||{},disco=s.disco||{},rede=s.rede||{};
+    var ramPct=ram.uso_percent!=null?ram.uso_percent:(ram.percent!=null?ram.percent:null);
+    v101Empurrar("cpu",s.cpu_percent);v101Empurrar("ram",ramPct);
+    v101Empurrar("disco",disco.uso_percent);
+    v101Empurrar("rede",rede.recebido_bytes!=null?rede.recebido_bytes/1048576:null);
+    var energia=s.ponte&&s.ponte.no_ar?"Com energia (inferido)":"—";
+    v101El("v101Estado").innerHTML="✅ <b>Servidor MK respondendo</b> · ponte v"+v101Esc(s.versao)+" · ligado há "+v101Esc(Math.floor((s.tempo_ligado_s||0)/3600)+"h"+String(Math.floor(((s.tempo_ligado_s||0)%3600)/60)).padStart(2,"0")+"min");
+    v101El("v101Kpis").innerHTML=
+      v101Kpi("Ponte",s.ponte&&s.ponte.no_ar?"No ar · v"+s.versao:"Parada",s.ponte&&s.ponte.no_ar?"v101-ok":"v101-erro")+
+      v101Kpi("Vigia",vigia.viva?"Viva":"Sem sinal",vigia.viva?"v101-ok":"v101-erro")+
+      v101Kpi("Túnel (endereço fixo)",s.tunel_rodando?"Rodando":"Parado",s.tunel_rodando?"v101-ok":"v101-erro")+
+      v101Kpi("Internet",s.internet===true?"Funcionando":(s.internet===false?"Sem internet":"—"),s.internet?"v101-ok":"v101-erro")+
+      v101Kpi("Energia",energia,"v101-ok")+
+      v101Kpi("CPU",s.cpu_percent!=null?Math.round(s.cpu_percent)+"%":"—")+
+      v101Kpi("RAM",ramPct!=null?Math.round(ramPct)+"%":"—",ramPct>=85?"v101-aviso":"")+
+      v101Kpi("Disco livre",v101FmtBytes(disco.livre_bytes),disco.uso_percent>=90?"v101-erro":(disco.uso_percent>=80?"v101-aviso":""))+
+      v101Kpi("Banco",(s.banco&&s.banco.integridade_rapida)||"—",(s.banco&&s.banco.integridade_rapida)==="ok"?"v101-ok":"v101-aviso");
+    v101Grafico("v101GrafCpu",V101.hist.cpu,100);
+    v101Grafico("v101GrafRam",V101.hist.ram,100);
+    v101Grafico("v101GrafDisco",V101.hist.disco,100);
+    v101Grafico("v101GrafRede",V101.hist.rede,null);
+    var fila=s.fila_uploads||[];
+    v101El("v101Fila").innerHTML="<b>Fila de envios:</b> "+(fila.length?fila.length+" upload(s) em andamento/retomável(is).":"nenhum upload pendente agora.");
+    var ub=s.ultimo_backup;
+    v101El("v101BackupEstado").innerHTML=ub?("Último backup: <b>"+v101Esc(ub.quando||ub.data||ub.arquivo||"registrado")+"</b>"+(ub.ensaio_restauracao?(" · ensaio de restauração: "+(ub.ensaio_restauracao.ok?"✅ passou":"❌ falhou")):"")):"Nenhum backup registrado ainda na ponte.";
+    var alertas=s.alertas||[];
+    v101El("v101Alertas").innerHTML=alertas.length?alertas.map(function(a){return "⚠️ <b>"+v101Esc(a.nivel||"alerta")+"</b> — "+v101Esc(a.mensagem||a.tipo||"");}).join("<br>"):"✅ Nenhum alerta ativo agora.";
+    v101Eventos();v101ListarPublicados();
+  }catch(e){
+    if(e.status===404){
+      v101Pendente("⏳ <b>Pendente: ponte v43 ainda não instalada no Servidor MK.</b> Este painel já está pronto e ligado nas rotas novas; assim que a v43 entrar no computador, saúde, gráficos, publicação e backup acendem sozinhos aqui. Nada foi fingido: sem a v43, não há dado real para mostrar.");
+      v101El("v101Lista").innerHTML='<div class="v101-pendente">Publicação no Servidor MK acende com a ponte v43 instalada.</div>';
+      v101El("v101BackupEstado").textContent="Backup pela ponte nova: pendente da v43.";
+      v101El("v101Alertas").textContent="Alertas da ponte nova: pendente da v43.";
+      v101El("v101Eventos").textContent="Eventos da ponte nova: pendente da v43.";
+    }else if(e.status===401||e.status===403){
+      v101Pendente("A chave deste aparelho não foi aceita pelo Servidor MK. Confira a ligação no gerenciador abaixo nesta aba.");
+    }else{
+      v101Pendente("❌ Servidor MK não respondeu agora ("+v101Esc(e.message)+"). Pode ser energia ou internet no computador. O auxiliar só entra se o principal parar de verdade.");
+    }
+  }
+}
+async function v101Eventos(){
+  try{
+    var r=await v101Api("/api/servidor/eventos?limite=30");
+    var evs=(r&&r.eventos)||[];
+    if(!evs.length){v101El("v101Eventos").textContent="Nenhum evento registrado ainda.";return;}
+    v101El("v101Eventos").innerHTML="<table><tr><th>Quando</th><th>Nível</th><th>Evento</th><th></th></tr>"+
+      evs.slice(-30).reverse().map(function(e){
+        var quando=e.quando||e.criado_em||e.data||"";
+        var texto=e.texto||e.mensagem||e.evento||"";
+        var nivel=e.nivel||"info";
+        var btn=(nivel==="erro"||nivel==="critico")?'<button type="button" class="v101-btn" onclick="v101Consertar(this)" data-problema="'+v101Esc(texto)+'">Consertar</button>':"";
+        return "<tr><td>"+v101Esc(quando)+"</td><td>"+v101Esc(nivel)+"</td><td>"+v101Esc(texto)+"</td><td>"+btn+"</td></tr>";
+      }).join("")+"</table>";
+  }catch(e){v101El("v101Eventos").textContent="Eventos indisponíveis agora: "+e.message;}
+}
+async function v101Consertar(btn){
+  var problema=btn.getAttribute("data-problema")||"erro registrado";
+  if(!confirm("Problema encontrado:\n\n"+problema+"\n\nQuer que eu rode o autoconserto do Servidor MK agora? Nada é apagado sem a sua confirmação."))return;
+  btn.disabled=true;btn.textContent="Consertando…";
+  try{
+    var r=await v101Api("/api/autoconserto/rodar",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+    alert("Autoconserto rodou. Resultado: "+JSON.stringify(r).slice(0,400));
+  }catch(e){alert("Não consegui rodar o autoconserto: "+e.message);}
+  v101Atualizar(true);
+}
+async function v101TestarAviso(){
+  try{await v101Api("/api/avisos-servidor/testar",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+    alert("Aviso de teste enviado. Confira o celular.");}
+  catch(e){alert("Não consegui enviar o aviso de teste: "+e.message);}
+}
+async function v101BackupAgora(){
+  if(!confirm("Fazer backup do banco do Servidor MK agora?"))return;
+  try{var r=await v101Api("/api/backup/agora",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+    alert("Backup feito: "+JSON.stringify(r).slice(0,300));v101Atualizar(true);}
+  catch(e){alert("Backup falhou: "+e.message);}
+}
+async function v101BackupEnsaio(){
+  if(!confirm("Testar a restauração do backup em ensaio? Nada é apagado nem substituído."))return;
+  try{var r=await v101Api("/api/backup/ensaio",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+    alert("Ensaio de restauração: "+JSON.stringify(r).slice(0,300));v101Atualizar(true);}
+  catch(e){alert("Ensaio falhou: "+e.message);}
+}
+function v101SlugDe(nome){
+  return String(nome||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
+    .replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40);
+}
+var V101_CRC=null;
+function v101Crc32(bytes){
+  if(!V101_CRC){V101_CRC=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);V101_CRC[n]=c>>>0;}}
+  var crc=0xFFFFFFFF;
+  for(var i=0;i<bytes.length;i++)crc=V101_CRC[(crc^bytes[i])&0xFF]^(crc>>>8);
+  return (crc^0xFFFFFFFF)>>>0;
+}
+function v101ZipDeUmHtml(bytes){
+  var nome=new TextEncoder().encode("index.html");
+  var crc=v101Crc32(bytes),tam=bytes.length;
+  var cab=new DataView(new ArrayBuffer(30));
+  cab.setUint32(0,0x04034b50,true);cab.setUint16(4,20,true);cab.setUint16(6,0x0800,true);
+  cab.setUint16(8,0,true);cab.setUint32(14,crc,true);cab.setUint32(18,tam,true);cab.setUint32(22,tam,true);
+  cab.setUint16(26,nome.length,true);
+  var central=new DataView(new ArrayBuffer(46));
+  central.setUint32(0,0x02014b50,true);central.setUint16(4,20,true);central.setUint16(6,20,true);
+  central.setUint16(8,0x0800,true);central.setUint32(16,crc,true);central.setUint32(20,tam,true);central.setUint32(24,tam,true);
+  central.setUint16(28,nome.length,true);
+  var fim=new DataView(new ArrayBuffer(22));
+  var tamCentral=46+nome.length,desloc=30+nome.length+tam;
+  fim.setUint32(0,0x06054b50,true);fim.setUint16(8,1,true);fim.setUint16(10,1,true);
+  fim.setUint32(12,tamCentral,true);fim.setUint32(16,desloc,true);
+  return new Blob([cab.buffer,nome,bytes,central.buffer,nome,fim.buffer],{type:"application/zip"});
+}
+function v101Descricoes(){try{return JSON.parse(localStorage.getItem("v101-descricoes")||"{}");}catch(e){return{};}}
+async function v101Publicar(){
+  if(V101.publicando)return;
+  var nome=v101El("v101Nome").value.trim();
+  var slug=v101El("v101Slug").value.trim()||v101SlugDe(nome);
+  var versao=v101El("v101Versao").value.trim();
+  var desc=v101El("v101Desc").value.trim();
+  var arq=v101El("v101Arquivo").files[0];
+  var estado=v101El("v101PubEstado"),barra=v101El("v101PubBarra"),res=v101El("v101PubResultado");
+  res.innerHTML="";
+  if(!nome){estado.textContent="Coloque o nome do sistema.";return;}
+  if(!/^[a-z0-9][a-z0-9-]{0,39}$/.test(slug)){estado.textContent="Endereço inválido: use só letras minúsculas, números e hífen.";return;}
+  if(versao&&!/^\d+$/.test(versao)){estado.textContent="Versão precisa ser número, ou deixe vazio.";return;}
+  if(!arq){estado.textContent="Escolha o arquivo .zip ou .html do sistema.";return;}
+  if(!v101Chave()){estado.textContent="Este aparelho ainda não está ligado ao Servidor MK. Ligue no gerenciador abaixo nesta aba.";return;}
+  var corpo;
+  if(/\.html?$/i.test(arq.name)){estado.textContent="Preparando o arquivo…";corpo=v101ZipDeUmHtml(new Uint8Array(await arq.arrayBuffer()));}
+  else if(/\.zip$/i.test(arq.name)){corpo=arq;}
+  else{estado.textContent="Arquivo precisa ser .zip (com index.html dentro) ou .html.";return;}
+  if(!confirm("Publicar \""+nome+"\" no Servidor MK em /sistemas/"+slug+"/ ?\n\nA versão anterior fica guardada para voltar."))return;
+  V101.publicando=true;v101El("v101BtnPublicar").disabled=true;
+  barra.style.display="";barra.value=0;estado.textContent="Enviando para o Servidor MK…";
+  var rota="/api/publicacao/"+encodeURIComponent(slug)+(versao?"?versao="+encodeURIComponent(versao):"");
+  try{
+    var r=await new Promise(function(resolve,reject){
+      var xhr=new XMLHttpRequest();
+      xhr.open("POST",v101Base()+rota,true);
+      xhr.setRequestHeader("X-MK-Chave",v101Chave());
+      xhr.setRequestHeader("Content-Type","application/zip");
+      xhr.upload.onprogress=function(e){if(e.lengthComputable)barra.value=Math.round(e.loaded/e.total*100);};
+      xhr.onload=function(){
+        var j=null;try{j=JSON.parse(xhr.responseText);}catch(e){}
+        if(xhr.status>=200&&xhr.status<300)resolve(j||{});
+        else{var err=new Error((j&&(j.erro||j.motivo))||("O servidor respondeu "+xhr.status+"."));err.status=xhr.status;reject(err);}
+      };
+      xhr.onerror=function(){reject(new Error("Falha de rede ao enviar. O Servidor MK respondeu?"));};
+      xhr.send(corpo);
+    });
+    barra.value=100;
+    var link=v101Base()+"/sistemas/"+slug+"/";
+    if(desc){var d=v101Descricoes();d[slug]=desc;try{localStorage.setItem("v101-descricoes",JSON.stringify(d));}catch(e){}}
+    estado.innerHTML="✅ <b>Publicado no Servidor MK</b> · "+v101Esc(nome)+" v"+v101Esc(r.versao||"")+(r.anterior?(" · anterior v"+v101Esc(r.anterior)+" guardada"):"");
+    res.innerHTML='Link pronto:<br><a class="v101-link" href="'+v101Esc(link)+'" target="_blank" rel="noopener">'+v101Esc(link)+'</a><br>'+
+      '<button type="button" class="v101-btn destaque" onclick="v101Copiar(\''+v101Esc(link)+'\')">Copiar link</button>'+
+      '<a class="v101-btn" style="display:inline-block;text-decoration:none" href="'+v101Esc(link)+'" target="_blank" rel="noopener">Abrir sistema</a>';
+    v101ListarPublicados();
+  }catch(e){
+    barra.style.display="none";
+    if(e.status===404)estado.innerHTML="⏳ <b>Pendente: ponte v43 ainda não instalada.</b> O formulário está pronto; a publicação acende quando a v43 entrar no Servidor MK. Nada foi publicado agora.";
+    else estado.textContent="❌ Não publicou: "+e.message;
+  }finally{V101.publicando=false;v101El("v101BtnPublicar").disabled=false;}
+}
+function v101Copiar(texto){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(texto).then(function(){alert("Link copiado.");},function(){prompt("Copie o link:",texto);});
+  }else prompt("Copie o link:",texto);
+}
+async function v101ListarPublicados(){
+  if(!window.ADMIN_OK||!v101Chave())return;
+  try{
+    var r=await v101Api("/api/publicacao");
+    var lista=(r&&r.sistemas)||[];
+    var desc=v101Descricoes();
+    if(!lista.length){v101El("v101Lista").innerHTML='<div class="sub">Nenhum sistema publicado no Servidor MK ainda. Use o formulário acima.</div>';return;}
+    v101El("v101Lista").innerHTML="<table><tr><th>Sistema</th><th>Versão</th><th>Link</th><th>Ações</th></tr>"+
+      lista.map(function(s){
+        var link=s.url_tunel||(v101Base()+"/sistemas/"+s.nome+"/");
+        var publicado=s.versao_atual!=null;
+        return "<tr><td><b>"+v101Esc(s.nome)+"</b>"+(desc[s.nome]?("<br>"+v101Esc(desc[s.nome])):"")+
+          (s.estado?("<br>"+v101Esc(s.estado)):"")+"</td>"+
+          "<td>"+(publicado?("v"+v101Esc(s.versao_atual)+(s.versao_anterior?("<br>anterior v"+v101Esc(s.versao_anterior)):"")):"só online")+"</td>"+
+          '<td><a class="v101-link" href="'+v101Esc(link)+'" target="_blank" rel="noopener">'+v101Esc(link)+"</a></td>"+
+          "<td>"+
+          '<button type="button" class="v101-btn" onclick="v101Copiar(\''+v101Esc(link)+'\')">Copiar link</button>'+
+          (publicado&&s.versao_anterior?('<button type="button" class="v101-btn" onclick="v101Voltar(\''+v101Esc(s.nome)+'\')">Voltar versão</button>'):"")+
+          (publicado?('<button type="button" class="v101-btn perigo" onclick="v101Excluir(\''+v101Esc(s.nome)+'\')">Excluir</button>'):"")+
+          "</td></tr>";
+      }).join("")+"</table>";
+  }catch(e){
+    if(e.status!==404)v101El("v101Lista").innerHTML='<div class="sub">Lista indisponível agora: '+v101Esc(e.message)+"</div>";
+  }
+}
+async function v101Voltar(nome){
+  if(!confirm("Voltar \""+nome+"\" para a versão anterior no Servidor MK?"))return;
+  try{var r=await v101Api("/api/publicacao/"+encodeURIComponent(nome)+"/voltar",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+    alert("Voltou para a v"+(r.versao_atual||"")+". Link: "+v101Base()+"/sistemas/"+nome+"/");
+    v101ListarPublicados();}
+  catch(e){alert("Não voltou: "+e.message);}
+}
+async function v101Excluir(nome){
+  if(!confirm("Excluir \""+nome+"\" do Servidor MK?\n\nIsso tira o sistema publicado do ar neste servidor."))return;
+  if(!confirm("Tem certeza? Confirme de novo para excluir \""+nome+"\"."))return;
+  try{
+    await v101Api("/api/publicacao/"+encodeURIComponent(nome),{method:"DELETE"});
+    alert("Excluído do Servidor MK.");v101ListarPublicados();
+  }catch(e){
+    if(e.status===404||e.status===405)alert("⏳ Excluir ainda é pendente na ponte: a v43 publica e volta versão, mas não tem rota de excluir. Nada foi apagado. O sistema continua no ar.");
+    else alert("Não excluiu: "+e.message);
+  }
+}
+function v101AbrirServidor(){
+  var gate=v101El("v101Gate"),painel=v101El("v101Painel");
+  var view=v101El("viewServidormk");
+  if(!window.ADMIN_OK){
+    if(gate)gate.style.display="";
+    if(painel)painel.style.display="none";
+    if(view){Array.prototype.forEach.call(view.children,function(c){
+      if(c.id!=="v101Gate"&&c.id!=="v101Painel")c.style.display="none";});}
+    return;
+  }
+  if(gate)gate.style.display="none";
+  if(painel)painel.style.display="";
+  if(view){Array.prototype.forEach.call(view.children,function(c){
+    if(c.id!=="v101Gate"&&c.id!=="v101Painel"&&c.style.display==="none"&&c.id.indexOf("g45Modal")!==0)c.style.display="";});}
+  if(typeof smkAbrir==="function")smkAbrir();
+  v101Atualizar(false);
+  if(V101.timer)clearInterval(V101.timer);
+  V101.timer=setInterval(function(){
+    var v=v101El("viewServidormk");
+    if(v&&v.style.display!=="none"&&window.ADMIN_OK)v101Atualizar(false);
+  },15000);
+  var nome=v101El("v101Nome"),slug=v101El("v101Slug");
+  if(nome&&slug&&!nome.dataset.v101Ligado){
+    nome.dataset.v101Ligado="1";
+    nome.addEventListener("input",function(){if(!slug.dataset.editado)slug.value=v101SlugDe(nome.value);});
+    slug.addEventListener("input",function(){slug.dataset.editado="1";});
+  }
+}
+</script>
+
 </body>
 </html>
