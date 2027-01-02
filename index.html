@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Central MK v101 — Painel Corporativo</title>
+<title>Central MK v102 — Painel Corporativo</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -29,7 +29,7 @@
   try{
     if(window.caches&&caches.keys)caches.keys().then(function(ks){
       ks.forEach(function(k){
-        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v101-servidor')caches.delete(k);
+        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v102-servidor')caches.delete(k);
       });
     }).catch(function(){});
   }catch(e){}
@@ -596,7 +596,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v101</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v102</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar a Central neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair da Central neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -607,10 +607,33 @@ try{obs=new MutationObserver(function(){tentar()});
   </div>
 
   <div id="viewUso">
+<div class="card" id="v101-visao">
+  <h2>📊 DASHBOARD — SERVIDOR MK</h2>
+  <div class="sub">Só para ver: saúde do Servidor MK em números e gráficos. Mexer fica nas outras abas — publicar, backup, chave, travas e erros na aba 🖥 SERVIDOR MK. O Servidor MK é o principal; auxiliar só entra se ele parar.</div>
+  <nav class="v101-nav">
+    <button type="button" onclick="v101Ir('v101-visao')">Dashboard</button>
+    <button type="button" onclick="v102IrServidor('v101-publicar')">Publicar sistema</button>
+    <button type="button" onclick="v102IrServidor('v101-publicados')">Sistemas publicados</button>
+    <button type="button" onclick="v102IrServidor('v101-backup')">Backup</button>
+    <button type="button" onclick="v102IrServidor('v101-aparelhos')">Aparelhos e travas</button>
+    <button type="button" onclick="v102IrServidor('v101-erros')">Erros e alertas</button>
+  </nav>
+  <div id="v101Estado" class="sub">Conferindo o Servidor MK…</div>
+  <div class="v101-grid" id="v101Kpis"></div>
+  <div class="v101-grid">
+    <div><label>CPU %</label><canvas id="v101GrafCpu" width="600" height="220"></canvas></div>
+    <div><label>RAM %</label><canvas id="v101GrafRam" width="600" height="220"></canvas></div>
+    <div><label>Disco usado %</label><canvas id="v101GrafDisco" width="600" height="220"></canvas></div>
+    <div><label>Rede (recebido MB)</label><canvas id="v101GrafRede" width="600" height="220"></canvas></div>
+  </div>
+  <div id="v101Fila" class="sub"></div>
+  <button type="button" class="v101-btn" onclick="v101Atualizar(true)">🔄 Atualizar agora</button>
+</div>
     <div class="card" id="cardTelaRemota" style="border:2px solid #d4af37">
       <h2>🖥️ TELA REMOTA DO COMPUTADOR</h2>
       <div class="sub">Veja a tela do Servidor MK e mexa nela daqui do celular: toque na tela pra clicar, digite, abra o que precisar. O computador pode ficar na sala, no cabo de rede, sem monitor.</div>
       <button type="button" onclick="g67AbrirTelaRemota()" style="width:100%;background:#f5c542;color:#111;border:0;border-radius:14px;padding:20px;font-size:22px;font-weight:900;cursor:pointer">🖥️ ABRIR TELA REMOTA</button>
+      <div id="v102TelaRemotaCorpo"></div>
     </div>
     <div class="card" id="cardServidores">
       <h2><button type="button" onclick="v44AbrirServidores()" style="all:unset;cursor:pointer">🖥 MEUS SERVIDORES — tocar para abrir todos ›</button></h2>
@@ -1087,7 +1110,7 @@ try{obs=new MutationObserver(function(){tentar()});
   </div>
 
   <div id="viewServidormk" style="display:none">
-<!-- Central v101: aba Servidor única e organizada (02/01/2027) -->
+<!-- Central v102: aba Servidor só servidor; TV/remoto e Mapa fora (02/01/2027) -->
 <div id="v101Gate" class="card" style="display:none">
   <h2>🖥 Servidor</h2>
   <div class="sub">Área do dono. Entre com a senha de administrador da Central para ver e mexer no Servidor MK. Cliente nunca vê esta aba.</div>
@@ -1095,50 +1118,47 @@ try{obs=new MutationObserver(function(){tentar()});
 <div id="v101Painel">
 <style id="v101-css">
 #v101Painel .v101-nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#v101-visao .v101-nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 #v101Painel .v101-nav button{padding:11px 15px;border-radius:12px;border:1px solid rgba(212,175,55,.55);background:rgba(212,175,55,.10);color:#f5d67b;font-weight:800;cursor:pointer}
+#v101-visao .v101-nav button{padding:11px 15px;border-radius:12px;border:1px solid rgba(212,175,55,.55);background:rgba(212,175,55,.10);color:#f5d67b;font-weight:800;cursor:pointer}
 #v101Painel .v101-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:12px 0}
+#v101-visao .v101-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:12px 0}
 #v101Painel .v101-kpi{background:rgba(21,19,14,.9);border:1px solid #6b5518;border-radius:16px;padding:16px}
+#v101-visao .v101-kpi{background:rgba(21,19,14,.9);border:1px solid #6b5518;border-radius:16px;padding:16px}
 #v101Painel .v101-kpi b{display:block;font-size:24px;color:#fff}
+#v101-visao .v101-kpi b{display:block;font-size:24px;color:#fff}
 #v101Painel .v101-kpi span{color:#d8c690;font-size:13px}
+#v101-visao .v101-kpi span{color:#d8c690;font-size:13px}
 #v101Painel .v101-ok{color:#7ee787!important}#v101Painel .v101-erro{color:#ff9d8a!important}#v101Painel .v101-aviso{color:#ffb020!important}
+#v101-visao .v101-ok{color:#7ee787!important}#v101-visao .v101-erro{color:#ff9d8a!important}#v101-visao .v101-aviso{color:#ffb020!important}
 #v101Painel canvas{width:100%;height:110px;background:#0b0b0b;border:1px solid #3a331f;border-radius:14px}
+#v101-visao canvas{width:100%;height:110px;background:#0b0b0b;border:1px solid #3a331f;border-radius:14px}
 #v101Painel label{display:block;margin:14px 0 4px;font-weight:700;color:#fff}
+#v101-visao label{display:block;margin:14px 0 4px;font-weight:700;color:#fff}
 #v101Painel input,#v101Painel textarea{width:100%;box-sizing:border-box;padding:13px 14px;border-radius:12px;border:1px solid #6b5518;background:rgba(0,0,0,.4);color:#fff;font-size:16px}
+#v101-visao input,#v101-visao textarea{width:100%;box-sizing:border-box;padding:13px 14px;border-radius:12px;border:1px solid #6b5518;background:rgba(0,0,0,.4);color:#fff;font-size:16px}
 #v101Painel .v101-btn{padding:14px 20px;border-radius:13px;border:1px solid rgba(212,175,55,.65);background:rgba(212,175,55,.14);color:#f5d67b;font-weight:900;font-size:16px;cursor:pointer;margin:10px 8px 0 0}
+#v101-visao .v101-btn{padding:14px 20px;border-radius:13px;border:1px solid rgba(212,175,55,.65);background:rgba(212,175,55,.14);color:#f5d67b;font-weight:900;font-size:16px;cursor:pointer;margin:10px 8px 0 0}
 #v101Painel .v101-btn.destaque{background:#f5c542;color:#111}
+#v101-visao .v101-btn.destaque{background:#f5c542;color:#111}
 #v101Painel .v101-btn.perigo{border-color:#c0392b;color:#ffb3a7;background:rgba(192,57,43,.12)}
+#v101-visao .v101-btn.perigo{border-color:#c0392b;color:#ffb3a7;background:rgba(192,57,43,.12)}
 #v101Painel .v101-btn:disabled{opacity:.45;cursor:not-allowed}
+#v101-visao .v101-btn:disabled{opacity:.45;cursor:not-allowed}
 #v101Painel table{width:100%;border-collapse:collapse;margin:10px 0}
+#v101-visao table{width:100%;border-collapse:collapse;margin:10px 0}
 #v101Painel th,#v101Painel td{border:1px solid #3a331f;padding:9px 11px;text-align:left;vertical-align:top;word-break:break-word}
+#v101-visao th,#v101-visao td{border:1px solid #3a331f;padding:9px 11px;text-align:left;vertical-align:top;word-break:break-word}
 #v101Painel th{background:#241f12;color:#e8c15a}
+#v101-visao th{background:#241f12;color:#e8c15a}
 #v101Painel .v101-pendente{border:1px dashed rgba(255,176,32,.7);border-radius:14px;padding:14px;color:#ffd9a0;line-height:1.55;margin:12px 0}
+#v101-visao .v101-pendente{border:1px dashed rgba(255,176,32,.7);border-radius:14px;padding:14px;color:#ffd9a0;line-height:1.55;margin:12px 0}
 #v101Painel progress{width:100%;height:22px}
+#v101-visao progress{width:100%;height:22px}
 #v101Painel .v101-link{word-break:break-all;color:#e8c15a}
+#v101-visao .v101-link{word-break:break-all;color:#e8c15a}
 @media(max-width:560px){#v101Painel .v101-grid{grid-template-columns:1fr 1fr}}
-</style>
-<div class="card" id="v101-visao">
-  <h2>🖥 Servidor — visão geral</h2>
-  <div class="sub">Tudo do Servidor MK num lugar só: saúde, publicação de sistemas, backup, aparelhos, travas, TV, mapa, erros e alertas. O Servidor MK é o principal; auxiliar só entra se ele parar.</div>
-  <nav class="v101-nav">
-    <button type="button" onclick="v101Ir('v101-visao')">Visão geral</button>
-    <button type="button" onclick="v101Ir('v101-publicar')">Publicar sistema</button>
-    <button type="button" onclick="v101Ir('v101-publicados')">Sistemas publicados</button>
-    <button type="button" onclick="v101Ir('v101-backup')">Backup</button>
-    <button type="button" onclick="v101Ir('v101-aparelhos')">Aparelhos e travas</button>
-    <button type="button" onclick="v101Ir('v101-tvmapa')">TV e mapa</button>
-    <button type="button" onclick="v101Ir('v101-erros')">Erros e alertas</button>
-  </nav>
-  <div id="v101Estado" class="sub">Conferindo o Servidor MK…</div>
-  <div class="v101-grid" id="v101Kpis"></div>
-  <div class="v101-grid">
-    <div><label>CPU %</label><canvas id="v101GrafCpu" width="600" height="220"></canvas></div>
-    <div><label>RAM %</label><canvas id="v101GrafRam" width="600" height="220"></canvas></div>
-    <div><label>Disco usado %</label><canvas id="v101GrafDisco" width="600" height="220"></canvas></div>
-    <div><label>Rede (recebido MB)</label><canvas id="v101GrafRede" width="600" height="220"></canvas></div>
-  </div>
-  <div id="v101Fila" class="sub"></div>
-  <button type="button" class="v101-btn" onclick="v101Atualizar(true)">🔄 Atualizar agora</button>
-</div>
+@media(max-width:560px){#v101-visao .v101-grid{grid-template-columns:1fr 1fr}}</style>
 <div class="card" id="v101-publicar">
   <h2>🚀 Publicar sistema no Servidor MK</h2>
   <div class="sub">Coloque o nome, escolha o arquivo e aperte Publicar. Aceita <b>.zip</b> com index.html dentro ou um <b>.html</b> sozinho. No fim, o link pronto aparece aqui para copiar e abrir.</div>
@@ -1177,12 +1197,6 @@ try{obs=new MutationObserver(function(){tentar()});
   <button type="button" class="v101-btn" onclick="showTab('logins',null)">Logins e permissões</button>
   <button type="button" class="v101-btn" onclick="showTab('dispositivos',null)">Dispositivos</button>
   <button type="button" class="v101-btn" onclick="showTab('erros',null)">Erros e Consertar</button>
-</div>
-<div class="card" id="v101-tvmapa">
-  <h2>📺 TV ao vivo e mapa</h2>
-  <div class="sub">TV e mapa já existem na Central e continuam nos lugares deles. Daqui você chega neles sem procurar.</div>
-  <button type="button" class="v101-btn" onclick="v101IrGerenciador()">Tela remota / TV do computador</button>
-  <button type="button" class="v101-btn" onclick="showTab('uso',null);setTimeout(function(){var m=document.getElementById('cardMapaVivo');if(m)m.scrollIntoView({behavior:'smooth'});},300)">Mapa ao vivo</button>
 </div>
 <div class="card" id="v101-erros">
   <h2>⚠️ Erros, alertas e eventos</h2>
@@ -1237,13 +1251,12 @@ try{obs=new MutationObserver(function(){tentar()});
       <div id="mkPushBotao"></div>
       <div id="g46Servidores"></div><div id="g46DetalheServidor"></div>
       <div class="g45-nav" id="g45Nav">
-        <button data-tela="energia" data-mk-so-movel="1" onclick="g67AbrirTelaRemota()" style="background:#f5c542;color:#111;font-weight:900">🖥️ Tela remota do computador</button>
         <button data-tela="dados" onclick="g45IrTela('dados')">🗄️ Dados</button>
         <button data-tela="midias" onclick="g45IrTela('midias')">📷 Mídias, fotos e vídeos</button>
         <button data-tela="backups" onclick="g45IrTela('backups')">💾 Backups e espaço do HD</button>
         <button data-tela="saude" onclick="g45IrTela('saude')">📋 Saúde do servidor</button>
         <button data-tela="endereco" onclick="g45IrTela('endereco')">🌐 Endereço e QR da chave</button>
-        <button data-tela="energia" onclick="g45IrTela('energia')">⚡ Energia e tela do computador</button>
+        <button data-tela="energia" onclick="g45IrTela('energia')">⚡ Energia do computador</button>
         <button data-tela="ajuda" onclick="g45IrTela('ajuda')">❓ Como usar</button>
       </div>
       <div class="g45-caminho" id="g45Caminho"></div>
@@ -1348,6 +1361,7 @@ function showTab(which, btn){
     if(ADMIN_OK){ gate.style.display = "none"; cont.style.display = ""; loadDocumentos(); }
     else { gate.style.display = ""; cont.style.display = "none"; }
   }
+  if(which === "uso" && window.ADMIN_OK && typeof v101Atualizar==="function") v101Atualizar(false);
   if(which === "servidormk"){ if(typeof v101AbrirServidor==="function")v101AbrirServidor(); else smkAbrir(); }
   if(which === "codigos"){ codAbrir(); }
   if(which === "erros"){
@@ -5464,7 +5478,166 @@ function g45QrPrincipal(){var el=g45El('g45QrPrincipal');if(!el)return;
 async function g45ImprimirFolhaQr(){
   try{var svg=await g45SvgQr(),end=g45Esc(g45EnderecoQr()),hoje=new Date().toLocaleDateString('pt-BR');
     var w=window.open('','_blank');if(!w){g45Msg('O navegador bloqueou a janela de impressão. Libere pop-up para esta página.',1);return;}
-    w.document.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Servidor MK — QR de acesso</title><style>@page{size:A4;margin:12mm}body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#0a0a0a;color:#f5e9c8;-webkit-print-color-adjust:exact;print-color-adjust:exact}.folha{min-height:96vh;border:3px solid #b8912f;border-radius:18px;padding:28px;text-align:center}h1{color:#e8c15a;font-size:34px;margin:0}.sub{color:#d8c690;font-size:17px;margin:6px 0 18px}.qr{background:#fff;display:inline-block;padding:18px;border-radius:14px}.qr svg{width:120mm;height:120mm}ol{text-align:left;font-size:19px;line-height:1.55;max-width:150mm;margin:20px auto}.aviso{border:2px solid #c0392b;color:#ffb3a7;border-radius:12px;padding:14px;font-size:18px;max-width:150mm;margin:14px auto}.end{font-size:15px;color:#d8c690;word-break:break-all}.rodape{margin-top:16px;color:#e8c15a;font-weight:700}</style></head><body><div class="folha"><h1>Servidor MK</h1><div class="sub">QR de acesso ao servidor de casa · Mikael e Claudinho</div><div class="qr">'+svg+'</div><ol><li>Abra o aplicativo (Plataforma 360 ou Galeria) no aparelho que vai ligar.</li><li>Toque na <b>engrenagem ⚙ → Servidores → 🖥 Servidor MK</b> e depois em <b>📷 Escanear QR</b>.</li><li>Aponte a câmera para este código: endereço + chave preenchem sozinhos e a ligação é testada.</li></ol><div class="aviso">⚠️ <b>Este papel é igual à senha do servidor: quem pegar, entra.</b> Guarde em lugar seguro, não fotografe para mandar a ninguém. Se trocar a chave, este QR perde a validade — imprima outro.</div><div class="end">Endereço dentro do QR: '+end+'<br>Impresso em '+hoje+'. Endereço de túnel muda ao reiniciar o computador; se mudar, imprima folha nova.</div><div class="rodape">MK Audiovisual — o seu sonho junto com a nossa tecnologia.</div></div><scr'+'ipt>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>');
+    w.document.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Servidor MK — QR de acesso</title><style>@page{size:A4;margin:12mm}body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#0a0a0a;color:#f5e9c8;-webkit-print-color-adjust:exact;print-color-adjust:exact}.folha{min-height:96vh;border:3px solid #b8912f;border-radius:18px;padding:28px;text-align:center}h1{color:#e8c15a;font-size:34px;margin:0}.sub{color:#d8c690;font-size:17px;margin:6px 0 18px}.qr{background:#fff;display:inline-block;padding:18px;border-radius:14px}.qr svg{width:120mm;height:120mm}ol{text-align:left;font-size:19px;line-height:1.55;max-width:150mm;margin:20px auto}.aviso{border:2px solid #c0392b;color:#ffb3a7;border-radius:12px;padding:14px;font-size:18px;max-width:150mm;margin:14px auto}.end{font-size:15px;color:#d8c690;word-break:break-all}.rodape{margin-top:16px;color:#e8c15a;font-weight:700}</style></head><body><div class="folha"><h1>Servidor MK</h1><div class="sub">QR de acesso ao servidor de casa · Mikael e Claudinho</div><div class="qr">'+svg+'</div><ol><li>Abra o aplicativo (Plataforma 360 ou Galeria) no aparelho que vai ligar.</li><li>Toque na <b>engrenagem ⚙ → Servidores → 🖥 Servidor MK</b> e depois em <b>📷 Escanear QR</b>.</li><li>Aponte a câmera para este código: endereço + chave preenchem sozinhos e a ligação é testada.</li></ol><div class="aviso">⚠️ <b>Este papel é igual à senha do servidor: quem pegar, entra.</b> Guarde em lugar seguro, não fotografe para mandar a ninguém. Se trocar a chave, este QR perde a validade — imprima outro.</div><div class="end">Endereço dentro do QR: '+end+'<br>Impresso em '+hoje+'. Endereço de túnel muda ao reiniciar o computador; se mudar, imprima folha nova.</div><div class="rodape">MK Audiovisual — o seu sonho junto com a nossa tecnologia.</div></div><scr'+'ipt>window.onload=()=>setTimeout(()=>window.print(),350)<\/script>
+<style id="v102-compacto-css">
+/* v102 compacto (dono 02/01): primeira aba resumida, ver sem descer
+   conforme a tela; mapa profissional preto/dourado, barra pequena.
+   Só apresentação: nenhuma função some, menu lateral sem voltar. */
+header{padding-top:10px!important;padding-bottom:2px!important}
+header h1{font-size:22px!important}.icone-mk{width:40px!important;height:40px!important;border-radius:11px!important}
+header p{font-size:11px!important;margin-top:2px!important}
+main{padding-top:4px!important;padding-bottom:18px!important}
+#viewUso .card{padding:11px 13px!important;margin-bottom:9px!important;border-radius:14px!important}
+#viewUso .card h2{font-size:13px!important;letter-spacing:.8px!important;margin-bottom:2px!important}
+#viewUso .card .sub{font-size:11.5px!important;line-height:1.4!important;margin-bottom:7px!important}
+#viewUso .v30-section-title{margin:8px 2px 6px!important;font-size:11px!important}
+#viewUso .v30-quick{grid-template-columns:repeat(4,1fr)!important;gap:8px!important;margin:0 0 9px!important}
+#viewUso .v30-qbtn{padding:9px 11px!important;border-radius:12px!important}
+#viewUso .v30-qbtn .qi{font-size:17px!important;margin-bottom:3px!important}
+#viewUso .v30-qbtn b{font-size:13px!important}
+#viewUso .v30-qbtn span{font-size:11px!important;line-height:1.3!important}
+#v101-visao .v101-nav{gap:6px!important;margin:7px 0!important}
+#v101-visao .v101-nav button{padding:6px 10px!important;border-radius:999px!important;font-size:12px!important}
+#v101-visao .v101-grid{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))!important;gap:7px!important;margin:7px 0!important}
+#v101-visao .v101-kpi{padding:9px 11px!important;border-radius:12px!important}
+#v101-visao .v101-kpi b{font-size:18px!important}
+#v101-visao .v101-kpi span{font-size:11px!important}
+#v101-visao canvas{height:64px!important;border-radius:10px!important}
+#v101-visao label{margin:6px 0 2px!important;font-size:12px!important}
+#v101-visao .v101-btn{padding:8px 13px!important;font-size:13px!important;border-radius:10px!important;margin-top:6px!important}
+#v101-visao .v101-pendente{padding:9px 11px!important;font-size:12px!important;margin:7px 0!important}
+#cardTelaRemota button[onclick*="g67AbrirTelaRemota"]{padding:11px!important;font-size:16px!important;border-radius:11px!important}
+#viewUso .kpis{grid-template-columns:repeat(4,1fr)!important;gap:8px!important;margin-bottom:9px!important}
+#viewUso .kpi{padding:10px 12px!important;border-radius:13px!important}
+#viewUso .kpi b{font-size:23px!important}
+#viewUso .kpi span{font-size:11px!important}
+#viewUso .bar{gap:6px!important;margin-bottom:8px!important}
+#viewUso .bar select,#viewUso .bar button{padding:7px 10px!important;font-size:12.5px!important;border-radius:9px!important}
+#viewUso #chart{height:104px!important}
+#viewUso .grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))!important;gap:8px!important}
+#viewUso .appcard{padding:9px 10px 9px 13px!important;border-radius:12px!important}
+#viewUso .appcard h2{font-size:13px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#viewUso .appcard .url{font-size:10px!important;margin:1px 0 6px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#viewUso .nums{gap:5px!important}
+#viewUso .num{min-width:44px!important;padding:5px 3px!important;border-radius:8px!important}
+#viewUso .num b{font-size:15px!important}
+#viewUso .num span{font-size:9.5px!important}
+#viewUso .meta{font-size:11px!important;margin-top:6px!important;line-height:1.45!important}
+#viewUso table{font-size:12px!important}
+#viewUso th,#viewUso td{padding:6px 8px!important}
+/* Mapa: preto/dourado, ferramentas discretas, mapa manda na tela */
+#cardMapaVivo{display:flex!important;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:7px;background:linear-gradient(160deg,#14110a,#070707)!important;border:1px solid rgba(212,175,55,.45)!important}
+#cardMapaVivo>h2{order:1;flex:1 1 100%;margin:0!important}
+#cardMapaVivo>.sub{order:2;flex:1 1 100%;margin:0!important}
+#cardMapaVivo .mapa-estilos{order:3;display:inline-flex!important;flex-wrap:wrap;gap:5px!important;margin:0!important}
+#cardMapaVivo .mapa-estilos.v102-modo{order:4}
+#cardMapaVivo #map{order:5;flex:1 1 100%;height:clamp(250px,48vh,540px)!important;min-height:250px!important;border-radius:12px!important;border:1px solid rgba(212,175,55,.35)!important}
+#cardMapaVivo #rastreioPainel{order:6;flex:1 1 100%;margin:0!important}
+#cardMapaVivo .mapa-opcoes{order:7;display:inline-flex!important;flex-wrap:wrap;gap:5px!important;margin:0!important}
+#cardMapaVivo #mk97Cx{order:8;display:inline-flex!important;flex-wrap:wrap;gap:5px!important;margin:0!important;width:auto!important}
+#cardMapaVivo .mapa-status{order:9;flex:1 1 100%;margin:0!important;font-size:12.5px!important;line-height:1.45!important}
+#cardMapaVivo .mapa-lista{order:10;flex:1 1 100%;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))!important;gap:6px!important;margin:0!important}
+#cardMapaVivo .mapa-estilos button,#cardMapaVivo .mapa-opcoes button,#cardMapaVivo .mk97-cx button{
+  flex:0 0 auto!important;width:auto!important;padding:6px 11px!important;border-radius:999px!important;
+  border:1px solid rgba(212,175,55,.45)!important;background:#111!important;color:#e8c15a!important;
+  font-size:12px!important;font-weight:700!important;line-height:1.25!important;box-shadow:none!important;margin:0!important}
+#cardMapaVivo .mapa-estilos button:hover,#cardMapaVivo .mapa-opcoes button:hover,#cardMapaVivo .mk97-cx button:hover{border-color:#d4af37!important;color:#ffe9a8!important}
+#cardMapaVivo .mapa-estilos button.ativo{background:#d4af37!important;color:#141414!important;border-color:#d4af37!important}
+#cardMapaVivo .mapa-item{padding:8px 10px!important;border-radius:10px!important;font-size:13px!important}
+#cardMapaVivo .mapa-item span{font-size:11px!important}
+#cardMapaVivo:fullscreen{padding:10px!important}
+#cardMapaVivo:fullscreen #map{height:calc(100vh - 150px)!important}
+@media(max-width:760px){
+  #viewUso .v30-quick{grid-template-columns:repeat(2,1fr)!important}
+  #viewUso .kpis{grid-template-columns:repeat(2,1fr)!important}
+  #viewUso .grid{grid-template-columns:repeat(2,1fr)!important}
+  #v101-visao .v101-grid{grid-template-columns:repeat(2,1fr)!important}
+  #cardMapaVivo #map{height:clamp(240px,44vh,460px)!important;min-height:240px!important}
+  #cardMapaVivo .mapa-lista{grid-template-columns:1fr 1fr!important}
+}
+@media(max-width:420px){
+  #viewUso .appcard{padding:8px 8px 8px 11px!important}
+  #viewUso .num b{font-size:13.5px!important}
+  #cardMapaVivo .mapa-lista{grid-template-columns:1fr!important}
+}
+@media(max-height:700px){
+  #cardMapaVivo #map{height:clamp(220px,42vh,420px)!important;min-height:220px!important}
+  #v101-visao canvas{height:52px!important}
+  #viewUso #chart{height:84px!important}
+}
+@media(min-width:1200px){
+  html.mk-computador #viewUso{columns:auto!important}
+  html.mk-computador #cardMapaVivo #map{height:clamp(280px,50vh,560px)!important;min-height:280px!important}
+}
+</style>
+<script id="v102-compacto-js">
+/* Rótulos curtos no mapa (função e onclick intactos; nome inteiro no title). */
+(function(){
+  var CURTO={"mapaEstilo('ruas')":"Ruas","mapaEstilo('satelite')":"Satélite","mapaEstilo('escuro')":"Escuro",
+    "mapaModo('normal')":"● Ao vivo","mapaModo('rastreio')":"🧭 Rota","mapaTelaCheia()":"⛶ Tela cheia",
+    "mapaVerTodos()":"Ver todos","mapaMinhaLocalizacao()":"📍 Onde estou","mapaAtualizar(true)":"🔄 Atualizar"};
+  function arrumar(){
+    var card=document.getElementById("cardMapaVivo");if(!card)return;
+    var grupos=card.querySelectorAll(".mapa-estilos");
+    if(grupos[1])grupos[1].classList.add("v102-modo");
+    card.querySelectorAll("button[onclick]").forEach(function(b){
+      var oc=(b.getAttribute("onclick")||"").trim();
+      if(CURTO[oc]&&b.textContent.trim()!==CURTO[oc]){
+        if(!b.title)b.title=b.textContent.trim();
+        b.textContent=CURTO[oc];
+      }
+    });
+    var sub=card.querySelector(".sub");
+    if(sub&&sub.dataset.v102Curto!=="1"){sub.dataset.v102Curto="1";
+      sub.title=sub.textContent.trim();
+      sub.innerHTML="Ponto só com localização <b>real e permitida</b>. Fechou ou parou: some em até 90s.";}
+    var dash=document.querySelector("#v101-visao .sub");
+    if(dash&&dash.dataset.v102Curto!=="1"){dash.dataset.v102Curto="1";
+      dash.title=dash.textContent.trim();
+      dash.textContent="Só para ver. Mexer fica na aba 🖥 SERVIDOR MK.";}
+    var remota=document.querySelector("#cardTelaRemota .sub");
+    if(remota&&remota.dataset.v102Curto!=="1"){remota.dataset.v102Curto="1";
+      remota.title=remota.textContent.trim();
+      remota.textContent="Veja e mexa na tela do Servidor MK daqui do celular.";}
+    /* Botões que nascem depois (fixar casa): encurta sem tirar função. */
+    card.querySelectorAll("#mk97Cx button").forEach(function(b){
+      var t=b.textContent.trim(),novo=null;
+      if(/fixo na casa/.test(t))novo="🖥️ Servidor fixo ✓";
+      else if(/Ajustar o lugar/.test(t))novo="🎯 Ajustar casa";
+      else if(/Fixar o Servidor/.test(t))novo="🏠 Fixar na casa";
+      else if(/Clicar no mapa/.test(t))novo="🎯 Clicar no mapa";
+      if(novo&&t!==novo){if(!b.title)b.title=t;b.textContent=novo;}
+    });
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",arrumar);else arrumar();
+  setInterval(arrumar,2000);
+})();
+</script>
+
+<script id="v102-servidor-lateral-js">
+/* v102 (dono 02/01): Servidor só no menu lateral. Sem dashboard nem
+   atalho de servidor na primeira aba: os cards do servidor moram
+   dentro da aba 🖥 SERVIDOR MK — clicou no lateral, mostra como está.
+   Primeira aba fica só dashboards de aplicativos, compactos. */
+(function(){
+  function mover(){
+    var destino=document.getElementById("viewServidormk");
+    if(!destino)return;
+    ["v101-visao","cardServidores","cardArmazenamento"].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el&&el.parentNode!==destino)destino.insertBefore(el,destino.firstChild);
+    });
+    /* ordem dentro da aba: dashboard, servidores, armazenamento no topo */
+    ["cardArmazenamento","cardServidores","v101-visao"].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el)destino.insertBefore(el,destino.firstChild);
+    });
+  }
+  mover();
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mover);
+})();
+</script>
+</body></html>');
     w.document.close();
   }catch(e){g45Msg('Não consegui montar a folha: '+e.message,1);}}
 function g45BaixarConfig(){var a=document.createElement('a');
@@ -5501,7 +5674,7 @@ var G46={telaTimer:null,telaUrl:''};
 function g46PararTelaAuto(){if(G46.telaTimer)clearInterval(G46.telaTimer);G46.telaTimer=null;
   var b=g45El('g46BtnAuto');if(b)b.textContent='▶ Atualizar tela sozinho (3s)';}
 async function g46TelaEnergia(){g45El('g45Extra').innerHTML='';
-  g45El('g45Caminho').innerHTML='<b>🖥️ Tela remota do computador</b> · energia abaixo';
+  g45El('g45Caminho').innerHTML='<b>⚡ Energia do computador</b>';
   g45El('g45Tela').innerHTML='<div class="g45-vazio">Conferindo o computador…</div>';
   var st=null,erro='';
   try{st=await g45ApiJson('/api/energia/status');}catch(e){erro=e.message;}
@@ -5513,6 +5686,30 @@ async function g46TelaEnergia(){g45El('g45Extra').innerHTML='';
   function btn(acao,rotulo,perigo){return '<button '+(perigo?'class="perigo" ':'')+
     'style="font-size:18px;padding:16px 20px" onclick="g46Energia(\''+acao+'\')">'+rotulo+'</button>';}
   g45El('g45Tela').innerHTML=
+    '<div class="g45-card" style="cursor:default"><div class="n">⚡ Ligar, desligar e reiniciar</div>'+
+    '<div class="d" style="font-size:17px;line-height:1.7">'+
+    (st?('Computador <b>'+g45Esc(st.computador)+'</b> · ponte versão '+g45Esc(st.versao)+
+      ' · túnel de fora: <b>'+(st.tunel_rodando?'rodando':'parado')+'</b><br>'+linhasAds)
+      :('⚠️ '+g45Esc(erro)+'<br>Se a ponte ainda é a versão 15, atualize para a 16 para os botões funcionarem.'))+
+    '<br><br><b>Limite sincero:</b> computador totalmente desligado ou sem energia <b>não acorda pela Central</b>. '+
+    'Para acordar de longe precisa Wake-on-LAN funcionando na rede de casa (melhor com cabo) ou tomada inteligente — '+
+    'alguém/algo acordado em casa tem que mandar o sinal. Com o computador ligado e internet, tudo abaixo funciona daqui.</div>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">'+
+    btn('reiniciar-ponte','🔄 Reiniciar servidor (ponte)')+
+    btn('reiniciar-tunel','🌐 Reiniciar túnel de fora')+
+    btn('desligar-servidor','⏻ Desligar servidor (só ponte+túnel)',1)+
+    btn('reiniciar-computador','🔁 Reiniciar computador',1)+
+    btn('desligar-computador','⏻ Desligar computador',1)+
+    '<button style="font-size:18px;padding:16px 20px" onclick="g46Energia(\'cancelar\')">↩ Cancelar desligamento</button>'+
+    '</div><div id="g46Msg" style="margin-top:12px;font-size:17px;line-height:1.6"></div></div>';
+}
+
+/* Central v68 — camera QR na Central (dono 30/12 20:15: clicou pra escanear e a camera nao abria; a Central so mostrava o QR). v67 tela remota visivel (dono 30/12 19:56: atualizou e nao
+   achou a opcao; estava escondida em Servidor MK > Energia, embaixo).
+   Agora: botao grande na tela inicial + botao proprio no menu do
+   Servidor MK + card da tela remota PRIMEIRO na tela. */
+/* Central v102: tela remota/TV fora da aba Servidor, no card proprio da aba USO */
+function v102TelaRemotaHTML(){return (
     '<div class="g45-card" style="cursor:default;margin-top:14px"><div class="n">🖥️ Tela remota do Servidor MK</div>'+
     '<div class="d" style="font-size:17px;line-height:1.6">A tela do computador <b>ao vivo, igual TV, em tela cheia</b> — e você mexe nela daqui: <b>toque na tela pra clicar</b> onde você quer. '+
     'O computador pode ficar na sala, no cabo de rede, sem monitor — você entra por aqui. Só para você logado; não é link público.</div>'+
@@ -5586,42 +5783,16 @@ async function g46TelaEnergia(){g45El('g45Extra').innerHTML='';
     '<button onclick="g66Tecla(\'cima\')" style="font-size:17px;padding:12px 16px">⬆️</button>'+
     '<button onclick="g66Tecla(\'baixo\')" style="font-size:17px;padding:12px 16px">⬇️</button>'+
     '<button onclick="g66Tecla(\'direita\')" style="font-size:17px;padding:12px 16px">➡️</button>'+
-    '</div><div id="g66Msg" style="margin-top:10px;font-size:17px"></div></div></div></div>'+
-    '<div style="height:14px"></div>'+
-    '<div class="g45-card" style="cursor:default"><div class="n">⚡ Ligar, desligar e reiniciar</div>'+
-    '<div class="d" style="font-size:17px;line-height:1.7">'+
-    (st?('Computador <b>'+g45Esc(st.computador)+'</b> · ponte versão '+g45Esc(st.versao)+
-      ' · túnel de fora: <b>'+(st.tunel_rodando?'rodando':'parado')+'</b><br>'+linhasAds)
-      :('⚠️ '+g45Esc(erro)+'<br>Se a ponte ainda é a versão 15, atualize para a 16 para os botões funcionarem.'))+
-    '<br><br><b>Limite sincero:</b> computador totalmente desligado ou sem energia <b>não acorda pela Central</b>. '+
-    'Para acordar de longe precisa Wake-on-LAN funcionando na rede de casa (melhor com cabo) ou tomada inteligente — '+
-    'alguém/algo acordado em casa tem que mandar o sinal. Com o computador ligado e internet, tudo abaixo funciona daqui.</div>'+
-    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">'+
-    btn('reiniciar-ponte','🔄 Reiniciar servidor (ponte)')+
-    btn('reiniciar-tunel','🌐 Reiniciar túnel de fora')+
-    btn('desligar-servidor','⏻ Desligar servidor (só ponte+túnel)',1)+
-    btn('reiniciar-computador','🔁 Reiniciar computador',1)+
-    btn('desligar-computador','⏻ Desligar computador',1)+
-    '<button style="font-size:18px;padding:16px 20px" onclick="g46Energia(\'cancelar\')">↩ Cancelar desligamento</button>'+
-    '</div><div id="g46Msg" style="margin-top:12px;font-size:17px;line-height:1.6"></div></div>';
-}
-
-/* Central v68 — camera QR na Central (dono 30/12 20:15: clicou pra escanear e a camera nao abria; a Central so mostrava o QR). v67 tela remota visivel (dono 30/12 19:56: atualizou e nao
-   achou a opcao; estava escondida em Servidor MK > Energia, embaixo).
-   Agora: botao grande na tela inicial + botao proprio no menu do
-   Servidor MK + card da tela remota PRIMEIRO na tela. */
+    '</div><div id="g66Msg" style="margin-top:10px;font-size:17px"></div></div></div></div>'
+);}
 function g67AbrirTelaRemota(){
   var aba=null;
-  document.querySelectorAll('.tab').forEach(function(t){if(/SERVIDOR MK/.test(t.textContent))aba=t;});
-  showTab('servidormk',aba);
-  g45IrTela('energia');
-  var tent=0;
-  var iv=setInterval(function(){
-    tent++;
-    var b=document.getElementById('g66BtnRemoto');
-    if(b){clearInterval(iv);b.scrollIntoView({behavior:'smooth',block:'center'});}
-    else if(tent>40)clearInterval(iv);
-  },300);
+  document.querySelectorAll('.tab').forEach(function(t){if(t.textContent.trim()==='USO')aba=t;});
+  showTab('uso',aba);
+  var corpo=document.getElementById('v102TelaRemotaCorpo');
+  if(corpo&&!document.getElementById('g66BtnRemoto'))corpo.innerHTML=v102TelaRemotaHTML();
+  var card=document.getElementById('cardTelaRemota');
+  if(card)card.scrollIntoView({behavior:'smooth',block:'start'});
 }
 /* Central v66 — tela remota (dono 30/12 19:34): ver, clicar, arrastar,
    rolar e teclado no Servidor MK, pela ponte v29. Toque vira clique. */
@@ -6107,14 +6278,14 @@ function g46AbrirServidor(id){
   if(id==='mk'){
     h='<div class="n">🖥 Servidor MK (computador) — PRINCIPAL</div>'+
     '<div class="d" style="font-size:17px;line-height:1.7">Recebe tudo e guarda em casa, sem encher os online. '+
-    'Aqui você vê dados, mídias, backups, saúde, QR da chave, energia e a tela do computador.</div>'+
+    'Aqui você vê dados, mídias, backups, saúde, QR da chave e energia do computador. Tela remota/TV e Mapa ao vivo ficam fora desta aba, na aba USO.</div>'+
     '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">'+
     g46Botao('🗄️ Dados e projetos',"g45IrTela('dados')")+
     g46Botao('📷 Mídias, fotos e vídeos',"g45IrTela('midias')")+
     g46Botao('💾 Backups e espaço do HD',"g45IrTela('backups')")+
     g46Botao('📋 Saúde do servidor',"g45IrTela('saude')")+
     g46Botao('🌐 Endereço e QR da chave',"g45IrTela('endereco')")+
-    g46Botao('⚡ Energia: ligar, desligar, reiniciar e ver a tela',"g45IrTela('energia')")+
+    g46Botao('⚡ Energia: ligar, desligar e reiniciar',"g45IrTela('energia')")+
     g46Botao('✅ Preparar pro evento: conferir tudo','g47Preflight()')+
     g46Botao('🔄 Conferir de novo','g46Servidores()')+'</div>';
   }else if(id==='csmm'){
@@ -10931,7 +11102,7 @@ async function v101Atualizar(manual){
     v101Eventos();v101ListarPublicados();
   }catch(e){
     if(e.status===404){
-      v101Pendente("⏳ <b>Pendente: ponte v43 ainda não instalada no Servidor MK.</b> Este painel já está pronto e ligado nas rotas novas; assim que a v43 entrar no computador, saúde, gráficos, publicação e backup acendem sozinhos aqui. Nada foi fingido: sem a v43, não há dado real para mostrar.");
+      v101Pendente("⏳ <b>Pendente: ponte v43 ainda não instalada no Servidor MK (computador ainda na v39).</b> Por isso CPU, RAM e disco ainda não marcam: esses números só existem na ponte nova. Assim que a v43 entrar e for provada no computador, saúde, gráficos, publicação e backup acendem sozinhos aqui. Nada foi fingido: sem a v43, não há dado real para mostrar.");
       v101El("v101Lista").innerHTML='<div class="v101-pendente">Publicação no Servidor MK acende com a ponte v43 instalada.</div>';
       v101El("v101BackupEstado").textContent="Backup pela ponte nova: pendente da v43.";
       v101El("v101Alertas").textContent="Alertas da ponte nova: pendente da v43.";
@@ -11113,6 +11284,7 @@ async function v101Excluir(nome){
     else alert("Não excluiu: "+e.message);
   }
 }
+function v102IrServidor(id){var aba=null;document.querySelectorAll('.tab').forEach(function(t){if(/SERVIDOR MK/.test(t.textContent))aba=t;});showTab('servidormk',aba);setTimeout(function(){v101Ir(id);},350);}
 function v101AbrirServidor(){
   var gate=v101El("v101Gate"),painel=v101El("v101Painel");
   var view=v101El("viewServidormk");
