@@ -1,5 +1,5 @@
-/* MK Systems — Service Worker v112: nome novo, mesmos dados e links */
-var CACHE = "central-uso-v112-tela-remota";
+/* MK Systems — Service Worker v113: nome novo, mesmos dados e links */
+var CACHE = "central-uso-v113-previa-index";
 var FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-180.png", "favicon-32.png", "logo-mk-systems.png", "tutorial-central.mp4", "mk-push.js", "mk-presenca.js"];
 self.addEventListener("install", function (e) {
   e.waitUntil(

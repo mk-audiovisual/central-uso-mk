@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MK Systems v112 — Sistemas e aplicativos</title>
+<title>MK Systems v113 — Sistemas e aplicativos</title>
 <meta name="theme-color" content="#050810">
 <link rel="manifest" href="/manifest.json">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
@@ -31,7 +31,7 @@
   try{
     if(window.caches&&caches.keys)caches.keys().then(function(ks){
       ks.forEach(function(k){
-        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v112-tela-remota')caches.delete(k);
+        if(k.indexOf('central-uso-')===0&&k!=='central-uso-v113-previa-index')caches.delete(k);
       });
     }).catch(function(){});
   }catch(e){}
@@ -598,7 +598,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <p>Uso, sistemas, logins e acessos — tudo organizado num lugar só</p>
     </div>
   </div>
-  <div class="header-actions"><span class="selo-v">v112</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar o MK Systems neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair do MK Systems neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
+  <div class="header-actions"><span class="selo-v">v113</span><button type="button" class="btn-tutorial" id="mkInstallHeaderBtn" style="display:none" title="Instalar o MK Systems neste aparelho">📲 Instalar aplicativo</button><button type="button" class="btn-tutorial" id="mkTelaCheiaBtn" title="Tela cheia: some a barra de cima, fica só o sistema">⛶ Tela cheia</button><button type="button" class="btn-tutorial" id="mkSairBtn" title="Sair do MK Systems neste aparelho">🚪 Sair</button><button type="button" class="btn-tutorial" id="mkTutorialBtn" aria-haspopup="dialog" title="Tutorial em vídeo">▶ Aprenda comigo</button><div class="live"><i></i><span id="clock">—</span> · ao vivo</div></div>
 </header>
 <main>
   <div class="tabs">
@@ -1539,7 +1539,37 @@ function labOutra(repo,nome,ico,desc,semSite){
   return {codigo:"antiga-"+repo.toLowerCase(),nome:nome||repo,ico:ico||"🧩",
     desc:desc||"Sistema da conta antiga, fora do domínio MK.",
     link:semSite?"":"https://claudinhomaceio.github.io/"+repo+"/",
-    origem:"Outra conta",estado:semSite?"Sem site publicado":"Outra conta · conferir link",semTrava:true};
+    repo:repo,conta:"ClaudinhoMaceio",
+    origem:"Outra conta",estado:semSite?"Sem site publicado · abre pelo index":"Outra conta · conferir link",semTrava:true};
+}
+/* v113: sistema sem site publicado abre pelo index.html do repositorio.
+   Busca o arquivo cru (main, depois master) e mostra renderizado na
+   previa/editor, com <base> para os arquivos vizinhos carregarem.
+   Nao publica nada, nao mexe na conta antiga: so leitura. */
+async function mk113BuscarIndex(repo,conta){
+  var branches=["main","master"];
+  for(var i=0;i<branches.length;i++){
+    var base="https://raw.githubusercontent.com/"+(conta||"ClaudinhoMaceio")+"/"+repo+"/"+branches[i]+"/";
+    try{
+      var r=await fetch(base+"index.html",{cache:"no-store"});
+      if(!r.ok)continue;
+      var html=await r.text();
+      if(!/<(html|body|div|script|style)[\s>]/i.test(html))continue;
+      if(!/<base\s/i.test(html)){
+        if(/<head[^>]*>/i.test(html))html=html.replace(/<head[^>]*>/i,function(m){return m+'<base href="'+base+'">';});
+        else html='<base href="'+base+'">'+html;
+      }
+      return {html:html,base:base,branch:branches[i]};
+    }catch(e){}
+  }
+  return null;
+}
+function mk113Rascunho(codigo,nome){
+  try{
+    var r=JSON.parse(localStorage.getItem("mk107-rascunho-"+(codigo||nome))||"null");
+    if(r&&r.html)return r.html;
+  }catch(e){}
+  return "";
 }
 var SISTEMAS_LABORATORIO = [
   {codigo:"certificados-nr33",nome:"Certificados NR-33",ico:"📜",desc:"Publicado fora do domínio MK.",link:"https://mk-audiovisual.github.io/certificados-nr33/",origem:"Esta conta",estado:"Fora do domínio MK"},
@@ -1635,7 +1665,7 @@ function renderSistemas(list){
     var usos=(DATA&&DATA.apps&&DATA.apps[s.codigo])?DATA.apps[s.codigo].total:"—";
     var classe=s.origem==="Outra conta"?"lab-outra":(s.estado==="Rascunho"?"lab-rascunho":(s.travado?"lab-travado":"lab-naopub"));
     var icone=s.link?s.link.replace(/\/?$/,"/")+"icon-192.png":"";
-    return '<article class="lab-card"><div class="lab-cab"><div class="lab-ico">'+labEsc(s.ico||"🧩")+
+    return '<article class="lab-card" data-nome="'+labEsc(s.nome)+'" data-codigo="'+labEsc(s.codigo||"")+'" data-link="'+labEsc(s.link||"")+'" data-desc="'+labEsc(s.desc||"")+'" data-origem="'+labEsc(s.origem||"")+'" data-repo="'+labEsc(s.repo||"")+'" data-conta="'+labEsc(s.conta||"")+'"><div class="lab-cab"><div class="lab-ico">'+labEsc(s.ico||"🧩")+
       (icone?'<img src="'+labEsc(icone)+'" alt="" loading="lazy" onerror="this.remove()">':"")+
       '</div><div class="lab-nome">'+labEsc(s.nome)+'</div></div>'+
       '<div class="lab-desc">'+labEsc(s.desc||"")+'</div>'+
@@ -1646,12 +1676,13 @@ function renderSistemas(list){
       (s.link?'<a class="lab-abrir" href="'+labEsc(s.link)+'" target="_blank" rel="noopener">Abrir</a>'+
         '<button type="button" class="lab-copiar" data-lab-copiar="'+labEsc(s.link)+'" onclick="labCopiar(this)">Copiar</button>'+
         '<button type="button" class="mk104-qr" data-nome="'+labEsc(s.nome)+'" data-link="'+labEsc(s.link)+'" onclick="mk104Qr(this)">QR Code</button>'
-        :'<button type="button" class="lab-abrir" onclick="mk105SemLink(this)" data-nome="'+labEsc(s.nome)+'">Abrir</button>'+
+        :(s.repo?'<button type="button" class="lab-abrir" onclick="mk106AbrirIndex(this)" data-nome="'+labEsc(s.nome)+'" data-codigo="'+labEsc(s.codigo||"")+'" data-desc="'+labEsc(s.desc||"")+'" data-origem="'+labEsc(s.origem||"")+'" data-repo="'+labEsc(s.repo)+'" data-conta="'+labEsc(s.conta||"")+'">👁 Abrir pelo index</button>'
+        :'<button type="button" class="lab-abrir" onclick="mk105SemLink(this)" data-nome="'+labEsc(s.nome)+'">Abrir</button>')+
         '<button type="button" class="lab-copiar" onclick="mk105SemLink(this)" data-nome="'+labEsc(s.nome)+'">Copiar</button>'+
         '<button type="button" class="mk104-qr" onclick="mk105SemLink(this)" data-nome="'+labEsc(s.nome)+'">QR Code</button>')+
       '<button type="button" class="mk104-excluir" data-nome="'+labEsc(s.nome)+'" data-codigo="'+labEsc(s.codigo||"")+'" data-link="'+labEsc(s.link||"")+'" data-origem="'+labEsc(s.origem||"")+'" onclick="mk104Excluir(this)">Excluir</button>'+
       '<button type="button" class="mk105-publicar" data-nome="'+labEsc(s.nome)+'" data-codigo="'+labEsc(s.codigo||"")+'" data-desc="'+labEsc(s.desc||"")+'" data-link="'+labEsc(s.link||"")+'" onclick="mk105AbrirPublicar(this)">Publicar</button>'+
-      '<button type="button" class="mk107-editar" data-nome="'+labEsc(s.nome)+'" data-codigo="'+labEsc(s.codigo||"")+'" data-desc="'+labEsc(s.desc||"")+'" data-link="'+labEsc(s.link||"")+'" data-origem="'+labEsc(s.origem||"")+'" onclick="mk107Abrir(this)">Editar</button>'+
+      '<button type="button" class="mk107-editar" data-nome="'+labEsc(s.nome)+'" data-codigo="'+labEsc(s.codigo||"")+'" data-desc="'+labEsc(s.desc||"")+'" data-link="'+labEsc(s.link||"")+'" data-origem="'+labEsc(s.origem||"")+'" data-repo="'+labEsc(s.repo||"")+'" data-conta="'+labEsc(s.conta||"")+'" onclick="mk107Abrir(this)">Editar</button>'+
       (s.noBanco&&!s.semTrava?'<button type="button" class="'+(s.travado?"lab-destravar":"lab-travar")+'" onclick="toggleTrava(\''+labEsc(s.codigo)+'\','+(!s.travado)+')">'+(s.travado?"Destravar":"Travar")+'</button>':"")+
       '</div></article>';
   }).join("");
@@ -10479,11 +10510,11 @@ document.getElementById("mk105Fundo").addEventListener("click",function(e){if(e.
  </div>
 </aside>
 <script id="v106-previa-js">
-var MK106={nome:"",link:"",codigo:"",desc:"",origem:"",timer:null};
-function mk106Fechar(){document.getElementById("mk106Drawer").classList.remove("aberto");document.getElementById("mk106Fundo").style.display="none";document.getElementById("mk106Frame").src="about:blank";clearTimeout(MK106.timer);}
+var MK106={nome:"",link:"",codigo:"",desc:"",origem:"",repo:"",conta:"",timer:null};
+function mk106Fechar(){document.getElementById("mk106Drawer").classList.remove("aberto");document.getElementById("mk106Fundo").style.display="none";var f=document.getElementById("mk106Frame");f.removeAttribute("srcdoc");f.src="about:blank";clearTimeout(MK106.timer);}
 function mk106AbrirDireto(){if(MK106.link)window.open(MK106.link,"_blank","noopener");}
 function mk106TelaCheia(){var d=document.getElementById("mk106Drawer");if(d.requestFullscreen)d.requestFullscreen().catch(mk106AbrirDireto);else mk106AbrirDireto();}
-function mk106Botao(){var b=document.createElement("button");b.setAttribute("data-nome",MK106.nome);b.setAttribute("data-link",MK106.link);b.setAttribute("data-codigo",MK106.codigo);b.setAttribute("data-desc",MK106.desc);b.setAttribute("data-origem",MK106.origem);return b;}
+function mk106Botao(){var b=document.createElement("button");b.setAttribute("data-nome",MK106.nome);b.setAttribute("data-link",MK106.link);b.setAttribute("data-codigo",MK106.codigo);b.setAttribute("data-desc",MK106.desc);b.setAttribute("data-origem",MK106.origem);b.setAttribute("data-repo",MK106.repo||"");b.setAttribute("data-conta",MK106.conta||"");return b;}
 function mk106Acao(tipo){
   if(tipo==="qr"){if(!MK106.link)return mk105SemLink(mk106Botao());return mk104Qr(mk106Botao());}
   if(tipo==="copiar"){if(!MK106.link)return mk105SemLink(mk106Botao());
@@ -10493,15 +10524,33 @@ function mk106Acao(tipo){
   if(tipo==="editar"){mk106Fechar();return mk107Abrir(mk106Botao());}
   if(tipo==="excluir"){return mk104Excluir(mk106Botao());}
 }
-function mk106Abrir(nome,link,codigo,desc,origem){
-  MK106={nome:nome||"Sistema",link:link||"",codigo:codigo||"",desc:desc||"",origem:origem||"",timer:null};
+function mk106AbrirIndex(btn){
+  mk106Abrir(btn.getAttribute("data-nome")||"Sistema","",btn.getAttribute("data-codigo")||"",
+    btn.getAttribute("data-desc")||"",btn.getAttribute("data-origem")||"Laboratório",
+    btn.getAttribute("data-repo")||"",btn.getAttribute("data-conta")||"");
+}
+async function mk106Abrir(nome,link,codigo,desc,origem,repo,conta){
+  MK106={nome:nome||"Sistema",link:link||"",codigo:codigo||"",desc:desc||"",origem:origem||"",repo:repo||"",conta:conta||"",timer:null};
   document.getElementById("mk106Nome").textContent=MK106.nome;
   document.getElementById("mk106Fundo").style.display="block";
   document.getElementById("mk106Drawer").classList.add("aberto");
   var fr=document.getElementById("mk106Frame"),av=document.getElementById("mk106Aviso");
   av.style.display="none";
-  if(!MK106.link){fr.src="about:blank";av.querySelector("div").firstChild.textContent="";av.style.display="flex";
-    av.querySelector("div").innerHTML="🧪 <b>"+v101Esc(MK106.nome)+"</b> ainda não tem link publicado.<br>Toque em Publicar aqui embaixo para publicar.<br><button type=\"button\" onclick=\"mk106Acao('publicar')\">Publicar</button>";return;}
+  if(!MK106.link){
+    /* v113: sem site publicado, abre pelo index (rascunho salvo ou
+       index.html do repositorio), em vez de so mostrar aviso. */
+    var rasc=(typeof mk113Rascunho==="function")?mk113Rascunho(MK106.codigo,MK106.nome):"";
+    if(rasc){fr.removeAttribute("src");fr.srcdoc=rasc;return;}
+    if(MK106.repo&&typeof mk113BuscarIndex==="function"){
+      fr.src="about:blank";av.style.display="flex";
+      av.querySelector("div").innerHTML="⏳ Abrindo <b>"+v101Esc(MK106.nome)+"</b> pelo index.html…";
+      var achado=await mk113BuscarIndex(MK106.repo,MK106.conta);
+      if(MK106.nome!==nome)return;
+      if(achado){av.style.display="none";fr.removeAttribute("src");fr.srcdoc=achado.html;return;}
+      av.querySelector("div").innerHTML="⚠️ Não achei o <b>index.html</b> de <b>"+v101Esc(MK106.nome)+"</b> no repositório (main/master).<br>Ele continua no Laboratório: toque em Editar para ver/mexer ou Publicar para pôr no ar.<br><button type=\"button\" onclick=\"mk106Acao('editar')\">Editar</button> <button type=\"button\" onclick=\"mk106Acao('publicar')\">Publicar</button>";return;
+    }
+    fr.src="about:blank";av.style.display="flex";
+    av.querySelector("div").innerHTML="🧪 <b>"+v101Esc(MK106.nome)+"</b> ainda não tem link nem index para abrir.<br>Toque em Editar para montar ou Publicar aqui embaixo.<br><button type=\"button\" onclick=\"mk106Acao('editar')\">Editar</button> <button type=\"button\" onclick=\"mk106Acao('publicar')\">Publicar</button>";return;}
   fr.src=MK106.link;
   clearTimeout(MK106.timer);
   MK106.timer=setTimeout(function(){
@@ -10520,7 +10569,7 @@ document.addEventListener("click",function(ev){
   var descEl=card.querySelector(".ln-desc,.lab-desc");
   var btn=card.querySelector("[data-codigo],[data-link]");
   var link=card.getAttribute("href")||(btn&&btn.getAttribute("data-link"))||"";
-  mk106Abrir(nomeEl?nomeEl.textContent.trim():"Sistema",link,btn?(btn.getAttribute("data-codigo")||""):"",descEl?descEl.textContent.trim():"",card.classList.contains("lab-card")?"Laboratório":"Meus Sistemas");
+  mk106Abrir(nomeEl?nomeEl.textContent.trim():"Sistema",link,(card.getAttribute("data-codigo")||(btn&&btn.getAttribute("data-codigo"))||""),descEl?descEl.textContent.trim():"",card.classList.contains("lab-card")?"Laboratório":"Meus Sistemas",card.getAttribute("data-repo")||"",card.getAttribute("data-conta")||"");
 },true);
 document.addEventListener("keydown",function(e){if(e.key==="Escape")mk106Fechar();});
 </script>
@@ -10762,7 +10811,7 @@ async function mk107PublicarVersaoNova(){
 }
 async function mk107Abrir(btn){
   if(typeof garantirAdminTrava==="function"&&!(await garantirAdminTrava("editar sistema")))return;
-  MK107={nome:btn.getAttribute("data-nome")||"Sistema",link:btn.getAttribute("data-link")||"",codigo:btn.getAttribute("data-codigo")||"",desc:btn.getAttribute("data-desc")||"",origem:btn.getAttribute("data-origem")||"",html:"",original:"",sel:null,aba:"visual",publicado:!!btn.getAttribute("data-link")};
+  MK107={nome:btn.getAttribute("data-nome")||"Sistema",link:btn.getAttribute("data-link")||"",codigo:btn.getAttribute("data-codigo")||"",desc:btn.getAttribute("data-desc")||"",origem:btn.getAttribute("data-origem")||"",repo:btn.getAttribute("data-repo")||"",conta:btn.getAttribute("data-conta")||"",html:"",original:"",sel:null,aba:"visual",publicado:!!btn.getAttribute("data-link")};
   document.getElementById("mk107Nome").textContent="✏️ Editar · "+MK107.nome;
   document.getElementById("mk107SysNome").value=MK107.nome;
   document.getElementById("mk107SysDesc").value=MK107.desc;
@@ -10779,6 +10828,16 @@ async function mk107Abrir(btn){
     }
   }catch(e){}
   if(!MK107.link){
+    /* v113: nao publicado abre pelo index.html do repositorio na
+       visualizacao, em vez do modelo generico. */
+    if(!MK107.html&&MK107.repo&&typeof mk113BuscarIndex==="function"){
+      mk107Status("⏳ Abrindo pelo index.html de <b>"+v101Esc(MK107.nome)+"</b>…");
+      var achado=await mk113BuscarIndex(MK107.repo,MK107.conta);
+      if(achado){MK107.html=achado.html;MK107.original=achado.html;mk107Render();
+        mk107Status("👁 <b>Visualização pelo index.html</b> ("+v101Esc(achado.branch)+") — sistema ainda sem site publicado, mas aberto de verdade aqui. <b>Salvar já altera</b> o rascunho; <b>Publicar</b> põe no ar no destino escolhido.");
+        return;}
+      mk107Status("⚠️ Não achei o index.html no repositório (main/master). Modelo editável na tela; <b>Salvar</b> já altera e <b>Publicar</b> põe no ar.");
+    }
     if(!MK107.html){MK107.html=mk107Modelo(MK107.nome);mk107Render();}
     MK107.original=MK107.original||MK107.html;
     if(!document.getElementById("mk107Status").innerHTML)mk107Status("🧪 Sistema ainda sem link: modelo editável na tela. <b>Salvar</b> já altera; <b>Publicar</b> põe no ar no destino escolhido.");
@@ -10822,7 +10881,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")mk107Fechar(
 </style>
 <button id="mk111Btn" type="button">⚡ Saúde e favoritos</button>
 <aside id="mk111Panel" aria-label="Melhorias MK Systems">
-<button id="mk111Close" type="button">✕ Fechar</button><h2>MK Systems v112</h2>
+<button id="mk111Close" type="button">✕ Fechar</button><h2>MK Systems v113</h2>
 <div class="mk111-box"><h3>🩺 Saúde numa tela</h3><div id="mk111Health">Conferindo…</div><button id="mk111Refresh" type="button">Atualizar saúde</button></div>
 <div class="mk111-box"><h3>🔎 Busca rápida</h3><input id="mk111Search" placeholder="Buscar sistema…"><div id="mk111Results"></div></div>
 <div class="mk111-box"><h3>⭐ Favoritos</h3><div id="mk111Favs"></div></div>
@@ -10862,7 +10921,7 @@ window.addEventListener('offline',function(){toast('Internet caiu.');log('Intern
 window.addEventListener('online',function(){toast('Internet voltou.');log('Internet voltou')});
 window.addEventListener('error',function(){log('Erro nesta tela')});
 if(navigator.connection&&navigator.connection.saveData){document.documentElement.style.setProperty('scroll-behavior','auto')}
-log('MK Systems v112 aberto');
+log('MK Systems v113 aberto');
 })();
 </script>
 
